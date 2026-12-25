@@ -10,7 +10,10 @@ one shot suffices.
 
 When done, commit, push, and open the PR (URL to operator). Draft only when unsafe to merge
 (incomplete, stacked, checks/live verification owed), or includes unmerged plans. Mark ready
-once safe. Ask only on ambiguity, failing check, or operator step.
+once safe. Never merge a draft PR or ask the operator to merge one; plan-only draft PRs stay
+draft and are never merged. If plan content is needed in another draft PR, move the plans into
+that PR instead of merging the plan draft. Ask only on ambiguity, failing check, or operator
+step.
 
 Commits must keep the operator's configured Git identity. Never override it (`-c user.name`/
 `user.email`, `--author`, `GIT_AUTHOR_*`, `GIT_COMMITTER_*`) or use an agent/tool name or
