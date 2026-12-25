@@ -1,8 +1,9 @@
 # Scoped read-only lookups for Podverse and MetaBoost bots
 
-Status: phases 1-4 merged; guidance merged; Air bots checkout cleaned;
-#1028 implemented and merged; Air rollout waits for OpenBao. Plan PR is still draft.
-Written 2026-12-22. Updated 2026-12-24.
+Status: complete 2026-12-25. Phases 1-4 and guidance merged; #1028 merged; OpenBao
+live and verified; Air rollout, smoke checks, refusals/canary, and #1028 retry passed;
+plan archived and PR #1025 closed.
+Written 2026-12-22. Updated 2026-12-25.
 
 ## OpenBao completion gate
 
@@ -48,7 +49,9 @@ fast-forwarded during rollout. Live `~/.hermes` was not changed.
 Plan-only draft PR: https://github.com/podverse/podverse/pull/1025 on
 `llm/bot-readonly-lookups`. It stays draft and BEHIND until the remaining work is done.
 
-**Remaining, not complete:**
+**Completed 2026-12-25:** OpenBao is live, unsealed, and serving the UI; `secret/bots/air` is populated and readable through the scoped 15-minute `hermes-air-read` token role; the Air has full checkouts, synced guidance/plugins, and a restarted gateway; Element smoke checks, refusals, canary redaction, and #1028 retry verification passed; the archived `podverse-mcp` local worktree/branch was removed. The Podverse and MetaBoost `org-shared` pointers already include #102/#104.
+
+**Prior remaining items (now complete):**
 1. **Air rollout / OpenBao gate** — `~/repos/bots` is clean and current, but
    `~/repos/podverse` is still sparse, `~/repos/metaboost` is absent, `domain-lookup`
    is not installed in any of the four profiles, and triage profiles lack
