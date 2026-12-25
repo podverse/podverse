@@ -35,6 +35,7 @@
             sqlite
             git
             sops
+            openbao
             yq
             yamllint
             jq
