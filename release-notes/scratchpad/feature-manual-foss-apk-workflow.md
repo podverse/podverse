@@ -1,0 +1,1 @@
+- CI: move the pre-public free-software Android APK build to a manual internal workflow with workflow artifact and release attachment.

@@ -1,0 +1,161 @@
+# Manual pre-public free-software Android APK workflow.
+# Internal builds use the alpha API/config and are test-only; remove artifacts before public release.
+
+name: Publish (FOSS APK)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Build target (only internal is enabled for pre-public builds)
+        required: true
+        default: internal
+        type: choice
+        options:
+          - internal
+      release_tag:
+        description: Existing release tag to attach the APK to (empty uses dedicated foss-internal prerelease)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish-foss-apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+          cache: "npm"
+          cache-dependency-path: |
+            package-lock.json
+            apps/mobile/package-lock.json
+
+      - name: Pin npm version
+        run: npm install -g npm@11.13.0
+
+      - name: Build and sign free-software APK
+        env:
+          FOSS_ANDROID_API_BASE_URL: ${{ vars.FOSS_ANDROID_API_BASE_URL }}
+          FOSS_ANDROID_WEB_BASE_URL: ${{ vars.FOSS_ANDROID_WEB_BASE_URL }}
+          FOSS_ANDROID_TEST_KEY_ALIAS: ${{ vars.FOSS_ANDROID_TEST_KEY_ALIAS }}
+          FOSS_ANDROID_TEST_KEYSTORE_BASE64: ${{ secrets.FOSS_ANDROID_TEST_KEYSTORE_BASE64 }}
+          FOSS_ANDROID_TEST_KEYSTORE_PASSWORD: ${{ secrets.FOSS_ANDROID_TEST_KEYSTORE_PASSWORD }}
+          FOSS_ANDROID_TEST_KEY_PASSWORD: ${{ secrets.FOSS_ANDROID_TEST_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ "${{ inputs.target }}" != "internal" ]]; then
+            echo "Only the internal FOSS target is enabled for pre-public builds." >&2
+            exit 1
+          fi
+          missing=()
+          [[ -n "${FOSS_ANDROID_API_BASE_URL:-}" ]] || missing+=("variable FOSS_ANDROID_API_BASE_URL")
+          [[ -n "${FOSS_ANDROID_WEB_BASE_URL:-}" ]] || missing+=("variable FOSS_ANDROID_WEB_BASE_URL")
+          [[ -n "${FOSS_ANDROID_TEST_KEY_ALIAS:-}" ]] || missing+=("variable FOSS_ANDROID_TEST_KEY_ALIAS")
+          [[ -n "${FOSS_ANDROID_TEST_KEYSTORE_BASE64:-}" ]] || missing+=("secret FOSS_ANDROID_TEST_KEYSTORE_BASE64")
+          [[ -n "${FOSS_ANDROID_TEST_KEYSTORE_PASSWORD:-}" ]] || missing+=("secret FOSS_ANDROID_TEST_KEYSTORE_PASSWORD")
+          [[ -n "${FOSS_ANDROID_TEST_KEY_PASSWORD:-}" ]] || missing+=("secret FOSS_ANDROID_TEST_KEY_PASSWORD")
+          if (( ${#missing[@]} > 0 )); then
+            printf 'Missing internal FOSS APK CI configuration: %s\n' "${missing[*]}" >&2
+            exit 1
+          fi
+
+          ENV_FILE="$RUNNER_TEMP/mobile-fdroid.env"
+          KEYSTORE_PATH="$RUNNER_TEMP/foss-test.keystore"
+          cleanup() { rm -f "$ENV_FILE" "$KEYSTORE_PATH"; }
+          trap cleanup EXIT
+          umask 077
+          {
+            printf 'EXPO_PUBLIC_MOBILE_API_BASE_URL=%q\n' "$FOSS_ANDROID_API_BASE_URL"
+            printf 'EXPO_PUBLIC_MOBILE_WEB_BASE_URL=%q\n' "$FOSS_ANDROID_WEB_BASE_URL"
+          } > "$ENV_FILE"
+          printf '%s' "$FOSS_ANDROID_TEST_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          if [[ ! -s "$KEYSTORE_PATH" ]]; then
+            echo "Decoded test keystore is empty." >&2
+            exit 1
+          fi
+
+          FOSS_ANDROID_KEYSTORE_PATH="$KEYSTORE_PATH" \
+          FOSS_ANDROID_KEYSTORE_PASSWORD="$FOSS_ANDROID_TEST_KEYSTORE_PASSWORD" \
+          FOSS_ANDROID_KEY_ALIAS="$FOSS_ANDROID_TEST_KEY_ALIAS" \
+          FOSS_ANDROID_KEY_PASSWORD="$FOSS_ANDROID_TEST_KEY_PASSWORD" \
+          npm run mobile:fdroid:build -- --env-file "$ENV_FILE" --abi arm64-v8a
+
+          APK_FILE="$(node -p "require('./.artifacts/mobile-fdroid/build-info.json').apkFile")"
+          cp ".artifacts/mobile-fdroid/${APK_FILE}" "$RUNNER_TEMP/podverse-foss-arm64-v8a.apk"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: podverse-foss-apk-${{ inputs.target }}
+          path: ${{ runner.temp }}/podverse-foss-arm64-v8a.apk
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Attach internal APK to GitHub release
+        id: attach
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          tag="${REQUESTED_TAG:-foss-internal}"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --prerelease --title "FOSS internal test APK" \
+              --notes "Pre-public internal test-only APK. Not for public distribution; remove before public release."
+          fi
+          gh release upload "$tag" "$RUNNER_TEMP/podverse-foss-arm64-v8a.apk" --clobber --repo "$GITHUB_REPOSITORY"
+          echo "release_tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Write APK build summary
+        if: always()
+        env:
+          INFO: .artifacts/mobile-fdroid/build-info.json
+          RELEASE_TAG: ${{ steps.attach.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if [[ ! -f "$INFO" ]]; then
+            {
+              echo "## Free-software APK (internal test-only)"
+              echo ""
+              echo "Build info was not produced."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          const fs = require('fs');
+          const info = JSON.parse(fs.readFileSync(process.env.INFO, 'utf8'));
+          const phases = Object.entries(info.phaseSeconds)
+            .map(([name, seconds]) => `${name}=${seconds}s`)
+            .join(', ');
+          const noted = info.dependencyScan.noted.length
+            ? info.dependencyScan.noted.map((entry) => `\`${entry}\``).join(', ')
+            : 'none';
+          const releaseTag = process.env.RELEASE_TAG || 'foss-internal';
+          const lines = [
+            '## Free-software APK (internal test-only)',
+            '',
+            `- Target: \`internal\` (alpha data/config)`,
+            `- Version: \`${info.versionName}\` (${info.versionCode})`,
+            `- Application ID: \`${info.applicationId}\``,
+            `- APK: \`podverse-foss-arm64-v8a.apk\` (${info.apkBytes} bytes)`,
+            `- Release tag: \`${releaseTag}\``,
+            `- Total wall time: ${info.totalSeconds}s`,
+            `- Phases: ${phases}`,
+            `- Signing: \`${info.signing}\``,
+            `- Signer SHA-256: \`${info.signerSha256}\``,
+            `- Drift scan noted: ${noted}`,
+            `- Prebuilt Expo Maven repos: ${info.dependencyScan.prebuiltExpoMavenRepos}`,
+          ];
+          process.stdout.write(`${lines.join('\n')}\n`);
+          NODE

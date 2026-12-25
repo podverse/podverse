@@ -29,9 +29,9 @@ Copy the template and fill the public values:
 cp apps/mobile/fdroid/build.env.example ~/.config/podverse/mobile-fdroid.env
 ```
 
-Those values are the same `EXPO_PUBLIC_*` values the EAS `preview` environment holds for the Play
-beta build. The file lives outside the repo, and outside `dev/env-overrides/local/`, so a deployed
-API URL is not applied to the dev app env. The API URL must be `https://` and include `/api/v2`.
+Those values are the same `EXPO_PUBLIC_*` values the internal/alpha environment holds. The file
+lives outside the repo, and outside `dev/env-overrides/local/`, so a deployed API URL is not
+applied to the dev app env. The API URL must be `https://` and include `/api/v2`.
 
 The recipe sets the flavor, the push provider, and billing. Keys for those in the env file are
 ignored. `--env-file <path>` selects a different file. The default is
@@ -69,19 +69,20 @@ Fields that matter in `build-info.json`:
 - `signing` — `debug-keystore` or `external-keystore`
 - `signerSha256` — public certificate fingerprint only
 
-## Pre-Public GitHub Prerelease (Test-Only)
+## Manual Internal GitHub Build (Test-Only)
 
-`.github/workflows/publish-staging.yml` has a gated non-blocking job after
-`github-prerelease-create` that builds `arm64-v8a` on `ubuntu-latest` and uploads
-`podverse-foss-arm64-v8a.apk` to the staging prerelease. It is pre-public for CI setup and
-decision-making: not for public testers, no F-Droid or store submission, and test assets are
-removed later.
+`.github/workflows/publish-foss-apk.yml` runs only on `workflow_dispatch` for `target=internal`
+(alpha API/config). It builds `arm64-v8a` on `ubuntu-latest`, uploads the APK as workflow
+artifact `podverse-foss-apk-internal` (14 days), and attaches `podverse-foss-arm64-v8a.apk` to
+the dedicated prerelease `foss-internal` by default or to an existing tag passed as
+`release_tag`. It is pre-public for CI setup and decision-making: not for public testers, no
+F-Droid or store submission, and test assets are removed later. A future manual `public` target
+will use public config matching beta/production and waits for the public gate.
 
 Repository setup (names only; never commit values):
 
-- Variable `FOSS_ANDROID_TEST_APK_ENABLED=true` enables the staging job; it is off when unset.
-- Variables `FOSS_ANDROID_API_BASE_URL` (required, `https://` and `/api/vN`) and
-  `FOSS_ANDROID_WEB_BASE_URL` (required public web URL) supply public build config.
+- Variables `FOSS_ANDROID_API_BASE_URL` (required, `https://` and `/api/vN`, internal/alpha
+  config) and `FOSS_ANDROID_WEB_BASE_URL` (required internal/alpha web URL).
 - Secrets `FOSS_ANDROID_TEST_KEYSTORE_BASE64`, `FOSS_ANDROID_TEST_KEYSTORE_PASSWORD`, and
   `FOSS_ANDROID_TEST_KEY_PASSWORD`; variable `FOSS_ANDROID_TEST_KEY_ALIAS` hold the dedicated
   test keystore. These are separate from the future release-key names.
