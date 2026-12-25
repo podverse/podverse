@@ -69,6 +69,11 @@ have two configuration targets (2026-12-25):
 The profile names `internal`, `beta`, and `production` remain distribution/promotion labels;
 they are not three data environments. `beta` and `production` must read the same public config.
 
+Podverse Next production does not exist yet (legacy v4 production is live). The `public` target is
+the configuration that beta and the future Podverse Next production will share; until v5
+production launches, beta is the public channel. Never point the public target at v4 or alpha
+data.
+
 Current mismatch to correct before the next beta build: `apps/mobile/eas.json` still maps the
 `beta` profile to the EAS `preview` environment, and the earlier note put alpha values on
 `preview`. Move alpha/internal values to the internal target and point `beta` and `production`

@@ -24,6 +24,8 @@ earlier setup populated with alpha values. Move alpha/internal values to the int
 point `beta` and `production` at the same public EAS environment (or rename the environments to
 internal/public). Beta and production are promotion/distribution stages of the same public
 target, not two data environments. Alpha/internal is the only target that uses alpha data.
+Podverse Next production is not live yet; legacy v4 production is live. Beta is the public
+channel until v5 production launches.
 
 Signing and `EXPO_PUBLIC_*` config live on EAS. Local and any future GitHub `workflow_dispatch`
 button must read the same profile → environment map so they produce the same binary. Do **not**
