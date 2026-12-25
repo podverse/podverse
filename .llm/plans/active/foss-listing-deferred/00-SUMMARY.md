@@ -29,7 +29,8 @@ Everything that changes what F-Droid publishes for `com.podverse.fdroid`:
 
 ## Why it waits
 
-- Nothing ships to F-Droid before a stable iOS and Google Play beta exists.
+- Nothing ships to F-Droid before a stable iOS and Google Play beta exists. Pre-public test-only
+  APK work under 2026-12-24 does not open this plan or its fdroiddata merge request.
 - The merge request needs the finished recipe and a clean scan from #502.
 - F-Droid publishes roughly 24 to 48 hours after a merge. A merged recipe that F-Droid builds
   becomes installable by anyone with unstable updates on, so it must not merge early.

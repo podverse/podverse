@@ -2,10 +2,11 @@
 
 Briefing only. Parent: [../00-INDEX.md](../00-INDEX.md).
 
-Held on 2026-12-01 in `.llm/plans/active/foss-apk-release-deferred/` (#295). Nothing is attached
-to a release before a stable iOS and Google Play beta exists and our signing key exists. Open:
-an APK under `com.podverse.fdroid` signed with our key cannot update, or be updated by, the
-F-Droid-signed build (parent Overrides).
+Held on 2026-12-01 in `.llm/plans/active/foss-apk-release-deferred/` (#295). Public distribution
+does not start before a stable iOS and Google Play beta exists and our signing key exists. A
+2026-12-24 override allows pre-public test-only APK CI/distribution now; see below. Open of a
+public APK: an APK under `com.podverse.fdroid` signed with our key cannot update, or be updated
+by, the F-Droid-signed build (parent Overrides).
 
 ## Purpose
 
@@ -15,6 +16,15 @@ install Podverse without F-Droid and without Play. Obtainium users get the same 
 ## Decision
 
 Attach one signed release APK to the GitHub Release the publish workflows already create.
+
+### Pre-public setup (2026-12-24 override)
+
+Before the stable iOS and Google Play beta gate opens, the operator may implement the APK CI job
+and publish test-only APKs to the chosen test-only storage for CI setup and decision-making.
+Anything published now is not for public testers and will be removed later. Keep the public
+release job, F-Droid publication, store submissions, and developer-verification registration
+closed until the public gate opens. Pre-public work still exercises the recipe, asset name,
+Obtainium/test install, and build-time measurement so later F-Droid work inherits them.
 
 | Pipeline | Workflow today | Release it already creates | APK |
 | --- | --- | --- | --- |
@@ -95,7 +105,8 @@ or print secret values; document names only.
    do not print it.
 6. Document the Obtainium settings: source URL, prerelease toggle, APK name filter.
 7. Operator verification is a staging prerelease that contains the asset, an install on a
-   device without Play Services, and a second staging run that does not start EAS.
+   device without Play Services, and a second staging run that does not start EAS. The
+   pre-public slice may run these against test-only storage and remove the artifacts later.
 
 ## Operator overrides
 

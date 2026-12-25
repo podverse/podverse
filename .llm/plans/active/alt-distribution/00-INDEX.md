@@ -147,3 +147,20 @@ A later planning pass treats a note in this section as newer than the decision l
 6. **Policy re-read.** All linked pages were re-read on 2026-12-01. The anti-feature list is
    unchanged and has no AI flag. fdroid/admin 699 is still an open proposal; it now encourages
    disclosure and does not require it. Client issues 3211 and 3403 are closed with no flag.
+
+### 2026-12-24 — pre-public APK setup (operator)
+
+1. **Pre-public work allowed now.** The stable iOS and Google Play beta gate in the 2026-12-01
+   override applies to public distribution, official F-Droid publication, store submissions,
+   and public announcements. The operator may start building and publishing free-software APKs
+   now for CI setup and decision-making. Anything published now is test-only, is not for public
+   testers, and will be removed later. Keep F-Droid metadata merge requests, store submissions,
+   and Play developer-verification registration closed while test-only.
+2. **What it exercises.** Pre-public builds and distribution prove the source recipe on CI, the
+   signing path, asset naming, Obtainium/test install on a device without Play Services, and
+   build-time measurement. They help prepare the recipe and inputs F-Droid will later build, but
+   do not satisfy F-Droid review, reproducible-build, or publication prerequisites.
+3. **Signing and storage choices still open.** Which test-only storage/channel is wired first,
+   and whether test builds use a test/debug key or the future release key, are open operator
+   decisions tracked in `foss-apk-release-deferred`. Debug/test-signed artifacts are never
+   public release artifacts.

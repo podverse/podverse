@@ -113,6 +113,13 @@ through OpenBao with short-lived access. GitHub Actions secrets and operator-loc
 transition/fallback only; a mock, sealed, local-only, or deferred OpenBao does not satisfy
 completion. Never commit or print secret values; document names only.
 
+## Pre-public setup (2026-12-24 override)
+
+Pre-public test-only APK CI builds may start before the stable iOS and Google Play beta exists.
+They do not reach F-Droid, are not a public listing, and will be removed later; this does not
+satisfy the F-Droid start gate or developer-verification registration. The app id stays
+`com.podverse.fdroid`; test installs must not be expected to update over F-Droid builds.
+
 ## Later detailed-plan steps
 
 Split across `foss-android-build` (the id and the release build type) and

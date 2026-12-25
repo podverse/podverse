@@ -17,7 +17,8 @@ compare when it can. The detailed rules are in
 
 - It needs the GitHub Release APK (`foss-apk-release-deferred`) and our own signing key
   (`fdroid-signing-key-deferred`). Neither exists.
-- Nothing ships to anyone before a stable iOS and Google Play beta exists.
+- No public listing or store request before a stable iOS and Google Play beta exists.
+  Pre-public test-only APK work under 2026-12-24 is not a request to IzzyOnDroid.
 - The APK size decides whether to ask at all. Re-read on 2026-12-01: IzzyOnDroid reserves about
   30 MB per app as a rule of thumb, which is also the cap for a single APK, with justified
   exceptions. React Native apps are a common reason for large files.

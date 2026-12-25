@@ -19,7 +19,8 @@ part of its review.
 - Re-read on 2026-12-01: sign-up is limited to allowlisted GitHub accounts, and the page says they
   are not currently accepting new allowlist requests.
 - It needs our own signing key (`fdroid-signing-key-deferred`).
-- Nothing ships to anyone before a stable iOS and Google Play beta exists.
+- Nothing public ships to anyone before a stable iOS and Google Play beta exists.
+  Pre-public test-only APK work under 2026-12-24 does not open Accrescent or its allowlist.
 
 ## What has to be true before it starts
 

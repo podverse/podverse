@@ -37,21 +37,33 @@ key/password path loads through OpenBao with short-lived access. GitHub Actions 
 operator-local files are transition/fallback only; a mock, sealed, local-only, or deferred
 OpenBao does not satisfy completion. Never commit or print keystore or password values.
 
+## Pre-public setup (2026-12-24 override)
+
+The operator may build and publish test-only APKs now for CI setup and decision-making, before
+stable iOS and Google Play beta exist. Anything published now is not for public testers and will
+be removed later. This does not change release-key custody: if test builds use a test/debug key,
+that key is never a public release artifact; whether to generate the release key now or wait is
+an open operator decision in `foss-apk-release-deferred`.
+
 ## Why it waits
 
-- No APK leaves our machines before a stable iOS and Google Play beta exists.
+- Public distribution waits for a stable iOS and Google Play beta. Pre-public CI/test-only APK
+  work may start now under the 2026-12-24 override.
 - The local free-software build from #502 does not need it (see `apps/mobile/fdroid/README.md`).
-- Generating a key early creates custody work with nothing to sign. Rotating it after release
-  would force every user of those channels to uninstall, so it should be created once, right
-  before the first lane that publishes.
+- Generating the release key early creates custody work with nothing public to sign. Rotating it
+  after a public release would force every user of those channels to uninstall, so it should be
+  created once, right before the first public lane publishes.
 
 ## What has to be true before it starts
 
-- The gate is open: a stable iOS and Google Play beta exists under the v4 store ids.
-- The operator has chosen to start at least one lane that ships our own APK (GitHub Releases,
-  IzzyOnDroid, or Accrescent), or to pursue signing path 3 on F-Droid.
-- The application-id question is settled (see below).
-- The operator-only steps in the handoff below are done.
+- For pre-public CI/test work: the operator settles test/debug versus release signing and the
+  test storage/channel in `foss-apk-release-deferred`; no public key custody is needed if test
+  signing is chosen.
+- For public release/F-Droid: the gate is open (a stable iOS and Google Play beta exists under
+  the v4 store ids); the operator has chosen at least one public lane that ships our own APK
+  (GitHub Releases, IzzyOnDroid, or Accrescent), or to pursue signing path 3 on F-Droid; the
+  application-id question is settled (see below); and the operator-only steps in the handoff
+  below are done.
 
 ## Settled decisions (2026-12-23)
 
@@ -75,25 +87,36 @@ OpenBao does not satisfy completion. Never commit or print keystore or password 
 - **Fingerprint.** After creating the key, compute the SHA-256 certificate fingerprint locally
   and record only the public fingerprint. Use it for the developer-verification additional key;
   add `AllowedAPKSigningKeys` only if signing path 3 or a binary repository is chosen later.
+- **Pre-public test builds (2026-12-24).** Anything published now is for CI setup and
+  decision-making only, is not for public testers, and will be removed later. It does not
+  require public developer-verification registration or F-Droid publication. Whether test builds
+  use a test/debug key or the release key is an open decision in `foss-apk-release-deferred`.
 
 ## Handoff
 
-- **Done:** Decisions settled 2026-12-23; planning notes updated.
-- **Next agent work:** None while deferred. Start only after the gate is open, the operator
-  chooses a lane, and the operator-only steps below are done.
-- **Operator decisions:** none.
-- **Operator actions:** Generate the release keystore and passwords; keep the primary and
-  offline encrypted backup outside git; populate OpenBao KV (and transitional
-  `FOSS_ANDROID_KEYSTORE_BASE64`, `FOSS_ANDROID_KEYSTORE_PASSWORD`, and
-  `FOSS_ANDROID_KEY_PASSWORD` GitHub Actions secrets if needed) with
-  `FOSS_ANDROID_KEY_ALIAS` as a non-secret variable; verify a test restore; compute and document
-  the public SHA-256 fingerprint; and complete the Play Console developer-verification
-  registration per fdroid/admin 665 adding our certificate. Make OpenBao live, available, and
-  functional and verify the signing secret path loads through OpenBao with short-lived access
-  before completing this plan.
-- **Open questions and blockers:** Start gate (stable iOS and Google Play beta exists; operator
-  chooses a lane); OpenBao is not verified live/available/functional; plan-only draft PR #1036
-  stays draft and is never merged.
+- **Done:** Decisions settled 2026-12-23; planning notes updated; 2026-12-24 pre-public test-only
+  setup override recorded.
+- **Next agent work:** None in this key plan until the operator chooses a pre-public signing
+  method; if they choose test/debug signing, the CI/test APK slice proceeds in
+  `foss-apk-release-deferred` without a release key. Release key creation waits for a public
+  lane.
+- **Operator decisions:**
+  - **Pre-public signing.** Test/debug key now (Recommended; no release-key custody yet), or
+    generate the release key now and route it through OpenBao/GitHub Actions.
+- **Operator actions:** For pre-public CI, confirm the signing method and keep any test key out
+  of git; publish test-only artifacts to the chosen test-only storage and remove them later. For
+  public/F-Droid release, retain the prior steps: generate the release keystore and passwords;
+  keep the primary and offline encrypted backup outside git; populate OpenBao KV (and
+  transitional `FOSS_ANDROID_KEYSTORE_BASE64`, `FOSS_ANDROID_KEYSTORE_PASSWORD`, and
+  `FOSS_ANDROID_KEY_PASSWORD` GitHub Actions secrets if needed) with `FOSS_ANDROID_KEY_ALIAS` as
+  a non-secret variable; verify a test restore; compute and document the public SHA-256
+  fingerprint; complete the Play Console developer-verification registration per
+  fdroid/admin 665 adding our certificate; and make OpenBao live, available, and functional and
+  verify the signing secret path loads through OpenBao with short-lived access.
+- **Open questions and blockers:** Public start gate (stable iOS and Google Play beta exists;
+  lane chosen); pre-public signing choice; release signing key does not exist yet; OpenBao is
+  not verified live/available/functional; plan-only draft PR #1036 stays draft and is never
+  merged.
 
 ## Sources
 
