@@ -96,9 +96,10 @@ OpenBao does not satisfy completion. Never commit or print secret values.
 - Signature: dedicated test keystore, v2 + v3, v1 false; public signer SHA-256 in the job summary.
 - Dependency scan: forbidden none; noted `com.android.installreferrer:installreferrer:2.2`;
   prebuilt Expo Maven repos 20.
-- Staging enablement result: pending operator device-install/second-run verification and
-  confirmation that about 12 minutes per alpha is acceptable; `FOSS_ANDROID_TEST_APK_ENABLED`
-  is currently on.
+- Staging enablement result: pending operator confirmation that about 12 minutes per alpha is
+  acceptable and second-run EAS check; `FOSS_ANDROID_TEST_APK_ENABLED` is currently on.
+- Operator verified on 2026-12-25: installed `podverse-foss-arm64-v8a.apk` from release
+  `5.6.0-staging.44` on an Android device and smoke tests passed.
 
 ## Handoff
 
@@ -107,23 +108,22 @@ OpenBao does not satisfy completion. Never commit or print secret values.
   config settled. Pre-public CI slice implemented in PR #1062; dedicated test keystore
   created outside git and GitHub Actions test secrets/variables plus public build variables
   populated. First pre-public workflow succeeded 2026-12-25 (release `5.6.0-staging.44`) with
-  the measurement above.
-- **Next agent work:** After the operator verifies the installed APK on a device without Play
-  Services, confirms a second staging run does not start EAS, and confirms ~12m per staging cut
-  is acceptable, record the staging-enablement result. Public/F-Droid/main-release work stays
-  deferred.
+  the measurement above; operator installed the APK on an Android device and smoke tests passed.
+- **Next agent work:** After the operator confirms a second staging run does not start EAS and
+  decides whether to keep `FOSS_ANDROID_TEST_APK_ENABLED` on for every staging alpha, record the
+  result. Public/F-Droid/main-release work stays deferred.
 - **Operator decisions:** Decide whether to keep `FOSS_ANDROID_TEST_APK_ENABLED` on for every
   staging alpha (~12m job after release creation) or disable it until needed.
-- **Operator actions:** Install `podverse-foss-arm64-v8a.apk` from release `5.6.0-staging.44` on
-  a device/emulator without Play Services and verify it launches. Confirm a second staging run
-  does not start EAS. Remove test artifacts later. Public release still requires the stable iOS
-  and Google Play beta gate, a clean recipe/drift scan, the release keystore and OpenBao KV
-  verification, wall-time measurement, and post-release device verification.
+- **Operator actions:** Confirm a second staging run does not start EAS. Decide staging
+  enablement. Remove test artifacts and clean up/disable test secrets before public release.
+  Public release still requires the stable iOS and Google Play beta gate, a clean recipe/drift
+  scan, the release keystore and OpenBao KV verification, wall-time measurement, and
+  post-release device verification.
 - **Open questions and blockers:** Public start gate (stable iOS and Google Play beta exists)
-  remains closed; device installation, second-run EAS check, and staging-enablement decision
-  pending; OpenBao is not verified live/available/functional through the signing path; release
-  signing key does not exist yet; recipe/scan blockers remain public-release blockers; plan-only
-  draft PR #1036 stays draft and is never merged.
+  remains closed; second-run EAS check and staging-enablement decision pending; OpenBao is not
+  verified live/available/functional through the signing path; release signing key does not
+  exist yet; recipe/scan blockers remain public-release blockers; plan-only draft PR #1036 stays
+  draft and is never merged.
 
 ## Sources
 
