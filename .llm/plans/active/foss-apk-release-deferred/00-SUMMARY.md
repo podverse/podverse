@@ -113,6 +113,10 @@ OpenBao does not satisfy completion. Never commit or print secret values.
   acceptable and second-run EAS check; `FOSS_ANDROID_TEST_APK_ENABLED` is currently on.
 - Operator verified on 2026-12-25: installed `podverse-foss-arm64-v8a.apk` from release
   `5.6.0-staging.44` on an Android device and smoke tests passed.
+- Manual internal workflow verified on 2026-12-25: run `51854490665` on `develop` succeeded;
+  recipe 11m 20s (install 46s, prebuild 3s, gradle 610s, checks 19s), APK 48.5 MB, scan forbidden
+  none / noted installreferrer, artifact `podverse-foss-apk-internal` uploaded, and
+  `podverse-foss-arm64-v8a.apk` attached to prerelease `foss-internal`.
 
 ## Pre-public cleanup checklist (must do before public release)
 
@@ -140,22 +144,22 @@ OpenBao does not satisfy completion. Never commit or print secret values.
   the measurement above; operator installed the APK on an Android device and smoke tests passed.
   2026-12-25 internal/public build-target distinction, manual-only FOSS workflow
   (`.github/workflows/publish-foss-apk.yml`, PR #1076), and pre-public cleanup checklist
-  recorded.
-- **Next agent work:** After PR #1076 merges, verify the manual `workflow_dispatch` internal build
-  attaches to `foss-internal` and uploads the workflow artifact; then record the result and
-  second-staging-run EAS check. Public/F-Droid/main-release work stays deferred.
-- **Operator decisions:** none (manual-only and internal/public targets settled). Decide later
-  when public FOSS build configuration is ready to enable the `public` target.
-- **Operator actions:** Review and merge PR #1076; trigger `publish-foss-apk.yml` manually for
-  `target=internal` and verify the asset/artifact. Complete the pre-public cleanup checklist
-  before public release. Public release still requires the stable iOS and Google Play beta gate,
-  a clean recipe/drift scan, the release keystore and OpenBao KV verification, wall-time
-  measurement, and post-release device verification.
+  recorded. Manual internal workflow verified 2026-12-25 (run `51854490665`): artifact and
+  `foss-internal` release asset both produced.
+- **Next agent work:** None until the operator completes staging sync and cleanup; public/F-Droid/
+  main-release work stays deferred.
+- **Operator decisions:** none now; decide later when public FOSS build configuration is ready to
+  enable the `public` target.
+- **Operator actions:** Run `abcreleasenotes podverse` to drop the CI-only manual-workflow
+  scratchpad fragment, land it on `develop`, then sync staging. Complete the pre-public cleanup
+  checklist before public release. Public release still requires the stable iOS and Google Play
+  beta gate, a clean recipe/drift scan, the release keystore and OpenBao KV verification,
+  wall-time measurement, and post-release device verification.
 - **Open questions and blockers:** Public start gate (stable iOS and Google Play beta exists)
-  remains closed; manual workflow verification pending in PR #1076; public FOSS target/config
-  pending; OpenBao is not verified live/available/functional through the signing path; release
-  signing key does not exist yet; recipe/scan blockers remain public-release blockers; plan-only
-  draft PR #1036 stays draft and is never merged.
+  remains closed; staging sync pending; public FOSS target/config pending; OpenBao is not
+  verified live/available/functional through the signing path; release signing key does not
+  exist yet; recipe/scan blockers remain public-release blockers; plan-only draft PR #1036 stays
+  draft and is never merged.
 
 ## Sources
 
