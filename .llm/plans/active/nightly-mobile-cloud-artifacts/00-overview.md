@@ -18,6 +18,11 @@ File a GitHub issue before the first product edit and land the implementation on
 - Parallelize artifact downloads with bounded concurrency (e.g., 6–8 concurrent requests) to cut download time.
 - Evaluate whether our BrowserStack plan's parallel limit allows running `mobile-cloud-ios` and `mobile-cloud-android` concurrently (`max-parallel: 2`) while still reserving at least 1 parallel slot for local opt-in runs.
 
+## Settled decisions (2026-12-26)
+
+- **Mobile passing-flow media:** Default nightly to `--artifact-mode failures-only` (download `video.mp4`, `screenshots.zip`, `device.log`, `network-log.json` only for failed flows; BrowserStack already retains video/screenshots on its side; keep lightweight metadata/status for all flows and opt-in `--artifact-mode all` when needed).
+- **Parallel capacity (`max-parallel: 2`):** Pending operator confirmation of BrowserStack App Automate parallel slot count (or automatic check via `getPlan()`); only raise `max-parallel` from `1` to `2` if `teamMaxAllowed >= 3` so ≥1 slot stays reserved for local opt-in runs.
+
 ## Scope and files
 
 - `scripts/ci/device-cloud.mjs`
