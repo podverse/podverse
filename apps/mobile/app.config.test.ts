@@ -14,6 +14,7 @@ const CONFIG_ENV_KEYS = [
   'GOOGLE_SERVICES_INFO_PLIST',
   'GOOGLE_SERVICES_JSON',
   'MOBILE_ANDROID_FLAVOR',
+  'EAS_BUILD_PROFILE',
 ] as const;
 
 type ConfigEnvKey = (typeof CONFIG_ENV_KEYS)[number];
@@ -105,6 +106,24 @@ describe('app.config', () => {
       (entry) => Array.isArray(entry) && entry[0] === 'expo-secure-store'
     );
     expect(plugin).toEqual(['expo-secure-store', { configureAndroidBackup: true }]);
+  });
+
+  it('adds the bs-local.com ATS exception only to internal EAS builds', async () => {
+    const internalConfig = await loadConfig({ EAS_BUILD_PROFILE: 'internal' });
+    expect(internalConfig.ios?.infoPlist?.NSAppTransportSecurity).toEqual({
+      NSAllowsLocalNetworking: true,
+      NSExceptionDomains: {
+        'bs-local.com': {
+          NSIncludesSubdomains: true,
+          NSExceptionAllowsInsecureHTTPLoads: true,
+        },
+      },
+    });
+
+    const productionConfig = await loadConfig({ EAS_BUILD_PROFILE: 'production' });
+    expect(productionConfig.ios?.infoPlist?.NSAppTransportSecurity).toEqual({
+      NSAllowsLocalNetworking: true,
+    });
   });
 
   it('rejects a free-software flavor whose push provider is fcm', async () => {

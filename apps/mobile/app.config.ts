@@ -71,6 +71,25 @@ const linkFirebase =
   wantsFcmNativeModules(process.env) &&
   (googleServices.ios !== null || googleServices.android !== null);
 
+// Internal dev-client builds connect to the host through BrowserStack Local at
+// http://bs-local.com (Metro :8081, E2E API :4230, test-assets :2111). iOS ATS does not treat
+// that FQDN as local networking, so allow cleartext only for bs-local.com on the internal EAS
+// profile. Beta/production builds keep the localhost-only ATS baseline.
+const isInternalEasBuild = process.env.EAS_BUILD_PROFILE?.trim() === 'internal';
+const iosAppTransportSecurity = isInternalEasBuild
+  ? {
+      NSAllowsLocalNetworking: true,
+      NSExceptionDomains: {
+        'bs-local.com': {
+          NSIncludesSubdomains: true,
+          NSExceptionAllowsInsecureHTTPLoads: true,
+        },
+      },
+    }
+  : {
+      NSAllowsLocalNetworking: true,
+    };
+
 const firebasePlugins: NonNullable<ExpoConfig['plugins']> = linkFirebase
   ? ['@react-native-firebase/app', '@react-native-firebase/messaging']
   : [];
@@ -111,9 +130,8 @@ const config: ExpoConfig = {
     infoPlist: {
       UIBackgroundModes: ['audio', 'fetch', 'remote-notification'],
       // Local test-assets (:2111) and E2E API use http://localhost — allow local cleartext.
-      NSAppTransportSecurity: {
-        NSAllowsLocalNetworking: true,
-      },
+      // Internal EAS builds add the bs-local.com tunnel exception (see helper above).
+      NSAppTransportSecurity: iosAppTransportSecurity,
       // Do not declare UIApplicationSceneManifest here. Expo's prebuild generates the phone
       // scene (SceneDelegate + manifest entry), and `./plugins/withPodverseCarPlay` adds the
       // CarPlay scene beside it. A manifest without the phone entry leaves the phone with no

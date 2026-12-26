@@ -10,6 +10,28 @@ appId: com.podverse.app.next
 # `showMenuAtLaunch: false`, `skipOnboarding: true`, and `toolsButton: false`, so clearState
 # cannot bring its sheet, onboarding card, or floating button back over the app.
 
+# First launch on a freshly installed iOS dev client can show the Expo onboarding permission
+# screen before the server list. Clear it so the normal discovery/URL flow below can run.
+- runFlow:
+    when:
+      visible: "Finding Dev Servers"
+    commands:
+      - tapOn: "Next"
+      - extendedWaitUntil:
+          visible: "Allow"
+          timeout: ${TIMEOUT_FAST}
+          optional: true
+      - runFlow:
+          when:
+            visible: "Allow"
+          commands:
+            - tapOn: "Allow"
+      - runFlow:
+          when:
+            visible: "Done"
+          commands:
+            - tapOn: "Done"
+
 # Wait for the Dev Client launcher list when this launch still needs a server connection.
 # The optional wait allows an already connected app to continue to its home screen.
 # "Development servers" is the launcher heading on both iOS and Android.
@@ -46,10 +68,10 @@ appId: com.podverse.app.next
           commands:
             - tapOn: "Enter URL manually"
             # The URL field has no accessibility label (placeholder "http://" only). inputText
-            # does not reach it until it is focused. 50%,34% is the field center on the E2E
-            # phone (402×874). Connect stays disabled until the field holds a URL.
+            # does not reach it until it is focused. 50%,42% is the expanded field center on the
+            # 402×874 iPhone target. Connect stays disabled until the field holds a URL.
             - tapOn:
-                point: "50%,34%"
+                point: "50%,42%"
             - inputText: "http://localhost:8081"
             - extendedWaitUntil:
                 visible:
