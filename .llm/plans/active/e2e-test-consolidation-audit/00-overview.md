@@ -25,6 +25,10 @@ Before deleting or merging any tests, present the audit table to the operator fo
   4. Timeout/retry tuning opportunities (`TIMEOUT_SLOWEST`, Playwright `retries: 1` vs `2` on nightly) that save time without introducing flakiness or false positives.
 - Execute only operator-approved consolidations/removals, preserving behavioral coverage.
 
+## Settled decisions (2026-12-26)
+
+- **Nightly Playwright CI retries:** Reduce `retries` on nightly CI from `2` to `1` (catches 1-off flakes while cutting deterministic failure cost from 3× to 2× and avoiding masking chronic flakiness).
+
 ## Scope and files
 
 - Audit inputs: artifacts from completed Nightly E2E run (`playwright.json`, `device-cloud-result.json`).
