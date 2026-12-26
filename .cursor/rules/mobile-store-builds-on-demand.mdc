@@ -39,9 +39,29 @@ build or store submit for `apps/mobile`.
   and clears the parent. `git -C org-shared restore .` discards tracked edits inside the
   submodule. Other cases are **Dirty org-shared** in the `abcdeploysteps` skill. Give the
   command in its own step, finished before the build command.
-- If a GitHub Actions path is added later, use **`workflow_dispatch` only**, behind an approval
-  Environment that holds `EXPO_TOKEN`. No `push:` / `pull_request:` triggers for `eas build` or
+- If a non-store GitHub Actions build path is added later, use **`workflow_dispatch` only**,
+  behind an approval Environment that holds `EXPO_TOKEN`. The one existing exception is the
+  internal dev-client cache workflow below; `beta` / `production` builds and submits still
+  never run in GitHub Actions. No `push:` / `pull_request:` triggers for `eas build` or
   `eas submit`.
+
+## Internal CI dev-client workflow exception
+
+`.github/workflows/mobile-internal-build.yml` may run `eas build --profile internal` only:
+weekly schedule plus manual `workflow_dispatch` (`platform=both|ios|android`, `force` boolean).
+It is not a store build path and must keep all four guards:
+
+1. Native fingerprint gate — skip with zero EAS builds when the newest finished `internal` build
+   matches the current fingerprint.
+2. Pre-build static checks (lint, type-check, mobile unit tests,
+   `check-eas-mobile-packages.mjs`).
+3. One attempt per platform: single concurrency group, `max-parallel: 1`, no retries.
+4. Seven-day per-platform cooldown from finished `internal` builds unless manual `force=true`
+   (force never bypasses a fingerprint match).
+
+Load `EXPO_TOKEN` through OpenBao `secret/ci/podverse/providers/expo` key `token` with the
+shared provider wrapper; the GitHub secret is transition/fallback only. Never point this
+workflow at `beta` or `production`, never submit, and never enable EAS Update.
 
 ## Shared package compile list
 

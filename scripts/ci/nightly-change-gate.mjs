@@ -250,7 +250,14 @@ function isReportJob(job) {
 
 function isMobileJob(job) {
   const name = jobName(job);
-  return name === 'mobile-ios' || name === 'mobile-android' || /^mobile \(/.test(name);
+  return (
+    name === 'mobile-ios' ||
+    name === 'mobile-android' ||
+    name === 'mobile-cloud-ios' ||
+    name === 'mobile-cloud-android' ||
+    /^mobile \(/.test(name) ||
+    /^mobile-cloud \(/.test(name)
+  );
 }
 
 export function classifyWorkflowRun(run) {

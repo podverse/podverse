@@ -38,6 +38,7 @@ jobs:
       last_tested_sha: ${{ steps.decide.outputs.last_tested_sha }}
       last_mobile_sha: ${{ steps.decide.outputs.last_mobile_sha }}
       mobile_runner_enabled: ${{ steps.decide.outputs.mobile_runner_enabled }}
+      mobile_runner: ${{ steps.decide.outputs.mobile_runner }}
     steps:
       - name: Resolve target ref
         id: target
@@ -70,6 +71,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           TARGET_REF: ${{ steps.target.outputs.ref }}
           MOBILE_RUNNER_ENABLED: ${{ vars.PODVERSE_MOBILE_E2E_ENABLED }}
+          MOBILE_CLOUD_ENABLED: ${{ vars.PODVERSE_MOBILE_E2E_CLOUD_ENABLED }}
         run: |
           set -euo pipefail
           started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -89,13 +91,20 @@ jobs:
           mobile_skip_reason="$(printf '%s' "$gate_json" | jq -r '.mobileSkipReason // ""')"
           last_tested_sha="$(printf '%s' "$gate_json" | jq -r '.lastTestedSha // ""')"
           last_mobile_sha="$(printf '%s' "$gate_json" | jq -r '.lastMobileSha // ""')"
-          mobile_enabled="false"
-          if [ "$MOBILE_RUNNER_ENABLED" = "true" ]; then
-            mobile_enabled="true"
+          mobile_runner="disabled"
+          if [ "$run_mobile" = "true" ]; then
+            if [ "$MOBILE_CLOUD_ENABLED" = "true" ]; then
+              mobile_runner="cloud"
+            elif [ "$MOBILE_RUNNER_ENABLED" = "true" ]; then
+              mobile_runner="self-hosted"
+            else
+              run_mobile="false"
+              mobile_skip_reason="mobile-runner-disabled"
+            fi
           fi
-          if [ "$run_mobile" = "true" ] && [ "$mobile_enabled" != "true" ]; then
-            run_mobile="false"
-            mobile_skip_reason="mobile-runner-disabled"
+          mobile_enabled="false"
+          if [ "$mobile_runner" != "disabled" ]; then
+            mobile_enabled="true"
           fi
           {
             echo "ref=$TARGET_REF"
@@ -108,6 +117,7 @@ jobs:
             echo "last_tested_sha=$last_tested_sha"
             echo "last_mobile_sha=$last_mobile_sha"
             echo "mobile_runner_enabled=$mobile_enabled"
+            echo "mobile_runner=$mobile_runner"
           } >> "$GITHUB_OUTPUT"
           if [ "$run_suite" != "true" ]; then
             {
@@ -124,11 +134,63 @@ jobs:
               echo "- Current SHA: \`${sha}\`"
               echo "- Last tested SHA: \`${last_tested_sha:-none}\`"
               if [ "$run_mobile" = "true" ]; then
-                echo "- Mobile: enabled"
+                echo "- Mobile: enabled (${mobile_runner})"
               else
                 echo "- Mobile: skipped (\`${mobile_skip_reason:-not-relevant}\`)"
               fi
             } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  cloud-gate:
+    needs: guard
+    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner == 'cloud'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: podverse-ci-device-cloud
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      proceed: ${{ steps.busy.outputs.proceed }}
+      busy: ${{ steps.busy.outputs.busy }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.guard.outputs.sha }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+
+      - name: Check for an active CI cloud E2E run
+        id: busy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/device-cloud.mjs check-busy \
+            --repo "$GITHUB_REPOSITORY" \
+            --token "$GH_TOKEN" \
+            --current-run-id "$GITHUB_RUN_ID" \
+            --output-file .artifacts/device-cloud-busy.json > /dev/null
+          busy="$(jq -r '.busy' .artifacts/device-cloud-busy.json)"
+          if [ "$busy" = "true" ]; then
+            {
+              echo "## Nightly E2E mobile cloud-busy"
+              echo ""
+              echo "- Reason: \`cloud-busy\`"
+              echo "- Another CI cloud E2E run is active; mobile cloud jobs skipped with zero provider calls."
+            } >> "$GITHUB_STEP_SUMMARY"
+            jq -r '.activeRuns[] | "- Active: [\(.workflow) run \(.id)](\(.url // ""))" + (if .headBranch then " (\(.headBranch))" else "" end)' \
+              .artifacts/device-cloud-busy.json >> "$GITHUB_STEP_SUMMARY"
+            echo "busy=true" >> "$GITHUB_OUTPUT"
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "busy=false" >> "$GITHUB_OUTPUT"
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
           fi
 
   web-api:
@@ -223,7 +285,7 @@ jobs:
   mobile:
     name: mobile-${{ matrix.platform }}
     needs: guard
-    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner_enabled == 'true'
+    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner == 'self-hosted'
     runs-on: [self-hosted, macOS, podverse-mobile-e2e]
     strategy:
       fail-fast: false
@@ -305,8 +367,183 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
 
+  mobile-cloud:
+    name: mobile-cloud-${{ matrix.platform }}
+    needs: [guard, cloud-gate]
+    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner == 'cloud' && needs.cloud-gate.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    environment: nightly-e2e
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        platform: [ios, android]
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    env:
+      OPENBAO_ADDR: ${{ vars.OPENBAO_ADDR }}
+      OPENBAO_ROLE: ${{ vars.OPENBAO_ROLE }}
+      OPENBAO_AUDIENCE: ${{ vars.OPENBAO_AUDIENCE }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+      BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.guard.outputs.sha }}
+          submodules: recursive
+
+      - name: Verify cloud credential configuration
+        run: |
+          set -euo pipefail
+          if [ -n "${OPENBAO_ADDR:-}" ]; then
+            if [ -z "${OPENBAO_ROLE:-}" ]; then
+              echo "OPENBAO_ROLE must be set when OPENBAO_ADDR is configured (OpenBao OIDC)." >&2
+              exit 1
+            fi
+            echo "Cloud credentials will load through OpenBao OIDC."
+          else
+            missing=()
+            [ -n "${EXPO_TOKEN:-}" ] || missing+=("EXPO_TOKEN")
+            [ -n "${BROWSERSTACK_USERNAME:-}" ] || missing+=("BROWSERSTACK_USERNAME")
+            [ -n "${BROWSERSTACK_ACCESS_KEY:-}" ] || missing+=("BROWSERSTACK_ACCESS_KEY")
+            if [ "${#missing[@]}" -gt 0 ]; then
+              printf 'Missing cloud credential configuration: %s. Configure OpenBao repo variables (OPENBAO_ADDR, OPENBAO_ROLE) or the nightly-e2e transition secrets.\n' "${missing[*]}" >&2
+              exit 1
+            fi
+            echo "Cloud credentials will use the nightly-e2e environment-secret transition fallback."
+          fi
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+          cache: "npm"
+
+      - name: Pin npm version
+        run: npm install -g npm@11.13.0
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if npm ci; then
+              break
+            fi
+            echo "npm ci failed (attempt $attempt/5); retrying in 15s..." >&2
+            sleep 15
+            if [[ "$attempt" -eq 5 ]]; then
+              exit 1
+            fi
+          done
+
+      - name: Install mobile dependencies
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if npm ci --prefix apps/mobile; then
+              break
+            fi
+            echo "npm ci --prefix apps/mobile failed (attempt $attempt/5); retrying in 15s..." >&2
+            sleep 15
+            if [[ "$attempt" -eq 5 ]]; then
+              exit 1
+            fi
+          done
+
+      - name: Build packages
+        run: npm run build:packages
+
+      - name: Download BrowserStackLocal
+        run: |
+          set -euo pipefail
+          mkdir -p .artifacts/browserstack
+          url="https://www.browserstack.com/browserstack-local/BrowserStackLocal-linux-x64.zip"
+          for attempt in 1 2 3; do
+            if curl -fsSL --retry 3 --retry-delay 5 -o .artifacts/browserstack/BrowserStackLocal.zip "$url"; then
+              break
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              exit 1
+            fi
+            sleep 5
+          done
+          unzip -o -q .artifacts/browserstack/BrowserStackLocal.zip -d .artifacts/browserstack
+          chmod +x .artifacts/browserstack/BrowserStackLocal
+          .artifacts/browserstack/BrowserStackLocal --version
+
+      - name: Resolve native fingerprint
+        id: fingerprint
+        env:
+          NIGHTLY_PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          mkdir -p ".artifacts/nightly/mobile-${NIGHTLY_PLATFORM}/logs"
+          if ! node org-shared/scripts/testing/openbao-provider-wrapper.mjs \
+            --manifest scripts/ci/device-cloud-manifest.json --provider expo -- \
+            bash -c 'cd apps/mobile && EXPO_NO_DOTENV=1 npx --yes eas-cli@latest fingerprint:generate --platform "$NIGHTLY_PLATFORM" --build-profile internal --json --non-interactive' \
+            > ".artifacts/nightly/mobile-${NIGHTLY_PLATFORM}/fingerprint.json" \
+            2> ".artifacts/nightly/mobile-${NIGHTLY_PLATFORM}/logs/fingerprint.log"; then
+            cat ".artifacts/nightly/mobile-${NIGHTLY_PLATFORM}/logs/fingerprint.log" >&2
+            exit 1
+          fi
+          fingerprint="$(jq -r '.hash // empty' ".artifacts/nightly/mobile-${NIGHTLY_PLATFORM}/fingerprint.json")"
+          if [ -z "$fingerprint" ]; then
+            echo "EAS fingerprint:generate did not return a hash." >&2
+            cat ".artifacts/nightly/mobile-${NIGHTLY_PLATFORM}/logs/fingerprint.log" >&2
+            exit 1
+          fi
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+
+      - name: Restore device-cloud app cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .artifacts/device-cloud/app-cache
+          key: device-cloud-app-${{ matrix.platform }}-${{ steps.fingerprint.outputs.fingerprint }}-${{ github.run_id }}
+          restore-keys: |
+            device-cloud-app-${{ matrix.platform }}-${{ steps.fingerprint.outputs.fingerprint }}-
+            device-cloud-app-${{ matrix.platform }}-
+
+      - name: Run nightly mobile suite in the device cloud
+        env:
+          NIGHTLY_PLATFORM: ${{ matrix.platform }}
+          NIGHTLY_ARTIFACT_DIR: .artifacts/nightly/mobile-${{ matrix.platform }}
+          DEVICE_CLOUD_NATIVE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+          DEVICE_CLOUD_TUNNEL_BINARY: .artifacts/browserstack/BrowserStackLocal
+          DEVICE_CLOUD_PROJECT: podverse-nightly
+        run: bash scripts/ci/run-nightly-mobile-cloud.sh
+
+      - name: Ensure cloud test services are torn down
+        if: always()
+        run: bash scripts/ci/cleanup-nightly-services.sh --scope mobile
+
+      - name: Write job summary
+        if: always()
+        env:
+          NIGHTLY_PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## Nightly mobile ${NIGHTLY_PLATFORM} (device cloud)"
+            echo ""
+            echo "- Runner: \`ubuntu-latest\` (provider-neutral device-cloud adapter)"
+            echo "- Job result: \`${{ job.status }}\`"
+            echo "- Raw reports, screenshots, video, logs: artifact \`nightly-mobile-${NIGHTLY_PLATFORM}\`"
+            echo "- Normalized summary: generated by the \`report\` job."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload mobile reports and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-mobile-${{ matrix.platform }}
+          path: .artifacts/nightly/mobile-${{ matrix.platform }}
+          retention-days: 30
+          if-no-files-found: warn
+
   report:
-    needs: [guard, web-api, mobile]
+    needs: [guard, web-api, mobile, cloud-gate, mobile-cloud]
     if: always() && needs.guard.outputs.run_suite == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -356,9 +593,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           WEB_API_RESULT: ${{ needs.web-api.result }}
-          MOBILE_RESULT: ${{ needs.mobile.result }}
+          SELF_HOSTED_MOBILE_RESULT: ${{ needs.mobile.result }}
+          CLOUD_MOBILE_RESULT: ${{ needs.mobile-cloud.result }}
           RUN_MOBILE: ${{ needs.guard.outputs.run_mobile }}
+          MOBILE_RUNNER: ${{ needs.guard.outputs.mobile_runner }}
           MOBILE_RUNNER_ENABLED: ${{ needs.guard.outputs.mobile_runner_enabled }}
+          CLOUD_BUSY: ${{ needs.cloud-gate.outputs.busy }}
           NIGHTLY_REF: ${{ needs.guard.outputs.ref }}
           NIGHTLY_SHA: ${{ needs.guard.outputs.sha }}
           NIGHTLY_STARTED_AT: ${{ needs.guard.outputs.started_at }}
@@ -411,10 +651,14 @@ jobs:
           if [ "$web_api_fragments" -eq 0 ]; then
             write_fallback "web-api" "Nightly web/API job" "Nightly web/API job did not produce report fragments (job result: ${WEB_API_RESULT})."
           fi
-          if [ "$RUN_MOBILE" = "true" ] && [ "$MOBILE_RUNNER_ENABLED" = "true" ]; then
+          if [ "$RUN_MOBILE" = "true" ] && [ "$MOBILE_RUNNER_ENABLED" = "true" ] && [ "$CLOUD_BUSY" != "true" ]; then
+            mobile_result="$SELF_HOSTED_MOBILE_RESULT"
+            if [ "$MOBILE_RUNNER" = "cloud" ]; then
+              mobile_result="$CLOUD_MOBILE_RESULT"
+            fi
             for platform in ios android; do
               if [ ! -f "$NIGHTLY_DOWNLOAD_DIR/nightly-mobile-${platform}/manifest.json" ]; then
-                write_fallback "mobile-${platform}" "Nightly mobile ${platform}" "Nightly mobile-${platform} job did not produce a report (mobile matrix job result: ${MOBILE_RESULT})."
+                write_fallback "mobile-${platform}" "Nightly mobile ${platform}" "Nightly mobile-${platform} job did not produce a report (${MOBILE_RUNNER} mobile job result: ${mobile_result})."
               fi
             done
           fi

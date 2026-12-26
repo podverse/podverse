@@ -241,3 +241,22 @@ test('baseline selection ignores cancelled, skipped, and web-only runs for mobil
   assert.equal(baselines.lastTestedSha, 'b'.repeat(40));
   assert.equal(baselines.lastMobileSha, 'a'.repeat(40));
 });
+
+test('classifies device-cloud mobile jobs as mobile runs for baselines', () => {
+  const cloudRun = {
+    databaseId: 9,
+    headSha: 'e'.repeat(40),
+    headBranch: 'develop',
+    conclusion: 'success',
+    createdAt: '2026-07-15T09:00:00Z',
+    jobs: [
+      { name: 'web-api', conclusion: 'skipped' },
+      { name: 'mobile-cloud-ios', conclusion: 'success' },
+      { name: 'mobile-cloud-android', conclusion: 'skipped' },
+    ],
+  };
+  const classified = classifyWorkflowRun(cloudRun);
+  assert.equal(classified.suiteRan, false);
+  assert.equal(classified.mobileRan, true);
+  assert.equal(selectBaselinesFromRuns([cloudRun], 'develop').lastMobileSha, 'e'.repeat(40));
+});
