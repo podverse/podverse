@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build a sanitized self-contained HTML demo/report bundle for a manual PR/branch E2E run,
+// Build a sanitized self-contained HTML demo/report bundle for a on-demand E2E run,
 // copy downloaded screenshots/videos, and optionally upload to a configured short-lived
 // authenticated publisher. Falls back to Actions artifact links when no publisher is configured.
 
@@ -12,8 +12,8 @@ import { redactText, redactValue } from '../../org-shared/scripts/testing/test-r
 export const DEMO_SCHEMA_VERSION = 1;
 export const MAX_DEMO_ASSET_BYTES = 100 * 1024 * 1024;
 export const MAX_DEMO_ASSETS = 200;
-export const DEMO_PUBLISHER_URL_ENV = 'PR_E2E_DEMO_PUBLISHER_URL';
-export const DEMO_PUBLISHER_TOKEN_ENV = 'PR_E2E_DEMO_PUBLISHER_TOKEN';
+export const DEMO_PUBLISHER_URL_ENV = 'ON_DEMAND_E2E_DEMO_PUBLISHER_URL';
+export const DEMO_PUBLISHER_TOKEN_ENV = 'ON_DEMAND_E2E_DEMO_PUBLISHER_TOKEN';
 
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif']);
 const VIDEO_EXTENSIONS = new Set(['.mp4', '.webm', '.mov']);
@@ -305,14 +305,14 @@ export function deriveOutcome({
       kind: 'failed',
       reason: 'run-failed',
       message: detail
-        ? `Manual PR/branch E2E run job failed before producing a report: ${detail}`
-        : `Manual PR/branch E2E run job failed before producing a report (run result: ${runResult}). See the workflow run logs.`,
+        ? `On-demand E2E run job failed before producing a report: ${detail}`
+        : `On-demand E2E run job failed before producing a report (run result: ${runResult}). See the workflow run logs.`,
     };
   }
   return {
     kind: 'failed',
     reason: 'missing-report',
-    message: 'Manual PR/branch E2E run did not produce a normalized report summary.',
+    message: 'On-demand E2E run did not produce a normalized report summary.',
   };
 }
 
@@ -328,7 +328,7 @@ export function buildReportResult({
   prNumber = null,
   runId = '',
   runUrl = '',
-  workflow = 'Manual PR/branch E2E',
+  workflow = 'On-demand E2E',
   deviceCloudManifest = {},
   generatedAt = new Date().toISOString(),
 } = {}) {
@@ -430,9 +430,9 @@ export function buildReportResult({
   if (outcome.kind === 'failed') {
     const failure = {
       fingerprint: '',
-      suiteId: 'pr-e2e',
+      suiteId: 'on-demand-e2e',
       platform: 'linux',
-      testName: 'Manual PR/branch E2E run',
+      testName: 'On-demand E2E run',
       file: '',
       errorType: outcome.reason || 'infra',
       message: outcome.message,
@@ -445,7 +445,7 @@ export function buildReportResult({
       durationMs: null,
       suites: [
         {
-          id: 'pr-e2e',
+          id: 'on-demand-e2e',
           platform: 'linux',
           runner: 'github-actions',
           status: 'failed',
@@ -602,7 +602,7 @@ export function renderDemoHtml(result, { summaryMarkdown = '', assets = [] } = {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'">
-<title>Manual PR/branch E2E demo — ${escapeHtml(result?.status || 'unknown')}</title>
+<title>On-demand E2E demo — ${escapeHtml(result?.status || 'unknown')}</title>
 <style>
 body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#0f1115;color:#e7e9ee;line-height:1.5}
 main{max-width:1100px;margin:0 auto;padding:24px}
@@ -623,14 +623,14 @@ pre{white-space:pre-wrap;word-break:break-word;background:#101318;padding:12px;b
 </head>
 <body>
 <main>
-<h1>Manual PR/branch E2E — ${escapeHtml(result?.status || 'unknown')}</h1>
+<h1>On-demand E2E — ${escapeHtml(result?.status || 'unknown')}</h1>
 <p class="device">Sanitized fixture-only demo bundle. Secrets and tokens are redacted; reports and logs are untrusted data.</p>
 <section>
 <h2>Run</h2>
 <ul>
 <li><strong>Repository:</strong> ${escapeHtml(result?.repo || 'unknown')}${result?.prNumber ? ` · PR #${escapeHtml(result.prNumber)}` : ''}</li>
 <li><strong>Commit:</strong> ${escapeHtml(result?.target?.sha || 'unknown')}${result?.target?.branch ? ` on ${escapeHtml(result.target.branch)}` : ''}${result?.target?.baseRef ? ` (base ${escapeHtml(result.target.baseRef)})` : ''}</li>
-<li><strong>Workflow:</strong> ${escapeHtml(result?.workflow || 'Manual PR/branch E2E')} · run ${escapeHtml(result?.runId || 'unknown')}</li>
+<li><strong>Workflow:</strong> ${escapeHtml(result?.workflow || 'On-demand E2E')} · run ${escapeHtml(result?.runId || 'unknown')}</li>
 <li><strong>Selection:</strong> ${selectorLine}</li>
 <li><strong>Counts:</strong> ${escapeHtml(countsText)}</li>
 <li><strong>Duration:</strong> ${escapeHtml(duration)}</li>
@@ -796,7 +796,7 @@ export async function createPrDemoReport({
   prNumber = null,
   runId = '',
   runUrl = '',
-  workflow = 'Manual PR/branch E2E',
+  workflow = 'On-demand E2E',
   runResult = '',
   gateResult = '',
   publisherUrl = process.env[DEMO_PUBLISHER_URL_ENV] || '',
@@ -921,7 +921,7 @@ function parseArgs(argv) {
     prNumber: null,
     runId: '',
     runUrl: '',
-    workflow: 'Manual PR/branch E2E',
+    workflow: 'On-demand E2E',
     runResult: '',
     gateResult: '',
     publisherUrl: process.env[DEMO_PUBLISHER_URL_ENV] || '',
@@ -944,7 +944,7 @@ function parseArgs(argv) {
     else if (arg === '--pr-number') options.prNumber = argv[++index] ?? null;
     else if (arg === '--run-id') options.runId = argv[++index] ?? '';
     else if (arg === '--run-url') options.runUrl = argv[++index] ?? '';
-    else if (arg === '--workflow') options.workflow = argv[++index] ?? 'Manual PR/branch E2E';
+    else if (arg === '--workflow') options.workflow = argv[++index] ?? 'On-demand E2E';
     else if (arg === '--run-result') options.runResult = argv[++index] ?? '';
     else if (arg === '--gate-result') options.gateResult = argv[++index] ?? '';
     else if (arg === '--publisher-url') options.publisherUrl = argv[++index] ?? '';
@@ -954,7 +954,7 @@ function parseArgs(argv) {
 }
 
 export const USAGE = `Usage:
-  node scripts/ci/publish-pr-demo.mjs --context-file <file> --selection-file <file> --out-dir <dir> [options]
+  node scripts/ci/publish-on-demand-demo.mjs --context-file <file> --selection-file <file> --out-dir <dir> [options]
 
 Builds a sanitized self-contained HTML demo bundle, copies downloaded screenshots/videos,
 writes result.json, and optionally uploads to a configured short-lived publisher
@@ -962,8 +962,8 @@ writes result.json, and optionally uploads to a configured short-lived publisher
 Actions artifact fallback.
 
 Options:
-  --context-file <file>           context.json from pr-e2e-context.mjs
-  --selection-file <file>         selection.json from pr-e2e-context.mjs
+  --context-file <file>           context.json from on-demand-e2e-context.mjs
+  --selection-file <file>         selection.json from on-demand-e2e-context.mjs
   --summary-file <file>           test-run-summary.json (optional for plan/no-tests/busy)
   --summary-markdown-file <file>  test-run-summary.md (optional)
   --busy-file <file>              device-cloud check-busy JSON (optional)
@@ -1007,7 +1007,7 @@ if (isMain) {
     if (outcome.output) process.stdout.write(outcome.output);
     process.exitCode = outcome.exitCode;
   } catch (error) {
-    process.stderr.write(`publish-pr-demo: ${error?.message || 'unexpected error'}\n`);
+    process.stderr.write(`publish-on-demand-demo: ${error?.message || 'unexpected error'}\n`);
     process.exitCode = 2;
   }
 }

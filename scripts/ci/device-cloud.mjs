@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const DEVICE_CLOUD_SCHEMA_VERSION = 1;
-export const CLOUD_WORKFLOWS = ['nightly-e2e.yml', 'pr-e2e.yml'];
+export const CLOUD_WORKFLOWS = ['nightly-e2e.yml', 'on-demand-e2e.yml'];
 export const DEFAULT_MANIFEST_PATH = 'scripts/ci/device-cloud-manifest.json';
 export const DEFAULT_MAESTRO_VERSION = '2.12.0';
 export const DEFAULT_POLL_INTERVAL_MS = 15000;
@@ -801,7 +801,7 @@ export async function fetchActiveCloudWorkflowRuns({
       throw new DeviceCloudError(`GitHub Actions run lookup failed for ${workflow}: ${code}`);
     }
     if (response.status === 404) {
-      // A future workflow (for example pr-e2e.yml before plan 08b) has no runs endpoint yet.
+      // A future workflow (for example on-demand-e2e.yml before plan 08b) has no runs endpoint yet.
       continue;
     }
     if (!response.ok) {
@@ -1937,7 +1937,7 @@ Commands:
   cancel     Ask the selected provider to stop a build/session.
   fetch      Download artifacts for a provider-neutral run id without a dashboard.
   normalize  Convert a raw provider response fixture into the shared report contract.
-  check-busy Check for an active CI cloud E2E run across nightly-e2e.yml and pr-e2e.yml.
+  check-busy Check for an active CI cloud E2E run across nightly-e2e.yml and on-demand-e2e.yml.
 
 Run "node scripts/ci/device-cloud.mjs <command> --help" for options.
 `;

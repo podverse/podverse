@@ -12,9 +12,12 @@ import {
   evaluatePrE2EInvocation,
   helpText,
   parsePrE2eComment,
-} from './pr-e2e-command.mjs';
+} from './on-demand-e2e-command.mjs';
 
-const SCRIPT_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), 'pr-e2e-command.mjs');
+const SCRIPT_PATH = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  'on-demand-e2e-command.mjs'
+);
 
 test('parses whole trimmed plan and auto commands', () => {
   assert.deepEqual(parsePrE2eComment('  /e2e plan  '), {
@@ -195,7 +198,7 @@ test('CLI prints help, parses comments from text or file, and checks authorizati
   assert.equal(parsed.status, 0);
   assert.equal(JSON.parse(parsed.stdout).command, 'auto');
 
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pr-e2e-command-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'on-demand-e2e-command-'));
   try {
     const commentFile = path.join(root, 'comment.txt');
     fs.writeFileSync(commentFile, '/e2e plan\n');

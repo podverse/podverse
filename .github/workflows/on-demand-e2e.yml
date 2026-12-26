@@ -1,4 +1,4 @@
-name: Manual PR/branch E2E
+name: On-demand E2E
 
 on:
   workflow_dispatch:
@@ -56,11 +56,11 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$EVENT_NAME" != "workflow_dispatch" ]; then
-            echo "::error::pr-e2e.yml supports workflow_dispatch only." >&2
+            echo "::error::on-demand-e2e.yml supports workflow_dispatch only." >&2
             exit 1
           fi
           if [ "$WORKFLOW_REF" != "refs/heads/${DEFAULT_BRANCH}" ]; then
-            echo "::error::Dispatch pr-e2e.yml from the default branch (${DEFAULT_BRANCH}); got ${WORKFLOW_REF}." >&2
+            echo "::error::Dispatch on-demand-e2e.yml from the default branch (${DEFAULT_BRANCH}); got ${WORKFLOW_REF}." >&2
             exit 1
           fi
 
@@ -86,7 +86,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
-          node scripts/ci/pr-e2e-context.mjs resolve \
+          node scripts/ci/on-demand-e2e-context.mjs resolve \
             --repo "$GITHUB_REPOSITORY" \
             --pr "$INPUT_PR" \
             --ref "$INPUT_REF" \
@@ -96,22 +96,22 @@ jobs:
             --root "$PWD" \
             --manifest scripts/testing/e2e-manifest.json \
             --selector-cli org-shared/scripts/testing/e2e-select.mjs \
-            --output-dir .artifacts/pr-e2e \
+            --output-dir .artifacts/on-demand-e2e \
             --github-output "$GITHUB_OUTPUT" \
             --github-step-summary "$GITHUB_STEP_SUMMARY"
 
       - name: Reject unsafe or unknown selector
         if: steps.context.outputs.selection_status == 'rejected'
         run: |
-          echo "::error::Manual PR/branch E2E selector or target was rejected; see the job summary." >&2
+          echo "::error::On-demand E2E selector or target was rejected; see the job summary." >&2
           exit 1
 
       - name: Upload resolution artifacts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pr-e2e-context
-          path: .artifacts/pr-e2e
+          name: on-demand-e2e-context
+          path: .artifacts/on-demand-e2e
           retention-days: 14
           if-no-files-found: warn
 
@@ -146,22 +146,22 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          mkdir -p .artifacts/pr-e2e-busy
+          mkdir -p .artifacts/on-demand-e2e-busy
           node scripts/ci/device-cloud.mjs check-busy \
             --repo "$GITHUB_REPOSITORY" \
             --token "$GH_TOKEN" \
             --current-run-id "$GITHUB_RUN_ID" \
-            --output-file .artifacts/pr-e2e-busy/busy.json > /dev/null
-          busy="$(jq -r '.busy' .artifacts/pr-e2e-busy/busy.json)"
+            --output-file .artifacts/on-demand-e2e-busy/busy.json > /dev/null
+          busy="$(jq -r '.busy' .artifacts/on-demand-e2e-busy/busy.json)"
           if [ "$busy" = "true" ]; then
             echo "busy=true" >> "$GITHUB_OUTPUT"
             echo "proceed=false" >> "$GITHUB_OUTPUT"
             {
-              echo "## Manual PR/branch E2E skipped — cloud-busy"
+              echo "## On-demand E2E skipped — cloud-busy"
               echo ""
               echo "Another CI cloud E2E run is active; no stack or provider call was made."
               jq -r '.activeRuns[]? | "- Active: \(.workflow) run \(.id)" + (if .url then " — " + .url else "" end) + (if .headBranch then " (\(.headBranch))" else "" end)' \
-                .artifacts/pr-e2e-busy/busy.json
+                .artifacts/on-demand-e2e-busy/busy.json
             } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
@@ -172,27 +172,27 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pr-e2e-busy
-          path: .artifacts/pr-e2e-busy/busy.json
+          name: on-demand-e2e-busy
+          path: .artifacts/on-demand-e2e-busy/busy.json
           retention-days: 14
           if-no-files-found: warn
 
   run:
-    name: Run selected manual PR/branch E2E
+    name: Run selected on-demand E2E
     needs: [resolve, gate]
     if: always() && needs.resolve.outputs.context_ok == 'true' && needs.resolve.outputs.should_run == 'true' && (needs.resolve.outputs.run_mobile != 'true' || needs.gate.outputs.proceed == 'true')
     runs-on: ubuntu-latest
-    environment: pr-e2e
+    environment: on-demand-e2e
     timeout-minutes: 180
     concurrency:
-      group: pr-e2e-${{ needs.resolve.outputs.target_key }}
+      group: on-demand-e2e-${{ needs.resolve.outputs.target_key }}
       cancel-in-progress: false
     permissions:
       contents: read
       id-token: write
     env:
       OPENBAO_ADDR: ${{ vars.OPENBAO_ADDR }}
-      OPENBAO_ROLE: ${{ vars.OPENBAO_PR_E2E_ROLE || vars.OPENBAO_ROLE }}
+      OPENBAO_ROLE: ${{ vars.OPENBAO_ON_DEMAND_E2E_ROLE || vars.OPENBAO_ROLE }}
       OPENBAO_AUDIENCE: ${{ vars.OPENBAO_AUDIENCE }}
     steps:
       - name: Verify cloud credential configuration
@@ -203,11 +203,11 @@ jobs:
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: |
           set -euo pipefail
-          mkdir -p .artifacts/pr-e2e/run
+          mkdir -p .artifacts/on-demand-e2e/run
           if [ -n "${OPENBAO_ADDR:-}" ]; then
             if [ -z "${OPENBAO_ROLE:-}" ]; then
               echo "OPENBAO_ROLE must be set when OPENBAO_ADDR is configured (OpenBao OIDC)." >&2
-              echo "OPENBAO_ROLE must be set when OPENBAO_ADDR is configured (OpenBao OIDC)." > .artifacts/pr-e2e/run/error.txt
+              echo "OPENBAO_ROLE must be set when OPENBAO_ADDR is configured (OpenBao OIDC)." > .artifacts/on-demand-e2e/run/error.txt
               exit 1
             fi
             echo "Cloud credentials will load through OpenBao OIDC."
@@ -217,11 +217,11 @@ jobs:
             [ -n "${BROWSERSTACK_USERNAME:-}" ] || missing+=("BROWSERSTACK_USERNAME")
             [ -n "${BROWSERSTACK_ACCESS_KEY:-}" ] || missing+=("BROWSERSTACK_ACCESS_KEY")
             if [ "${#missing[@]}" -gt 0 ]; then
-              printf 'Missing cloud credential configuration: %s. Configure OpenBao repo variables (OPENBAO_ADDR, OPENBAO_ROLE) or the pr-e2e environment transition secrets.\n' "${missing[*]}" >&2
-              printf 'Missing cloud credential configuration: %s. Configure OpenBao repo variables (OPENBAO_ADDR, OPENBAO_ROLE) or the pr-e2e environment transition secrets.\n' "${missing[*]}" > .artifacts/pr-e2e/run/error.txt
+              printf 'Missing cloud credential configuration: %s. Configure OpenBao repo variables (OPENBAO_ADDR, OPENBAO_ROLE) or the on-demand-e2e environment transition secrets.\n' "${missing[*]}" >&2
+              printf 'Missing cloud credential configuration: %s. Configure OpenBao repo variables (OPENBAO_ADDR, OPENBAO_ROLE) or the on-demand-e2e environment transition secrets.\n' "${missing[*]}" > .artifacts/on-demand-e2e/run/error.txt
               exit 1
             fi
-            echo "Cloud credentials will use the pr-e2e environment-secret transition fallback."
+            echo "Cloud credentials will use the on-demand-e2e environment-secret transition fallback."
           fi
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -305,8 +305,8 @@ jobs:
       - name: Download resolution artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: pr-e2e-context
-          path: .artifacts/pr-e2e
+          name: on-demand-e2e-context
+          path: .artifacts/on-demand-e2e
 
       - name: Connect to Tailscale for OpenBao
         if: needs.resolve.outputs.run_mobile == 'true' && env.OPENBAO_ADDR != '' && vars.OPENBAO_TAILSCALE_ENABLED == 'true'
@@ -322,26 +322,26 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           set -euo pipefail
-          mkdir -p .artifacts/pr-e2e/run/fingerprints
-          for platform in $(jq -r '.suites[]? | select(.suite == "mobile") | .platform' .artifacts/pr-e2e/selection.json | sort -u); do
-            out=".artifacts/pr-e2e/run/fingerprints/${platform}.json"
-            log=".artifacts/pr-e2e/run/fingerprints/${platform}.log"
+          mkdir -p .artifacts/on-demand-e2e/run/fingerprints
+          for platform in $(jq -r '.suites[]? | select(.suite == "mobile") | .platform' .artifacts/on-demand-e2e/selection.json | sort -u); do
+            out=".artifacts/on-demand-e2e/run/fingerprints/${platform}.json"
+            log=".artifacts/on-demand-e2e/run/fingerprints/${platform}.log"
             if ! node org-shared/scripts/testing/openbao-provider-wrapper.mjs \
               --manifest scripts/ci/device-cloud-manifest.json --provider expo -- \
               bash -c 'cd apps/mobile && EXPO_NO_DOTENV=1 npx --yes eas-cli@28.5.0 fingerprint:generate --platform "$1" --build-profile internal --json --non-interactive' _ "$platform" \
               > "$out" 2> "$log"; then
-              echo "Failed to compute the native fingerprint for ${platform}; see the workflow logs." > .artifacts/pr-e2e/run/error.txt
+              echo "Failed to compute the native fingerprint for ${platform}; see the workflow logs." > .artifacts/on-demand-e2e/run/error.txt
               cat "$log" >&2
               exit 1
             fi
             fingerprint="$(jq -r '.hash // empty' "$out")"
             if [ -z "$fingerprint" ]; then
               echo "EAS fingerprint:generate did not return a hash for ${platform}." >&2
-              echo "EAS fingerprint:generate did not return a hash for ${platform}." > .artifacts/pr-e2e/run/error.txt
+              echo "EAS fingerprint:generate did not return a hash for ${platform}." > .artifacts/on-demand-e2e/run/error.txt
               cat "$log" >&2
               exit 1
             fi
-            printf '%s\n' "$fingerprint" > ".artifacts/pr-e2e/run/fingerprints/${platform}.txt"
+            printf '%s\n' "$fingerprint" > ".artifacts/on-demand-e2e/run/fingerprints/${platform}.txt"
           done
 
       - name: Restore device-cloud app cache
@@ -349,50 +349,50 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .artifacts/device-cloud/app-cache
-          key: device-cloud-app-pr-${{ hashFiles('.artifacts/pr-e2e/run/fingerprints/*.txt') }}-${{ github.run_id }}
+          key: device-cloud-app-on-demand-${{ hashFiles('.artifacts/on-demand-e2e/run/fingerprints/*.txt') }}-${{ github.run_id }}
           restore-keys: |
             device-cloud-app-
 
-      - name: Run selected manual PR/branch E2E suites
+      - name: Run selected on-demand E2E suites
         env:
-          PR_E2E_SELECTION_DIR: .artifacts/pr-e2e
-          PR_E2E_RUN_ARTIFACT_DIR: .artifacts/pr-e2e/run
-          PR_E2E_FINGERPRINT_DIR: .artifacts/pr-e2e/run/fingerprints
-          PR_E2E_REPO: ${{ github.repository }}
-          PR_E2E_SHA: ${{ needs.resolve.outputs.head_sha }}
-          PR_E2E_REF: ${{ needs.resolve.outputs.target_ref }}
-          PR_E2E_BRANCH: ${{ needs.resolve.outputs.head_ref }}
-          PR_E2E_WORKFLOW: ${{ github.workflow }}
-          PR_E2E_RUN_ID: ${{ github.run_id }}
-          PR_E2E_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ON_DEMAND_E2E_SELECTION_DIR: .artifacts/on-demand-e2e
+          ON_DEMAND_E2E_RUN_ARTIFACT_DIR: .artifacts/on-demand-e2e/run
+          ON_DEMAND_E2E_FINGERPRINT_DIR: .artifacts/on-demand-e2e/run/fingerprints
+          ON_DEMAND_E2E_REPO: ${{ github.repository }}
+          ON_DEMAND_E2E_SHA: ${{ needs.resolve.outputs.head_sha }}
+          ON_DEMAND_E2E_REF: ${{ needs.resolve.outputs.target_ref }}
+          ON_DEMAND_E2E_BRANCH: ${{ needs.resolve.outputs.head_ref }}
+          ON_DEMAND_E2E_WORKFLOW: ${{ github.workflow }}
+          ON_DEMAND_E2E_RUN_ID: ${{ github.run_id }}
+          ON_DEMAND_E2E_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           DEVICE_CLOUD_TUNNEL_BINARY: .artifacts/browserstack/BrowserStackLocal
           EXPO_TOKEN: ${{ needs.resolve.outputs.run_mobile == 'true' && secrets.EXPO_TOKEN || '' }}
           BROWSERSTACK_USERNAME: ${{ needs.resolve.outputs.run_mobile == 'true' && secrets.BROWSERSTACK_USERNAME || '' }}
           BROWSERSTACK_ACCESS_KEY: ${{ needs.resolve.outputs.run_mobile == 'true' && secrets.BROWSERSTACK_ACCESS_KEY || '' }}
-        run: bash scripts/ci/run-pr-e2e.sh
+        run: bash scripts/ci/run-on-demand-e2e.sh
 
-      - name: Ensure manual PR/branch E2E services are torn down
+      - name: Ensure on-demand E2E services are torn down
         if: always()
         run: |
           if [ -f scripts/ci/cleanup-nightly-services.sh ]; then
             bash scripts/ci/cleanup-nightly-services.sh --scope all
           fi
 
-      - name: Upload manual PR/branch E2E run artifacts
+      - name: Upload on-demand E2E run artifacts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pr-e2e-run
-          path: .artifacts/pr-e2e/run
+          name: on-demand-e2e-run
+          path: .artifacts/on-demand-e2e/run
           retention-days: 14
           if-no-files-found: warn
 
   report:
-    name: Publish Manual PR/branch E2E report and demo
+    name: Publish on-demand E2E report and demo
     needs: [resolve, gate, run]
     if: always() && needs.resolve.outputs.context_ok == 'true'
     runs-on: ubuntu-latest
-    environment: pr-e2e
+    environment: on-demand-e2e
     permissions:
       contents: read
       actions: read
@@ -410,23 +410,23 @@ jobs:
       - name: Download resolution artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: pr-e2e-context
-          path: .artifacts/pr-e2e
+          name: on-demand-e2e-context
+          path: .artifacts/on-demand-e2e
 
       - name: Download busy check result
         if: needs.gate.outputs.busy == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: pr-e2e-busy
-          path: .artifacts/pr-e2e-busy
+          name: on-demand-e2e-busy
+          path: .artifacts/on-demand-e2e-busy
 
       - name: Download run artifacts
         if: needs.resolve.outputs.should_run == 'true' && (needs.resolve.outputs.run_mobile != 'true' || needs.gate.outputs.proceed == 'true')
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: pr-e2e-run
-          path: .artifacts/pr-e2e/run
+          name: on-demand-e2e-run
+          path: .artifacts/on-demand-e2e/run
 
       - name: Build sanitized demo and report result
         env:
@@ -437,14 +437,14 @@ jobs:
           RUN_RESULT: ${{ needs.run.result }}
           GATE_RESULT: ${{ needs.gate.result }}
           PR_NUMBER: ${{ needs.resolve.outputs.pr_number }}
-          PR_E2E_DEMO_PUBLISHER_URL: ${{ vars.PR_E2E_DEMO_PUBLISHER_URL }}
-          PR_E2E_DEMO_PUBLISHER_TOKEN: ${{ secrets.PR_E2E_DEMO_PUBLISHER_TOKEN }}
+          ON_DEMAND_E2E_DEMO_PUBLISHER_URL: ${{ vars.ON_DEMAND_E2E_DEMO_PUBLISHER_URL }}
+          ON_DEMAND_E2E_DEMO_PUBLISHER_TOKEN: ${{ secrets.ON_DEMAND_E2E_DEMO_PUBLISHER_TOKEN }}
         run: |
           set -euo pipefail
           args=(
-            --context-file .artifacts/pr-e2e/context.json
-            --selection-file .artifacts/pr-e2e/selection.json
-            --out-dir .artifacts/pr-e2e-report
+            --context-file .artifacts/on-demand-e2e/context.json
+            --selection-file .artifacts/on-demand-e2e/selection.json
+            --out-dir .artifacts/on-demand-e2e-report
             --device-cloud-manifest scripts/ci/device-cloud-manifest.json
             --repo "$GITHUB_REPOSITORY"
             --run-id "$GITHUB_RUN_ID"
@@ -456,38 +456,38 @@ jobs:
           if [ -n "${PR_NUMBER:-}" ]; then
             args+=(--pr-number "$PR_NUMBER")
           fi
-          if [ -f .artifacts/pr-e2e/run/test-run-summary.json ]; then
-            args+=(--summary-file .artifacts/pr-e2e/run/test-run-summary.json)
-            args+=(--summary-markdown-file .artifacts/pr-e2e/run/test-run-summary.md)
-            args+=(--run-dir .artifacts/pr-e2e/run)
+          if [ -f .artifacts/on-demand-e2e/run/test-run-summary.json ]; then
+            args+=(--summary-file .artifacts/on-demand-e2e/run/test-run-summary.json)
+            args+=(--summary-markdown-file .artifacts/on-demand-e2e/run/test-run-summary.md)
+            args+=(--run-dir .artifacts/on-demand-e2e/run)
           fi
-          if [ -f .artifacts/pr-e2e-busy/busy.json ]; then
-            args+=(--busy-file .artifacts/pr-e2e-busy/busy.json)
+          if [ -f .artifacts/on-demand-e2e-busy/busy.json ]; then
+            args+=(--busy-file .artifacts/on-demand-e2e-busy/busy.json)
           fi
-          node scripts/ci/publish-pr-demo.mjs "${args[@]}"
+          node scripts/ci/publish-on-demand-demo.mjs "${args[@]}"
 
       - name: Write job summary
         if: always()
         run: |
           set -euo pipefail
-          if [ -f .artifacts/pr-e2e-report/result.json ]; then
-            node scripts/ci/pr-e2e-comment.mjs render \
-              --result-file .artifacts/pr-e2e-report/result.json \
+          if [ -f .artifacts/on-demand-e2e-report/result.json ]; then
+            node scripts/ci/on-demand-e2e-comment.mjs render \
+              --result-file .artifacts/on-demand-e2e-report/result.json \
               --github-step-summary "$GITHUB_STEP_SUMMARY"
           else
             {
-              echo "## Manual PR/branch E2E report"
+              echo "## On-demand E2E report"
               echo ""
               echo "The report/demo build did not produce a result; see the workflow logs."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Upload manual PR/branch E2E report and demo artifact
+      - name: Upload on-demand E2E report and demo artifact
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pr-e2e-report
-          path: .artifacts/pr-e2e-report
+          name: on-demand-e2e-report
+          path: .artifacts/on-demand-e2e-report
           retention-days: 14
           if-no-files-found: warn
 
@@ -514,8 +514,8 @@ jobs:
       - name: Download report result
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: pr-e2e-report
-          path: .artifacts/pr-e2e-report
+          name: on-demand-e2e-report
+          path: .artifacts/on-demand-e2e-report
 
       - name: Upsert sticky PR comment
         env:
@@ -524,9 +524,9 @@ jobs:
           PR_NUMBER: ${{ needs.resolve.outputs.pr_number }}
         run: |
           set -euo pipefail
-          node scripts/ci/pr-e2e-comment.mjs post \
+          node scripts/ci/on-demand-e2e-comment.mjs post \
             --repo "$GITHUB_REPOSITORY" \
             --pr "$PR_NUMBER" \
-            --result-file .artifacts/pr-e2e-report/result.json \
+            --result-file .artifacts/on-demand-e2e-report/result.json \
             --author "github-actions[bot]" \
             --token-env GITHUB_TOKEN

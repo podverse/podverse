@@ -180,7 +180,7 @@ export function evaluatePrE2EInvocation({ commentBody, sameRepo, orgTeamActive, 
 
 export function helpText() {
   return [
-    'Usage: node scripts/ci/pr-e2e-command.mjs <parse|authorize|help> [options]',
+    'Usage: node scripts/ci/on-demand-e2e-command.mjs <parse|authorize|help> [options]',
     '',
     'Commands:',
     '  parse --comment <text> | --comment-file <path>',

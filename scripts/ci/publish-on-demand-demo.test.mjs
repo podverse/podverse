@@ -11,7 +11,7 @@ import {
   deriveOutcome,
   renderDemoHtml,
   resolveSelectionDisplay,
-} from './publish-pr-demo.mjs';
+} from './publish-on-demand-demo.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '../..');
@@ -21,7 +21,7 @@ const DEVICE_CLOUD_MANIFEST = JSON.parse(
 const SECRET = 'ghp_abcdefghijklmnopqrstuvwxyz123456';
 const TOKEN = 'publisher-secret-token';
 
-function tempDir(t, prefix = 'publish-pr-demo-') {
+function tempDir(t, prefix = 'publish-on-demand-demo-') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
@@ -224,7 +224,7 @@ test('derives run, plan, no-tests, needs-explicit, rejected, busy, and failed ou
     repo: 'podverse/podverse',
   });
   assert.equal(failedResult.status, 'failed');
-  assert.equal(failedResult.failures[0].suiteId, 'pr-e2e');
+  assert.equal(failedResult.failures[0].suiteId, 'on-demand-e2e');
 });
 
 test('builds a sanitized demo bundle with copied screenshots/videos and artifact fallback', async (t) => {
@@ -266,7 +266,7 @@ test('builds a sanitized demo bundle with copied screenshots/videos and artifact
     prNumber: 77,
     runId: '200',
     runUrl: 'https://github.com/podverse/podverse/actions/runs/200',
-    workflow: 'Manual PR/branch E2E',
+    workflow: 'On-demand E2E',
     publisherUrl: '',
     publisherToken: '',
   });
