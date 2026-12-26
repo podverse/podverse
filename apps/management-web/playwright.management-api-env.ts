@@ -104,6 +104,25 @@ export function buildManagementWebE2eAppEnv(): Record<string, string> {
 
 export const MANAGEMENT_WEB_ENV_FOR_PLAYWRIGHT = toShellEnvPrefix(buildManagementWebE2eAppEnv());
 
+const requireDist = (workspaceDir: string, workspace: string): string =>
+  `test -d ${workspaceDir}/dist || { echo "E2E_SKIP_BUILD=1 requires existing ${workspaceDir}/dist for ${workspace}; run the prebuild first." >&2; exit 1; }; `;
+
+/** Playwright webServer command for management-api (build prefix omitted when E2E_SKIP_BUILD=1). */
+export function buildManagementApiPlaywrightCommand(envPrefix: string): string {
+  if (process.env.E2E_SKIP_BUILD === '1') {
+    return `${requireDist('packages/helpers-config', '@podverse/helpers-config')}${requireDist('apps/management-api', '@podverse/management-api')}${envPrefix} npm run start -w @podverse/management-api`;
+  }
+  return `npm run build -w @podverse/helpers-config && npm run build -w @podverse/management-api && ${envPrefix} npm run start -w @podverse/management-api`;
+}
+
+/** Playwright webServer command for management-web sidecar (build prefix omitted when E2E_SKIP_BUILD=1). */
+export function buildManagementSidecarPlaywrightCommand(envPrefix: string): string {
+  if (process.env.E2E_SKIP_BUILD === '1') {
+    return `${requireDist('apps/management-web/sidecar', '@podverse/management-web-sidecar')}${envPrefix} node apps/management-web/sidecar/dist/server.js`;
+  }
+  return `npm run build -w @podverse/management-web-sidecar && ${envPrefix} node apps/management-web/sidecar/dist/server.js`;
+}
+
 /** Playwright webServer command: quiet build + standalone Next.js start (matches Docker). */
 export function buildManagementWebE2eStartCommand(): string {
   return `${MANAGEMENT_WEB_ENV_FOR_PLAYWRIGHT} bash scripts/e2e/build-and-start-next-standalone.sh @podverse/management-web`;
