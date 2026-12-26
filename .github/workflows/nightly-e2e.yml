@@ -195,11 +195,13 @@ jobs:
           tags: tag:ci-openbao
 
       - name: Check OpenBao OIDC and provider API readiness
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-        run: node scripts/ci/ci-setup-check.mjs
+        run: |
+          set -euo pipefail
+          if [ -z "${OPENBAO_ADDR:-}" ] || [ -z "${OPENBAO_ROLE:-}" ]; then
+            echo "OPENBAO_ADDR and OPENBAO_ROLE must be configured (OpenBao OIDC is required; GitHub secret fallback is retired)." >&2
+            exit 1
+          fi
+          node scripts/ci/ci-setup-check.mjs
 
   cloud-gate:
     needs: guard
@@ -454,29 +456,13 @@ jobs:
           persist-credentials: false
 
       - name: Verify cloud credential configuration
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: |
           set -euo pipefail
-          if [ -n "${OPENBAO_ADDR:-}" ]; then
-            if [ -z "${OPENBAO_ROLE:-}" ]; then
-              echo "OPENBAO_ROLE must be set when OPENBAO_ADDR is configured (OpenBao OIDC)." >&2
-              exit 1
-            fi
-            echo "Cloud credentials will load through OpenBao OIDC."
-          else
-            missing=()
-            [ -n "${EXPO_TOKEN:-}" ] || missing+=("EXPO_TOKEN")
-            [ -n "${BROWSERSTACK_USERNAME:-}" ] || missing+=("BROWSERSTACK_USERNAME")
-            [ -n "${BROWSERSTACK_ACCESS_KEY:-}" ] || missing+=("BROWSERSTACK_ACCESS_KEY")
-            if [ "${#missing[@]}" -gt 0 ]; then
-              printf 'Missing cloud credential configuration: %s. Configure OpenBao repo variables (OPENBAO_ADDR, OPENBAO_ROLE) or the nightly-e2e transition secrets.\n' "${missing[*]}" >&2
-              exit 1
-            fi
-            echo "Cloud credentials will use the nightly-e2e environment-secret transition fallback."
+          if [ -z "${OPENBAO_ADDR:-}" ] || [ -z "${OPENBAO_ROLE:-}" ]; then
+            echo "OPENBAO_ADDR and OPENBAO_ROLE must be configured (OpenBao OIDC is required; GitHub secret fallback is retired)." >&2
+            exit 1
           fi
+          echo "Cloud credentials will load through OpenBao OIDC."
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -547,7 +533,6 @@ jobs:
         id: fingerprint
         env:
           NIGHTLY_PLATFORM: ${{ matrix.platform }}
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p ".artifacts/nightly/mobile-${NIGHTLY_PLATFORM}/logs"
@@ -583,9 +568,6 @@ jobs:
           DEVICE_CLOUD_NATIVE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
           DEVICE_CLOUD_TUNNEL_BINARY: .artifacts/browserstack/BrowserStackLocal
           DEVICE_CLOUD_PROJECT: podverse-nightly
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: bash scripts/ci/run-nightly-mobile-cloud.sh
 
       - name: Ensure cloud test services are torn down

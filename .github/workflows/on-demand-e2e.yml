@@ -197,32 +197,15 @@ jobs:
     steps:
       - name: Verify cloud credential configuration
         if: needs.resolve.outputs.run_mobile == 'true'
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: |
           set -euo pipefail
           mkdir -p .artifacts/on-demand-e2e/run
-          if [ -n "${OPENBAO_ADDR:-}" ]; then
-            if [ -z "${OPENBAO_ROLE:-}" ]; then
-              echo "OPENBAO_ROLE must be set when OPENBAO_ADDR is configured (OpenBao OIDC)." >&2
-              echo "OPENBAO_ROLE must be set when OPENBAO_ADDR is configured (OpenBao OIDC)." > .artifacts/on-demand-e2e/run/error.txt
-              exit 1
-            fi
-            echo "Cloud credentials will load through OpenBao OIDC."
-          else
-            missing=()
-            [ -n "${EXPO_TOKEN:-}" ] || missing+=("EXPO_TOKEN")
-            [ -n "${BROWSERSTACK_USERNAME:-}" ] || missing+=("BROWSERSTACK_USERNAME")
-            [ -n "${BROWSERSTACK_ACCESS_KEY:-}" ] || missing+=("BROWSERSTACK_ACCESS_KEY")
-            if [ "${#missing[@]}" -gt 0 ]; then
-              printf 'Missing cloud credential configuration: %s. Configure OpenBao repo variables (OPENBAO_ADDR, OPENBAO_ROLE) or the on-demand-e2e environment transition secrets.\n' "${missing[*]}" >&2
-              printf 'Missing cloud credential configuration: %s. Configure OpenBao repo variables (OPENBAO_ADDR, OPENBAO_ROLE) or the on-demand-e2e environment transition secrets.\n' "${missing[*]}" > .artifacts/on-demand-e2e/run/error.txt
-              exit 1
-            fi
-            echo "Cloud credentials will use the on-demand-e2e environment-secret transition fallback."
+          if [ -z "${OPENBAO_ADDR:-}" ] || [ -z "${OPENBAO_ROLE:-}" ]; then
+            echo "OPENBAO_ADDR and OPENBAO_ROLE must be configured (OpenBao OIDC is required; GitHub secret fallback is retired)." >&2
+            echo "OPENBAO_ADDR and OPENBAO_ROLE must be configured (OpenBao OIDC is required; GitHub secret fallback is retired)." > .artifacts/on-demand-e2e/run/error.txt
+            exit 1
           fi
+          echo "Cloud credentials will load through OpenBao OIDC."
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -318,8 +301,6 @@ jobs:
 
       - name: Resolve native fingerprints
         if: needs.resolve.outputs.run_mobile == 'true'
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p .artifacts/on-demand-e2e/run/fingerprints
@@ -366,9 +347,6 @@ jobs:
           ON_DEMAND_E2E_RUN_ID: ${{ github.run_id }}
           ON_DEMAND_E2E_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           DEVICE_CLOUD_TUNNEL_BINARY: .artifacts/browserstack/BrowserStackLocal
-          EXPO_TOKEN: ${{ needs.resolve.outputs.run_mobile == 'true' && secrets.EXPO_TOKEN || '' }}
-          BROWSERSTACK_USERNAME: ${{ needs.resolve.outputs.run_mobile == 'true' && secrets.BROWSERSTACK_USERNAME || '' }}
-          BROWSERSTACK_ACCESS_KEY: ${{ needs.resolve.outputs.run_mobile == 'true' && secrets.BROWSERSTACK_ACCESS_KEY || '' }}
         run: bash scripts/ci/run-on-demand-e2e.sh
 
       - name: Ensure on-demand E2E services are torn down
