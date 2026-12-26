@@ -128,21 +128,24 @@ OpenBao does not satisfy completion. Never commit or print secret values.
   pre-public testing (removed from `5.6.0-staging.44` and `.45` on 2026-12-25; `.46` had none).
 - [x] Disable/delete the retired `FOSS_ANDROID_TEST_APK_ENABLED` variable (deleted 2026-12-25);
   remove/replace test-only variables `FOSS_ANDROID_API_BASE_URL` and
-  `FOSS_ANDROID_WEB_BASE_URL` if not reused for public config (still needed for internal manual
-  builds until public release).
-- [ ] Delete GitHub Actions secrets `FOSS_ANDROID_TEST_KEYSTORE_BASE64`,
+  `FOSS_ANDROID_WEB_BASE_URL` (both deleted 2026-12-26 after internal testing ended).
+- [x] Delete GitHub Actions secrets `FOSS_ANDROID_TEST_KEYSTORE_BASE64`,
   `FOSS_ANDROID_TEST_KEYSTORE_PASSWORD`, and `FOSS_ANDROID_TEST_KEY_PASSWORD`, and variable
-  `FOSS_ANDROID_TEST_KEY_ALIAS` (after internal testing ends).
-- [ ] Discard the local test keystore files under `~/.config/podverse/foss-android-test/`
-  (`keystore.jks`, `keystore.b64`, `storepass.txt`, `keypass.txt`, `fingerprint-sha256.txt`).
-- [ ] Delete the dedicated `foss-internal` test prerelease (or any test release tags) and confirm
+  `FOSS_ANDROID_TEST_KEY_ALIAS` (deleted 2026-12-26 after internal testing ended; verified
+  absent).
+- [x] Discard the local test keystore files under `~/.config/podverse/foss-android-test/`
+  (`keystore.jks`, `keystore.b64`, `storepass.txt`, `keypass.txt`, `fingerprint-sha256.txt`)
+  (removed 2026-12-26; verified absent).
+- [x] Delete the dedicated `foss-internal` test prerelease (or any test release tags) and confirm
   no test-key-signed APK is treated as a release artifact; public release uses the release key
-  and OpenBao path.
+  and OpenBao path (deleted with tag 2026-12-26; no release carries
+  `podverse-foss-arm64-v8a.apk`; verified).
 - [ ] Remove or repurpose the manual internal test workflow
   `.github/workflows/publish-foss-apk.yml` once the public FOSS build flow exists, and update
   `apps/mobile/fdroid/README.md` ("Manual Internal GitHub Build (Test-Only)") and
   `.cursor/rules/mobile-store-builds-on-demand.mdc` ("Free-software APK exception") so they no
-  longer document test-only secrets/variables or the test prerelease.
+  longer document test-only secrets/variables or the test prerelease. (Deferred 2026-12-26 until
+  the public FOSS build flow exists; internal testing ended and its test config is deleted.)
 
 ### Pre-public cleanup dry run (2026-12-25, read-only; no destructive actions run)
 
@@ -184,6 +187,19 @@ rm -rf "$HOME/.config/podverse/foss-android-test"
 gh release delete foss-internal --repo podverse/podverse --cleanup-tag --yes
 ```
 
+### Pre-public cleanup completed (2026-12-26)
+
+After internal testing ended, the operator deleted the test secrets, test key alias, test URL
+variables, local test keystore, and `foss-internal` prerelease; read-only checks confirmed:
+
+- `FOSS_ANDROID_TEST_KEYSTORE_BASE64`, `FOSS_ANDROID_TEST_KEYSTORE_PASSWORD`,
+  `FOSS_ANDROID_TEST_KEY_PASSWORD`, `FOSS_ANDROID_TEST_KEY_ALIAS`,
+  `FOSS_ANDROID_API_BASE_URL`, and `FOSS_ANDROID_WEB_BASE_URL` are absent.
+- `~/.config/podverse/foss-android-test/` is absent.
+- Release `foss-internal` and its tag are absent; no release carries
+  `podverse-foss-arm64-v8a.apk`.
+- Workflow/README/rule cleanup remains deferred until the public FOSS build flow exists.
+
 ## Handoff
 
 - **Done:** Decisions settled 2026-12-23; planning notes updated. 2026-12-24 pre-public
@@ -196,21 +212,27 @@ gh release delete foss-internal --repo podverse/podverse --cleanup-tag --yes
   (`.github/workflows/publish-foss-apk.yml`, PR #1076), and pre-public cleanup checklist
   recorded. Manual internal workflow verified 2026-12-25 (run `51854490665`): artifact and
   `foss-internal` release asset both produced. Pre-public cleanup dry run recorded 2026-12-25
-  (names only; no destructive actions run).
-- **Next agent work:** None while deferred; internal manual workflow is working. Public/F-Droid/
-  main-release work stays deferred until the public gate opens.
+  (names only; no destructive actions run). 2026-12-26 internal testing ended and pre-public
+  cleanup completed and verified: test secrets, test key alias, test URL variables, local test
+  keystore, and the `foss-internal` prerelease with tag were removed; no release carries
+  `podverse-foss-arm64-v8a.apk`.
+- **Next agent work:** None while deferred; the internal manual workflow is retired by cleanup
+  and its test config is removed. Workflow/README/rule removal or repurpose waits for the public
+  FOSS build flow. Public/F-Droid/main-release work stays deferred until the public gate opens.
 - **Operator decisions:** none now; decide later when public FOSS build configuration is ready to
   enable the `public` target.
-- **Operator actions:** Complete the remaining pre-public cleanup checklist before public release
-  (test secrets, test key alias, local test keystore, `foss-internal` prerelease, internal test
-  workflow, and docs/rule updates). Public release still requires the stable iOS and Google Play
-  beta gate, a clean recipe/drift scan, the release keystore and OpenBao KV verification,
+- **Operator actions:** Complete the deferred pre-public cleanup item (remove or repurpose
+  `.github/workflows/publish-foss-apk.yml` and update `apps/mobile/fdroid/README.md` and
+  `.cursor/rules/mobile-store-builds-on-demand.mdc`) once the public FOSS build flow exists.
+  Test secrets, test key alias, test URL variables, local test keystore, and `foss-internal`
+  prerelease are removed (2026-12-26). Public release still requires the stable iOS and Google
+  Play beta gate, a clean recipe/drift scan, the release keystore and OpenBao KV verification,
   wall-time measurement, and post-release device verification.
 - **Open questions and blockers:** Public start gate (stable iOS and Google Play beta exists)
-  remains closed; public FOSS target/config pending; OpenBao is not verified live/available/
-  functional through the signing path; release signing key does not exist yet; recipe/scan
-  blockers remain public-release blockers; plan-only draft PR #1036 stays draft and is never
-  merged.
+  remains closed; public FOSS target/config pending and needed before workflow/docs cleanup;
+  OpenBao is not verified live/available/functional through the signing path; release signing
+  key does not exist yet; recipe/scan blockers remain public-release blockers; plan-only draft
+  PR #1036 stays draft and is never merged.
 
 ## Sources
 

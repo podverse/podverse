@@ -100,21 +100,26 @@ an open operator decision in `foss-apk-release-deferred`.
   from the release key. Pre-public CI slice implemented in PR #1062; dedicated test
   keystore created outside git and test secrets/variables set. First pre-public workflow
   succeeded 2026-12-25 on release `5.6.0-staging.44`; operator installed the APK on an Android
-  device and smoke tests passed.
+  device and smoke tests passed. 2026-12-26 internal testing ended and the pre-public cleanup
+  completed and was verified (test secrets, test key alias, test URL variables, local test
+  keystore, and `foss-internal` prerelease with tag removed; no release carries the test APK).
 - **Next agent work:** None in this key plan until a public lane exists; release key creation
-  waits for a public lane. Pre-public cleanup uses the checklist in `foss-apk-release-deferred`.
+  waits for a public lane. Pre-public cleanup uses the checklist in `foss-apk-release-deferred`;
+  only the workflow/README/rule item remains, deferred until the public FOSS build flow exists.
 - **Operator decisions:** none now; decide later when public FOSS build configuration is ready
   for the release key/public lane.
-- **Operator actions:** Complete the remaining pre-public cleanup checklist in
-  `foss-apk-release-deferred` before public release. For public/F-Droid release, retain the
-  prior steps: generate the release keystore and passwords; keep the primary and offline
-  encrypted backup outside git; populate OpenBao KV (and transitional
-  `FOSS_ANDROID_KEYSTORE_BASE64`, `FOSS_ANDROID_KEYSTORE_PASSWORD`, and
-  `FOSS_ANDROID_KEY_PASSWORD` GitHub Actions secrets if needed) with `FOSS_ANDROID_KEY_ALIAS`
-  as a non-secret variable; verify a test restore; compute and document the public SHA-256
-  fingerprint; complete the Play Console developer-verification registration per
-  fdroid/admin 665 adding our certificate; and make OpenBao live, available, and functional and
-  verify the signing secret path loads through OpenBao with short-lived access.
+- **Operator actions:** Complete the deferred pre-public cleanup item in
+  `foss-apk-release-deferred` once the public FOSS build flow exists (remove or repurpose the
+  internal test workflow and update the README/rule). The other cleanup items are done
+  (2026-12-26). For public/F-Droid release, retain the prior steps: generate the release
+  keystore and passwords; keep the primary and offline encrypted backup outside git; populate
+  OpenBao KV (and transitional `FOSS_ANDROID_KEYSTORE_BASE64`,
+  `FOSS_ANDROID_KEYSTORE_PASSWORD`, and `FOSS_ANDROID_KEY_PASSWORD` GitHub Actions secrets if
+  needed) with `FOSS_ANDROID_KEY_ALIAS` as a non-secret variable; verify a test restore;
+  compute and document the public SHA-256 fingerprint; complete the Play Console
+  developer-verification registration per fdroid/admin 665 adding our certificate; and make
+  OpenBao live, available, and functional and verify the signing secret path loads through
+  OpenBao with short-lived access.
 - **Open questions and blockers:** Public start gate (stable iOS and Google Play beta exists;
   lane chosen); release signing key does not exist yet; OpenBao is not verified
   live/available/functional through the signing path; plan-only draft PR #1036 stays draft and
