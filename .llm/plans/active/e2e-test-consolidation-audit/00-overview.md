@@ -2,7 +2,7 @@
 
 ## Gate
 
-**Do not start implementation or mark ready until Nightly E2E [run 52018064551](https://github.com/podverse/podverse/actions/runs/52018064551) completes** so we have fresh per-spec and per-flow duration, pass/fail, and skip data from a full run to drive the audit.
+**Unblocked (2026-12-26):** Ready for audit now. Nightly E2E [run 52018064551](https://github.com/podverse/podverse/actions/runs/52018064551) was cancelled so we can land these cleanup and efficiency improvements before the next full nightly run. Use the completed full baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304) (`nightly-web-api`, `nightly-mobile-ios`, `nightly-mobile-android`, `nightly-report`) for per-spec and per-flow duration, failure, retry, and skip data.
 
 Before deleting or merging any tests, present the audit table to the operator for sign-off. File a GitHub issue before the first product edit and land approved changes on `chore/e2e-test-consolidation` (or split per surface: web vs mobile). This `llm/e2e-test-consolidation-audit` PR is plan-only and stays draft.
 
