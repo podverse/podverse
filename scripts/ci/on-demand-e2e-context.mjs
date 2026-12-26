@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Resolve a manual-dispatch PR E2E target (same-repo PR or branch) and narrow selector.
+// Resolve a on-demand E2E target (same-repo PR or branch) and narrow selector.
 // This helper never reads provider credentials and only performs read-only GitHub API calls.
 // It rejects fork PRs, unknown refs, and unsafe inputs before any secret-bearing job runs.
 
@@ -184,7 +184,7 @@ async function fetchJson({ fetchImpl, url, token }) {
       headers: {
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${token}`,
-        'User-Agent': 'podverse-pr-e2e',
+        'User-Agent': 'podverse-on-demand-e2e',
         'X-GitHub-Api-Version': '2022-11-28',
       },
     });
@@ -254,13 +254,13 @@ export async function resolveTarget({
       if (!headRepo || headRepo.toLowerCase() !== repository.toLowerCase()) {
         return rejected(
           'fork-pr',
-          `Pull request #${input.prNumber} is not from a same-repo branch; fork PRs are not eligible for PR E2E.`
+          `Pull request #${input.prNumber} is not from a same-repo branch; fork PRs are not eligible for on-demand E2E.`
         );
       }
       if (!baseRepo || baseRepo.toLowerCase() !== repository.toLowerCase()) {
         return rejected(
           'fork-pr',
-          `Pull request #${input.prNumber} base repository is not ${repository}; PR E2E requires a same-repo PR.`
+          `Pull request #${input.prNumber} base repository is not ${repository}; on-demand E2E requires a same-repo PR.`
         );
       }
       const headSha = requireSha(pull?.head?.sha, 'head SHA');
@@ -516,7 +516,7 @@ function buildOutputs(result) {
   );
   const targetKey =
     target?.targetKind === 'pr'
-      ? `pr-${target.prNumber}`
+      ? `on-demand-${target.prNumber}`
       : `ref-${String(target?.headRef || 'unknown').replace(/[^A-Za-z0-9._-]+/g, '-')}`;
   return {
     context_ok: String(Boolean(context.ok)),
@@ -671,7 +671,7 @@ export async function resolvePrE2EContext({
         writeFile(changedFilesFile, `${changedFiles.join('\n')}${changedFiles.length ? '\n' : ''}`);
       } else {
         changedFilesFile = path.join(
-          fs.mkdtempSync(path.join(resolvedRoot, '.artifacts-pr-e2e-')),
+          fs.mkdtempSync(path.join(resolvedRoot, '.artifacts-on-demand-e2e-')),
           'changed-files.txt'
         );
         writeFile(changedFilesFile, `${changedFiles.join('\n')}${changedFiles.length ? '\n' : ''}`);
@@ -785,7 +785,7 @@ export async function resolvePrE2EContext({
 }
 
 export function renderContextSummary(result) {
-  const lines = ['## PR E2E resolution', ''];
+  const lines = ['## On-demand E2E resolution', ''];
   if (!result?.context?.ok) {
     lines.push(`- Result: **rejected** (\`${result?.context?.reason || 'rejected'}\`)`);
     if (result?.context?.message) lines.push(`- Reason: ${result.context.message}`);
@@ -879,7 +879,7 @@ function parseCliArgs(argv) {
 }
 
 export const USAGE = `Usage:
-  node scripts/ci/pr-e2e-context.mjs resolve [options]
+  node scripts/ci/on-demand-e2e-context.mjs resolve [options]
 
 Resolves a same-repo PR number or same-repo branch ref via the GitHub API and runs the
 plan 08a selector CLI against scripts/testing/e2e-manifest.json. It never reads provider
@@ -937,7 +937,7 @@ if (isMain) {
     if (result.output) process.stdout.write(result.output);
     process.exitCode = result.exitCode;
   } catch (error) {
-    process.stderr.write(`pr-e2e-context: ${error?.message || 'unexpected error'}\n`);
+    process.stderr.write(`on-demand-e2e-context: ${error?.message || 'unexpected error'}\n`);
     process.exitCode = 2;
   }
 }

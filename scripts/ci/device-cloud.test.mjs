@@ -294,7 +294,7 @@ test('evaluates cloud busy from active workflow runs and ignores the current run
       },
       {
         id: 102,
-        path: '.github/workflows/pr-e2e.yml',
+        path: '.github/workflows/on-demand-e2e.yml',
         status: 'completed',
         conclusion: 'success',
       },
@@ -322,7 +322,7 @@ test('fetches active workflow runs via GitHub API, skipping an absent workflow',
   const requests = [];
   const fetchImpl = async (url, init) => {
     requests.push({ url, init });
-    if (url.includes('pr-e2e.yml')) {
+    if (url.includes('on-demand-e2e.yml')) {
       return { status: 404, ok: false, json: async () => ({}) };
     }
     return {

@@ -11,12 +11,12 @@ import {
   resolvePrE2EContext,
   resolveTarget,
   validateTargetInputs,
-} from './pr-e2e-context.mjs';
+} from './on-demand-e2e-context.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '../..');
 
-function tempDir(t, prefix = 'pr-e2e-context-') {
+function tempDir(t, prefix = 'on-demand-e2e-context-') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
@@ -192,7 +192,7 @@ test('fetches PR changed files with pagination and ref comparisons', async () =>
         Array.from({ length: 100 }, (_, index) => ({ filename: `apps/web/src/a/${index}.ts` }))
       );
     }
-    return jsonResponse([{ filename: 'docs/testing/PR-E2E.md' }]);
+    return jsonResponse([{ filename: 'docs/testing/ON-DEMAND-E2E.md' }]);
   };
   const files = await fetchChangedFiles({
     repo: 'podverse/podverse',
@@ -208,7 +208,7 @@ test('fetches PR changed files with pagination and ref comparisons', async () =>
   });
   assert.equal(files.length, 101);
   assert.equal(pages.length, 2);
-  assert.equal(files.includes('docs/testing/PR-E2E.md'), true);
+  assert.equal(files.includes('docs/testing/ON-DEMAND-E2E.md'), true);
 
   const refRows = await fetchChangedFiles({
     repo: 'podverse/podverse',
@@ -287,7 +287,7 @@ test('resolves context, writes selector artifacts, and emits GitHub outputs', as
   assert.equal(result.outputs.should_run, 'true');
   assert.equal(result.outputs.run_web, 'true');
   assert.equal(result.outputs.run_mobile, 'true');
-  assert.equal(result.outputs.target_key, 'pr-42');
+  assert.equal(result.outputs.target_key, 'on-demand-42');
   assert.equal(selectorCall.selector.mode, 'auto');
   assert.equal(selectorCall.root, REPO_ROOT);
   assert.equal(fs.existsSync(path.join(outputDir, 'context.json')), true);
@@ -346,7 +346,7 @@ test('plan and no-tests selections resolve without running, and plan uses no pro
       base: { sha: 'b'.repeat(40), ref: 'develop', repo: { full_name: 'podverse/podverse' } },
     },
     '/repos/podverse/podverse/pulls/5/files?per_page=100&page=1': [
-      { filename: 'docs/testing/PR-E2E.md' },
+      { filename: 'docs/testing/ON-DEMAND-E2E.md' },
     ],
   });
   const plan = await resolvePrE2EContext({

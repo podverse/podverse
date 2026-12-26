@@ -1,19 +1,23 @@
-# Manual-dispatch PR E2E
+# On-demand E2E
 
-Manual-dispatch PR E2E lets a repository user with `admin`, `maintain`, or `write` permission
+On-demand E2E lets a repository user with `admin`, `maintain`, or `write` permission
 run the smallest relevant set of Playwright specs or mobile Maestro flows for a same-repo pull
 request/branch. Local agents use the same selector manifest and CLI before opening a PR. The
-policy lives in org-shared at `org-shared/docs/testing/PR-ON-DEMAND-E2E.md`.
+policy lives in org-shared at `org-shared/docs/testing/ON-DEMAND-E2E.md`.
 
-`/test` remains the static/smoke deploy gate. PR E2E runs only through explicit manual GitHub
-Actions `workflow_dispatch` on the default branch (`develop`) with a PR/ref and narrow
+The workflow display name is **On-demand E2E**. Its workflow file is
+`.github/workflows/on-demand-e2e.yml`; its environment, artifact names, hidden sticky marker,
+and `podverse-ci-on-demand-e2e` OpenBao role use the matching `on-demand-e2e` names.
+
+`/test` remains the static/smoke deploy gate. On-demand E2E runs only through explicit
+manual GitHub Actions `workflow_dispatch` on the default branch (`develop`) with a PR/ref and narrow
 selector/plan input: it never runs automatically on PR open or push, never uses `/e2e` PR
 comments or `issue_comment`, never runs the full suite or every device on demand, and never
 satisfies the deploy smoke gate.
 
-The legacy `/e2e` comment parser (`scripts/ci/pr-e2e-command.mjs`) is retired for workflow use
+The legacy `/e2e` comment parser (`scripts/ci/on-demand-e2e-command.mjs`) is retired for workflow use
 and kept only as legacy 08a history/unit-tested code. The workflow in
-[.github/workflows/pr-e2e.yml](/.github/workflows/pr-e2e.yml) invokes the selector CLI, not the
+[.github/workflows/on-demand-e2e.yml](/.github/workflows/on-demand-e2e.yml) invokes the selector CLI, not the
 comment parser.
 
 ## Manifest and selector
@@ -83,7 +87,7 @@ through the provider adapter when the operator has loaded temporary OpenBao cred
 
 ## Manual workflow inputs and authorization
 
-[.github/workflows/pr-e2e.yml](/.github/workflows/pr-e2e.yml) uses `workflow_dispatch` only and
+[.github/workflows/on-demand-e2e.yml](/.github/workflows/on-demand-e2e.yml) uses `workflow_dispatch` only and
 must be dispatched from the default branch (`develop`). It has three inputs:
 
 | Input      | Required | Behavior                                                                                                                                         |
@@ -96,20 +100,20 @@ Supply exactly one of `pr` or `ref`. Dispatch examples:
 
 ```bash
 # Resolve the selection only (no stack, no provider call)
-gh workflow run pr-e2e.yml --ref develop -f pr=<number> -f selector=plan
+gh workflow run on-demand-e2e.yml --ref develop -f pr=<number> -f selector=plan
 
 # Run the PR-diff selection when it is unambiguous
-gh workflow run pr-e2e.yml --ref develop -f pr=<number> -f selector=auto
+gh workflow run on-demand-e2e.yml --ref develop -f pr=<number> -f selector=auto
 
 # Run a narrow explicit selection
-gh workflow run pr-e2e.yml --ref develop -f pr=<number> \
+gh workflow run on-demand-e2e.yml --ref develop -f pr=<number> \
   -f selector="web apps/web/e2e/smoke.spec.ts"
-gh workflow run pr-e2e.yml --ref develop -f ref=feature/example \
+gh workflow run on-demand-e2e.yml --ref develop -f ref=feature/example \
   -f selector="mobile ios hello-world api-health"
 ```
 
 - **No `/e2e` PR-comment trigger.** There is no `issue_comment` event, comment parser, or
-  org-team comment-auth check. The legacy parser under `scripts/ci/pr-e2e-command.mjs` is not
+  org-team comment-auth check. The legacy parser under `scripts/ci/on-demand-e2e-command.mjs` is not
   invoked by the workflow.
 - **Repo permission.** GitHub only allows users with repo `admin`, `maintain`, or `write`
   permission to dispatch workflows. The workflow trusts that dispatch permission and enforces
@@ -119,9 +123,9 @@ gh workflow run pr-e2e.yml --ref develop -f ref=feature/example \
   or test secrets and never run the secret-bearing job.
 - **One active run per PR/ref and one CI cloud run overall.** A repository-wide
   `podverse-ci-device-cloud` concurrency guard serializes the cloud busy check across
-  `nightly-e2e.yml` and `pr-e2e.yml`. The run job also uses a per-PR/ref concurrency group.
+  `nightly-e2e.yml` and `on-demand-e2e.yml`. The run job also uses a per-PR/ref concurrency group.
   Before any stack or BrowserStack call, the workflow checks the GitHub Actions API for an
-  active `nightly-e2e.yml` or `pr-e2e.yml` cloud run. If busy, it fails fast with zero provider
+  active `nightly-e2e.yml` or `on-demand-e2e.yml` cloud run. If busy, it fails fast with zero provider
   calls and, when a PR number was supplied, updates the sticky comment with the reason and a
   link to the active run. It never silently queues multiple CI cloud runs. Local-only
   web/management-web selections (`run_mobile != 'true'`) skip this cloud busy gate and can run
@@ -151,7 +155,7 @@ Every run that executes tests starts a private, disposable environment on a GitH
   with the cached `internal` dev-client binary, re-uploads the binary to BrowserStack only when
   missing/expired, opens a per-run `BrowserStackLocal` tunnel with a unique `localIdentifier`,
   downloads screenshots/video/logs, and always tears down services, containers, and the tunnel.
-  `pr-e2e.yml` never triggers `eas build`; if the PR changes native code so the fingerprint has
+  `on-demand-e2e.yml` never triggers `eas build`; if the PR changes native code so the fingerprint has
   no matching finished internal build, the run fails clearly instead of testing stale native
   code (run `mobile-internal-build.yml` first).
 - **Fixture-only data:** keep one per-run random nonce/identifier, throwaway containers, and
@@ -165,7 +169,7 @@ shows the resolved selection, suites/platforms/devices (or local Playwright brow
 SHA, pass/fail counts, duration, failure summaries, workflow/run links, artifact links, and
 demo links. Without a PR number, the same result is written to the job summary and artifacts.
 
-The demo bundle under the `pr-e2e-report` artifact contains a sanitized self-contained
+The demo bundle under the `on-demand-e2e-report` artifact contains a sanitized self-contained
 `index.html`, copied screenshots/videos, the normalized summary, and `result.json`. Report
 fields and fingerprints follow the shared report contract from plan 02. Reports contain
 fixture-only public-safe data; secrets/tokens are redacted, raw logs and environment dumps are
@@ -173,20 +177,20 @@ not embedded, and report/provider text is treated as untrusted data.
 
 ### Artifacts and retention
 
-| Artifact         | Contents                                                                              | Retention |
-| ---------------- | ------------------------------------------------------------------------------------- | --------- |
-| `pr-e2e-context` | Resolved context, selection JSON/text, changed files                                  | 14 days   |
-| `pr-e2e-busy`    | Busy-check result and active run metadata (when the gate ran)                         | 14 days   |
-| `pr-e2e-run`     | Raw Playwright/mobile reports, screenshots/videos/logs, fragments, normalized summary | 14 days   |
-| `pr-e2e-report`  | Sanitized HTML demo, assets, summary copies, `result.json`, manifest                  | 14 days   |
+| Artifact                | Contents                                                                              | Retention |
+| ----------------------- | ------------------------------------------------------------------------------------- | --------- |
+| `on-demand-e2e-context` | Resolved context, selection JSON/text, changed files                                  | 14 days   |
+| `on-demand-e2e-busy`    | Busy-check result and active run metadata (when the gate ran)                         | 14 days   |
+| `on-demand-e2e-run`     | Raw Playwright/mobile reports, screenshots/videos/logs, fragments, normalized summary | 14 days   |
+| `on-demand-e2e-report`  | Sanitized HTML demo, assets, summary copies, `result.json`, manifest                  | 14 days   |
 
 Nightly artifacts stay at 30 days; PR/cloud demo artifacts use 14-day retention.
 
 ### Optional demo publisher
 
-Set repository variable `PR_E2E_DEMO_PUBLISHER_URL` to use an authenticated short-lived
-publisher for the demo bundle; the token comes from the `pr-e2e` environment secret
-`PR_E2E_DEMO_PUBLISHER_TOKEN` (store it in OpenBao and load it through the shared loader before
+Set repository variable `ON_DEMAND_E2E_DEMO_PUBLISHER_URL` to use an authenticated short-lived
+publisher for the demo bundle; the token comes from the `on-demand-e2e` environment secret
+`ON_DEMAND_E2E_DEMO_PUBLISHER_TOKEN` (store it in OpenBao and load it through the shared loader before
 using the publisher as a permanent path). The publisher receives an authenticated multipart `POST` with a `manifest`
 JSON part and `file` parts for `index.html`, assets, and summary files. A successful response
 returns `{"url":"https://..."}`. When the variable is unset, the token is missing, or the
@@ -200,21 +204,21 @@ credentials.
   wrapper (`org-shared/scripts/testing/openbao-provider-wrapper.mjs`) from
   `secret/ci/podverse/providers/browserstack` (`username`, `access_key`) and
   `secret/ci/podverse/providers/expo` (`token`) using GitHub OIDC. Repository variable
-  `OPENBAO_PR_E2E_ROLE` selects the dedicated `podverse-ci-pr-e2e` role, falling back to
+  `OPENBAO_ON_DEMAND_E2E_ROLE` selects the dedicated `podverse-ci-on-demand-e2e` role, falling back to
   `OPENBAO_ROLE` (`podverse-ci-nightly`) when unset; keep `OPENBAO_ADDR` repo-wide and optional
   `OPENBAO_AUDIENCE`. When `OPENBAO_TAILSCALE_ENABLED == 'true'`, mobile runs join the tailnet
   before credential loading through the SHA-pinned `tailscale/github-action` Workload Identity
   Federation step (`TS_OAUTH_CLIENT_ID`, `TS_AUDIENCE`, `tags: tag:ci-openbao`). The dedicated
-  `podverse-ci-pr-e2e` JWT role is bound to `refs/heads/develop` with
-  `podverse/podverse/.github/workflows/pr-e2e.yml@refs/heads/develop` in
+  `podverse-ci-on-demand-e2e` JWT role is bound to `refs/heads/develop` with
+  `podverse/podverse/.github/workflows/on-demand-e2e.yml@refs/heads/develop` in
   `bound_claims.workflow_ref`; its policy is limited to exact read paths for the BrowserStack
-  and Expo provider secrets (plus `pr-e2e/*`). Mobile fingerprinting pins `eas-cli@28.5.0`, and
+  and Expo provider secrets (plus `on-demand-e2e/*`). Mobile fingerprinting pins `eas-cli@28.5.0`, and
   checkouts set `persist-credentials: false`. A mock, sealed, or deferred OpenBao does not
   satisfy completion; see [OPENBAO-CI-SECRETS.md](/org-shared/docs/testing/OPENBAO-CI-SECRETS.md).
 - **Transition fallback.** Until OpenBao is live, available, and functional, the protected
-  GitHub environment `pr-e2e` (restricted to the default branch `develop`) may hold transition
+  GitHub environment `on-demand-e2e` (restricted to the default branch `develop`) may hold transition
   secrets `BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY`, `EXPO_TOKEN`, and optionally
-  `PR_E2E_DEMO_PUBLISHER_TOKEN`. The workflow checks this configuration only for mobile runs;
+  `ON_DEMAND_E2E_DEMO_PUBLISHER_TOKEN`. The workflow checks this configuration only for mobile runs;
   web-only local Playwright runs need no provider secrets. Fallback-only operation does not
   satisfy plan completion.
 - **Least privilege.** Workflow permissions are `contents: read`; the run job adds
@@ -229,17 +233,17 @@ credentials.
 
 ## Troubleshooting
 
-| Symptom                                                     | Cause and action                                                                                                                                                                                                                        |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Job rejected at resolve with `fork-pr`/`unknown-ref`        | Only same-repo PRs and branches from the default-branch workflow can run with secrets. Re-dispatch with a same-repo PR number or branch.                                                                                                |
-| Resolve shows `needs-explicit`                              | Changed paths are unmapped/ambiguous or exceed caps. Choose one of the printed candidates with `selector="web ..."` or `selector="mobile ios ..."`; never run the full suite on demand.                                                 |
-| Resolve shows `no-tests` (`docs-only`, `no-changes`)        | Nothing runnable changed; no stack or provider was started. Use an explicit selector if you intentionally want a specific check.                                                                                                        |
-| Sticky comment says `skipped (cloud busy)`                  | A `nightly-e2e.yml` or `pr-e2e.yml` cloud run is active. Wait for it to finish (link is in the comment) and dispatch again.                                                                                                             |
-| `OPENBAO_ROLE must be set` or missing credential errors     | Configure repo variables `OPENBAO_ADDR`/`OPENBAO_ROLE` (optionally `OPENBAO_PR_E2E_ROLE`) and role/policy access, or, transition-only, populate the `pr-e2e` environment secrets and ensure the environment is restricted to `develop`. |
-| `No finished internal EAS build matches native fingerprint` | The PR changed native code or the internal dev client expired. Run/dispatch `mobile-internal-build.yml`, wait for the internal build, then re-dispatch PR E2E. `pr-e2e.yml` never builds EAS.                                           |
-| Mobile run says the BrowserStack app is expired/missing     | The provider adapter re-uploads the binary when the cache/upload is expired. Confirm the fingerprint step passed and `BrowserStackLocal` downloaded; otherwise re-run after checking provider limits.                                   |
-| `pr-e2e` environment waiting/blocked                        | The protected environment must allow `develop`. Confirm its deployment branch policy and secret names; never broaden it to feature branches or forks.                                                                                   |
-| Sticky comment says **Stale result**                        | The PR head moved after the run started. Re-dispatch after the latest push; the stale comment reports the commit that was actually tested.                                                                                              |
-| Demo link points at Actions artifacts                       | `PR_E2E_DEMO_PUBLISHER_URL`/`PR_E2E_DEMO_PUBLISHER_TOKEN` are unset or the optional publisher failed; download `pr-e2e-report` from the workflow run.                                                                                   |
-| Report normalization failed                                 | Check the `pr-e2e-run` artifact and run logs for `normalize.log`; report fragments follow plan 02 and must be valid JSON.                                                                                                               |
-| Branch protection still requires `/test`                    | Expected: manual PR E2E is on-demand verification only and never replaces the deploy smoke gate.                                                                                                                                        |
+| Symptom                                                     | Cause and action                                                                                                                                                                                                                                      |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Job rejected at resolve with `fork-pr`/`unknown-ref`        | Only same-repo PRs and branches from the default-branch workflow can run with secrets. Re-dispatch with a same-repo PR number or branch.                                                                                                              |
+| Resolve shows `needs-explicit`                              | Changed paths are unmapped/ambiguous or exceed caps. Choose one of the printed candidates with `selector="web ..."` or `selector="mobile ios ..."`; never run the full suite on demand.                                                               |
+| Resolve shows `no-tests` (`docs-only`, `no-changes`)        | Nothing runnable changed; no stack or provider was started. Use an explicit selector if you intentionally want a specific check.                                                                                                                      |
+| Sticky comment says `skipped (cloud busy)`                  | A `nightly-e2e.yml` or `on-demand-e2e.yml` cloud run is active. Wait for it to finish (link is in the comment) and dispatch again.                                                                                                                    |
+| `OPENBAO_ROLE must be set` or missing credential errors     | Configure repo variables `OPENBAO_ADDR`/`OPENBAO_ROLE` (optionally `OPENBAO_ON_DEMAND_E2E_ROLE`) and role/policy access, or, transition-only, populate the `on-demand-e2e` environment secrets and ensure the environment is restricted to `develop`. |
+| `No finished internal EAS build matches native fingerprint` | The PR changed native code or the internal dev client expired. Run/dispatch `mobile-internal-build.yml`, wait for the internal build, then re-dispatch on-demand E2E. `on-demand-e2e.yml` never builds EAS.                                           |
+| Mobile run says the BrowserStack app is expired/missing     | The provider adapter re-uploads the binary when the cache/upload is expired. Confirm the fingerprint step passed and `BrowserStackLocal` downloaded; otherwise re-run after checking provider limits.                                                 |
+| `on-demand-e2e` environment waiting/blocked                 | The protected environment must allow `develop`. Confirm its deployment branch policy and secret names; never broaden it to feature branches or forks.                                                                                                 |
+| Sticky comment says **Stale result**                        | The PR head moved after the run started. Re-dispatch after the latest push; the stale comment reports the commit that was actually tested.                                                                                                            |
+| Demo link points at Actions artifacts                       | `ON_DEMAND_E2E_DEMO_PUBLISHER_URL`/`ON_DEMAND_E2E_DEMO_PUBLISHER_TOKEN` are unset or the optional publisher failed; download `on-demand-e2e-report` from the workflow run.                                                                            |
+| Report normalization failed                                 | Check the `on-demand-e2e-run` artifact and run logs for `normalize.log`; report fragments follow plan 02 and must be valid JSON.                                                                                                                      |
+| Branch protection still requires `/test`                    | Expected: on-demand E2E is on-demand verification only and never replaces the deploy smoke gate.                                                                                                                                                      |

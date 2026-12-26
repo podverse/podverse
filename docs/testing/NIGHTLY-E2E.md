@@ -101,7 +101,7 @@ Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
    are the nightly default; tablet and credential-dependent opt-in flows are not included.
 5. **`cloud-gate`** — runs before any cloud stack or provider call when the cloud runner is
    selected. It uses the GitHub Actions API to check for an active `nightly-e2e.yml` or
-   `pr-e2e.yml` run, guarded by a repository-wide concurrency group so simultaneous triggers
+   `on-demand-e2e.yml` run, guarded by a repository-wide concurrency group so simultaneous triggers
    cannot both pass. If another CI cloud run is active, the job writes `cloud-busy` to the job
    summary and skips the cloud mobile matrix with zero BrowserStack calls. A busy check failure
    fails closed rather than starting the provider.
@@ -232,7 +232,7 @@ an EAS build and never silently tests stale native code.
 
 ### Concurrency and cost
 
-- At most one active CI cloud E2E run across `nightly-e2e.yml` and `pr-e2e.yml`; `cloud-gate`
+- At most one active CI cloud E2E run across `nightly-e2e.yml` and `on-demand-e2e.yml`; `cloud-gate`
   fails fast as `cloud-busy` (nightly) or updates the sticky PR comment (plan 08b) without
   starting a stack or calling BrowserStack. The repository-wide `podverse-ci-device-cloud`
   concurrency group closes the simultaneous-trigger race.
@@ -291,7 +291,7 @@ start cloud runs for unchanged, docs-only, or pure local iteration.
 - Mobile smoke joins the deploy gate through its own cloud workflow only after at least one
   week of stable cloud mobile smoke runs. Until then `/test` and publish/promotion gates stay
   on the Linux smoke suite unchanged; a cloud outage is an infra handoff, not a product bug.
-- Plan 08b's manual-dispatch PR E2E chooses the same `device-cloud.mjs` interface and manifest
+- Plan 08b's on-demand E2E chooses the same `device-cloud.mjs` interface and manifest
   targets; manual PR runs never replace scheduled nightly or the deploy smoke gate.
 - After a manual dispatch, download and inspect the normalized summary:
 

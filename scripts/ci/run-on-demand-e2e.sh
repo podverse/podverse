@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run only the narrow suites/selectors resolved by the plan 08a selector for a
-# manual-dispatch PR E2E run. Starts disposable stacks, invokes the plan 05 provider-neutral
+# on-demand E2E run. Starts disposable stacks, invokes the plan 05 provider-neutral
 # device-cloud adapter for mobile flows, downloads reports/artifacts, normalizes the shared
 # plan 02 summary, and always tears down services and tunnels.
 
@@ -10,10 +10,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
-SELECTION_DIR="${PR_E2E_SELECTION_DIR:-.artifacts/pr-e2e}"
-SELECTION_FILE="${PR_E2E_SELECTION_FILE:-$SELECTION_DIR/selection.json}"
-RUN_DIR="${PR_E2E_RUN_ARTIFACT_DIR:-.artifacts/pr-e2e/run}"
-FINGERPRINT_DIR="${PR_E2E_FINGERPRINT_DIR:-$RUN_DIR/fingerprints}"
+SELECTION_DIR="${ON_DEMAND_E2E_SELECTION_DIR:-.artifacts/on-demand-e2e}"
+SELECTION_FILE="${ON_DEMAND_E2E_SELECTION_FILE:-$SELECTION_DIR/selection.json}"
+RUN_DIR="${ON_DEMAND_E2E_RUN_ARTIFACT_DIR:-.artifacts/on-demand-e2e/run}"
+FINGERPRINT_DIR="${ON_DEMAND_E2E_FINGERPRINT_DIR:-$RUN_DIR/fingerprints}"
 LOG_DIR="$RUN_DIR/logs"
 FRAGMENTS_TSV="$RUN_DIR/fragments.tsv"
 MOBILE_SCRIPT="$REPO_ROOT/scripts/ci/run-nightly-mobile-cloud.sh"
@@ -44,20 +44,20 @@ export NO_COLOR=1
 export PLAYWRIGHT_HTML_OPEN=never
 export E2E_STEP_SCREENSHOTS=true
 
-STARTED_AT="${PR_E2E_STARTED_AT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
-REPO_NAME="${PR_E2E_REPO:-${GITHUB_REPOSITORY:-podverse/podverse}}"
-WORKFLOW_NAME="${PR_E2E_WORKFLOW:-${GITHUB_WORKFLOW:-PR E2E}}"
-RUN_ID="${PR_E2E_RUN_ID:-${GITHUB_RUN_ID:-local}}"
-RUN_URL="${PR_E2E_RUN_URL:-${GITHUB_SERVER_URL:-https://github.com}/$REPO_NAME/actions/runs/$RUN_ID}"
-SHA="${PR_E2E_SHA:-${GITHUB_SHA:-unknown}}"
-REF_NAME="${PR_E2E_REF:-${GITHUB_REF:-unknown}}"
-BRANCH="${PR_E2E_BRANCH:-${REF_NAME#refs/heads/}}"
+STARTED_AT="${ON_DEMAND_E2E_STARTED_AT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
+REPO_NAME="${ON_DEMAND_E2E_REPO:-${GITHUB_REPOSITORY:-podverse/podverse}}"
+WORKFLOW_NAME="${ON_DEMAND_E2E_WORKFLOW:-${GITHUB_WORKFLOW:-On-demand E2E}}"
+RUN_ID="${ON_DEMAND_E2E_RUN_ID:-${GITHUB_RUN_ID:-local}}"
+RUN_URL="${ON_DEMAND_E2E_RUN_URL:-${GITHUB_SERVER_URL:-https://github.com}/$REPO_NAME/actions/runs/$RUN_ID}"
+SHA="${ON_DEMAND_E2E_SHA:-${GITHUB_SHA:-unknown}}"
+REF_NAME="${ON_DEMAND_E2E_REF:-${GITHUB_REF:-unknown}}"
+BRANCH="${ON_DEMAND_E2E_BRANCH:-${REF_NAME#refs/heads/}}"
 if [[ -z "$RUN_URL" || "$RUN_URL" == "https://github.com//actions/runs/"* ]]; then
   RUN_URL="https://github.com/$REPO_NAME/actions/runs/$RUN_ID"
 fi
 
-RUN_NONCE="${PR_E2E_RUN_NONCE:-$(od -An -N8 -tx1 /dev/urandom 2> /dev/null | tr -d ' \n' || echo "$$")}"
-LOCAL_IDENTIFIER_PREFIX="pr-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}-${RUN_NONCE}"
+RUN_NONCE="${ON_DEMAND_E2E_RUN_NONCE:-$(od -An -N8 -tx1 /dev/urandom 2> /dev/null | tr -d ' \n' || echo "$$")}"
+LOCAL_IDENTIFIER_PREFIX="on-demand-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}-${RUN_NONCE}"
 
 OVERALL_RC=0
 SETUP_FAILED=0
@@ -69,7 +69,7 @@ if [[ ! -f "$SELECTION_FILE" ]]; then
   exit 2
 fi
 if ! command -v jq > /dev/null 2>&1; then
-  echo "jq is required for run-pr-e2e.sh." >&2
+  echo "jq is required for run-on-demand-e2e.sh." >&2
   exit 2
 fi
 if [[ ! -f "$NORMALIZE_SCRIPT" ]]; then
@@ -232,7 +232,7 @@ run_web_phase() {
   fi
   if [[ "$SETUP_FAILED" -eq 1 ]]; then
     local fallback="$RUN_DIR/$suite/setup-fallback.json"
-    write_generic_failure "$suite" "PR E2E setup" "$SETUP_ERROR" "$fallback"
+    write_generic_failure "$suite" "On-demand E2E setup" "$SETUP_ERROR" "$fallback"
     record_fragment generic "$suite" "$fallback"
     OVERALL_RC=1
     return 0
@@ -240,7 +240,7 @@ run_web_phase() {
   if [[ "$suite" == "web" ]]; then
     if ! run_logged "seed-${suite}" env EMBED_DEMO_WEB_ORIGIN=http://localhost:4032 node tools/web/seed-e2e.mjs; then
       local seed_fallback="$RUN_DIR/$suite/setup-fallback.json"
-      write_generic_failure "$suite" "PR E2E ${suite} seed" \
+      write_generic_failure "$suite" "On-demand E2E ${suite} seed" \
         "web E2E seed failed; see logs/seed-${suite}.log" "$seed_fallback"
       record_fragment generic "$suite" "$seed_fallback"
       OVERALL_RC=1
@@ -249,7 +249,7 @@ run_web_phase() {
   else
     if ! run_logged "seed-${suite}" node tools/management-web/seed-e2e.mjs; then
       local seed_fallback="$RUN_DIR/$suite/setup-fallback.json"
-      write_generic_failure "$suite" "PR E2E ${suite} seed" \
+      write_generic_failure "$suite" "On-demand E2E ${suite} seed" \
         "management-web E2E seed failed; see logs/seed-${suite}.log" "$seed_fallback"
       record_fragment generic "$suite" "$seed_fallback"
       OVERALL_RC=1
@@ -311,7 +311,7 @@ run_mobile_platform() {
       NIGHTLY_ARTIFACT_DIR="$artifact_dir" \
       NIGHTLY_MOBILE_FLOWS="$flows_csv" \
       DEVICE_CLOUD_NATIVE_FINGERPRINT="$fingerprint" \
-      DEVICE_CLOUD_PROJECT="${DEVICE_CLOUD_PROJECT:-podverse-pr}" \
+      DEVICE_CLOUD_PROJECT="${DEVICE_CLOUD_PROJECT:-podverse-on-demand}" \
       DEVICE_CLOUD_TUNNEL_BINARY="$BROWSERSTACK_LOCAL_BINARY" \
       DEVICE_CLOUD_APP_CACHE_DIR="$CACHE_DIR" \
       DEVICE_CLOUD_LOCAL_IDENTIFIER="${LOCAL_IDENTIFIER_PREFIX}-${platform}" \
@@ -353,7 +353,7 @@ if (fs.existsSync(tsvPath)) {
 }
 fs.writeFileSync(
   path.join(runDir, 'manifest.json'),
-  `${JSON.stringify({ job: 'pr-e2e', fragments }, null, 2)}\n`,
+  `${JSON.stringify({ job: 'on-demand-e2e', fragments }, null, 2)}\n`,
   'utf8'
 );
 NODE
@@ -374,8 +374,8 @@ normalize_run_report() {
   done < "$FRAGMENTS_TSV"
   if [[ "${#fragment_args[@]}" -eq 0 ]]; then
     local fallback="$RUN_DIR/empty-fallback.json"
-    write_generic_failure "pr-e2e" "PR E2E run" "The PR E2E run produced no report fragments." "$fallback"
-    fragment_args+=(--fragment "generic:pr-e2e:$fallback")
+    write_generic_failure "on-demand-e2e" "On-demand E2E run" "The On-demand E2E run produced no report fragments." "$fallback"
+    fragment_args+=(--fragment "generic:on-demand-e2e:$fallback")
   fi
   local -a quarantine_args=()
   if [[ -f "$REPO_ROOT/scripts/testing/quarantine.json" ]]; then
@@ -400,8 +400,8 @@ normalize_run_report() {
     local normalize_rc=${PIPESTATUS[0]}
     echo "--- normalize failed (exit ${normalize_rc})" >&2
     local fallback="$RUN_DIR/normalize-fallback.json"
-    write_generic_failure "pr-e2e" "PR E2E report normalization" \
-      "Failed to normalize PR E2E report fragments; see logs/normalize.log" "$fallback"
+    write_generic_failure "on-demand-e2e" "On-demand E2E report normalization" \
+      "Failed to normalize On-demand E2E report fragments; see logs/normalize.log" "$fallback"
     node "$NORMALIZE_SCRIPT" \
       --tier full \
       --repo "$REPO_NAME" \
@@ -417,7 +417,7 @@ normalize_run_report() {
       --runner github-actions \
       --out "$RUN_DIR/test-run-summary.json" \
       ${quarantine_args[@]+"${quarantine_args[@]}"} \
-      --fragment "generic:pr-e2e:$fallback" \
+      --fragment "generic:on-demand-e2e:$fallback" \
       2>&1 | tee "$LOG_DIR/normalize-fallback.log" || true
     OVERALL_RC=1
   fi

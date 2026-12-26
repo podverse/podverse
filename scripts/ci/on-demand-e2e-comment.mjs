@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Render and upsert the single sticky PR comment for manual-dispatch PR E2E runs.
+// Render and upsert the single sticky PR comment for on-demand E2E runs.
 // The comment is sanitized/redacted, updated in place, and marked stale when the PR head moves.
 
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { redactText } from '../../org-shared/scripts/testing/test-report/redact.mjs';
 
-export const STICKY_MARKER = '<!-- podverse-pr-e2e-sticky -->';
+export const STICKY_MARKER = '<!-- podverse-on-demand-e2e-sticky -->';
 export const MAX_COMMENT_BODY_LENGTH = 60000;
 export const MAX_COMMENT_FAILURES = 8;
 const DEFAULT_COMMENT_AUTHOR = 'github-actions[bot]';
@@ -211,7 +211,7 @@ export function buildCommentBody(result, { includeMarker = true } = {}) {
   if (includeMarker) {
     lines.push(STICKY_MARKER, '');
   }
-  lines.push(`## PR E2E — ${statusLabel(result)}`, '');
+  lines.push(`## On-demand E2E — ${statusLabel(result)}`, '');
 
   if (result?.stale === true) {
     const tested = inlineCode(result?.target?.sha || result?.testedSha || 'unknown', 80);
@@ -339,7 +339,7 @@ async function commentApiJson({ fetchImpl, url, token, method = 'GET', body }) {
     headers: {
       Accept: 'application/vnd.github+json',
       Authorization: `Bearer ${token}`,
-      'User-Agent': 'podverse-pr-e2e',
+      'User-Agent': 'podverse-on-demand-e2e',
       'X-GitHub-Api-Version': '2022-11-28',
     },
   };
@@ -532,15 +532,15 @@ function readResultFile(filePath) {
 }
 
 export const USAGE = `Usage:
-  node scripts/ci/pr-e2e-comment.mjs render --result-file <file> [options]
-  node scripts/ci/pr-e2e-comment.mjs post --repo <owner/repo> --pr <number> --result-file <file> [options]
+  node scripts/ci/on-demand-e2e-comment.mjs render --result-file <file> [options]
+  node scripts/ci/on-demand-e2e-comment.mjs post --repo <owner/repo> --pr <number> --result-file <file> [options]
 
 Commands:
   render  Render the sanitized sticky comment body (no network).
   post    Create or update the one sticky PR comment for a PR number.
 
 Options:
-  --result-file <file>         Publish result JSON from publish-pr-demo.mjs
+  --result-file <file>         Publish result JSON from publish-on-demand-demo.mjs
   --out <file>                 Write output to a file instead of stdout
   --github-step-summary <file> Append rendered Markdown to a job summary file
   --include-marker             Include the hidden sticky marker in render output
@@ -606,7 +606,7 @@ if (isMain) {
     if (outcome.output) process.stdout.write(outcome.output);
     process.exitCode = outcome.exitCode;
   } catch (error) {
-    process.stderr.write(`pr-e2e-comment: ${error?.message || 'unexpected error'}\n`);
+    process.stderr.write(`on-demand-e2e-comment: ${error?.message || 'unexpected error'}\n`);
     process.exitCode = 2;
   }
 }
