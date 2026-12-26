@@ -77,9 +77,11 @@ Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
    and web/API still runs.
 2. **`setup-check`** (manual `mode=setup` only) — runs in the `nightly-e2e` environment with
    `id-token: write`, checks out the workflow-ref commit, and runs `scripts/ci/ci-setup-check.mjs`.
-   The script wraps `browserstack` and `expo` probes in the shared OpenBao provider wrapper, calls
-   BrowserStack `plan.json` and Expo `auth/userInfo`, and prints only sanitized status. It starts
-   no test stack or device run and is not an E2E test result.
+   When `OPENBAO_ADDR` is set and `OPENBAO_TAILSCALE_ENABLED == 'true'`, it first joins the
+   tailnet through the SHA-pinned Tailscale Workload Identity Federation step. The script wraps
+   `browserstack` and `expo` probes in the shared OpenBao provider wrapper, calls BrowserStack
+   `plan.json` and Expo `auth/userInfo`, and prints only sanitized status. It starts no test stack
+   or device run and is not an E2E test result.
 3. **`web-api`** (GitHub-hosted `ubuntu-latest`) — installs root and mobile dependencies,
    builds packages, installs Playwright Chromium, then runs
    `scripts/ci/run-nightly-web-api.sh`:
@@ -202,12 +204,17 @@ to the shared report contract without a network call.
   `secret/ci/podverse/providers/browserstack` (`username` → `BROWSERSTACK_USERNAME`,
   `access_key` → `BROWSERSTACK_ACCESS_KEY`). EAS uses `secret/ci/podverse/providers/expo` key
   `token` → `EXPO_TOKEN`.
-- Set repository variables `OPENBAO_ADDR` and `OPENBAO_ROLE` (optional `OPENBAO_AUDIENCE`) for
-  GitHub OIDC loading. When `OPENBAO_ADDR` is unset, the wrapper uses the existing environment
-  as the transitional GitHub environment-secret fallback (`nightly-e2e` environment secrets
-  `BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY`, `EXPO_TOKEN`). Fallback-only operation
-  does not satisfy plan completion; OpenBao must be live, available, and functional with
-  real/staging OIDC verification.
+- Set repository variables `OPENBAO_ADDR` and `OPENBAO_ROLE` (the nightly role, optional
+  `OPENBAO_AUDIENCE`) for GitHub OIDC loading. When `OPENBAO_TAILSCALE_ENABLED == 'true'` and
+  `OPENBAO_ADDR` is set, jobs that load OpenBao credentials join the tailnet first via the
+  SHA-pinned `tailscale/github-action` Workload Identity Federation step
+  (`TS_OAUTH_CLIENT_ID`, `TS_AUDIENCE`, `tags: tag:ci-openbao`). When `OPENBAO_ADDR` is unset,
+  the wrapper uses the existing environment as the transitional GitHub environment-secret
+  fallback (`nightly-e2e` environment secrets `BROWSERSTACK_USERNAME`,
+  `BROWSERSTACK_ACCESS_KEY`, `EXPO_TOKEN`); those fallback secrets are scoped to the credential
+  and provider/EAS steps only, never job-level `env`. Fallback-only operation does not satisfy
+  plan completion; OpenBao must be live, available, and functional with real/staging OIDC
+  verification.
 
 ### Native fingerprint and app cache
 
@@ -251,7 +258,10 @@ dev-client binaries without making store builds automatic:
 - Triggers: weekly Monday 09:00 UTC schedule plus manual `workflow_dispatch` with `platform`
   (`both`, `ios`, `android`) and `force` (boolean, default false).
 - `EXPO_TOKEN` is loaded from OpenBao `secret/ci/podverse/providers/expo` key `token` through
-  the shared wrapper; `${{ secrets.EXPO_TOKEN }}` is a transitional fallback only.
+  the shared wrapper; `${{ secrets.EXPO_TOKEN }}` is a transitional fallback only. The workflow
+  uses `vars.OPENBAO_MOBILE_INTERNAL_BUILD_ROLE || vars.OPENBAO_ROLE`, joins the tailnet via the
+  Tailscale Workload Identity Federation step when enabled, pins `eas-cli@28.5.0`, and disables
+  checkout credential persistence (`persist-credentials: false`).
 - Guards, in order: (1) compute the native fingerprint and skip with zero EAS builds when the
   newest finished `internal` build matches it; (2) run pre-build static checks — `npm run lint`,
   `npm run type-check`, mobile unit tests, and `node scripts/mobile/check-eas-mobile-packages.mjs`;
