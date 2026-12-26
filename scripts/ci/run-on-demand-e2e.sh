@@ -316,7 +316,7 @@ run_mobile_platform() {
       DEVICE_CLOUD_APP_CACHE_DIR="$CACHE_DIR" \
       DEVICE_CLOUD_LOCAL_IDENTIFIER="${LOCAL_IDENTIFIER_PREFIX}-${platform}" \
       DEVICE_CLOUD_TIMEOUT_SLOWEST="${DEVICE_CLOUD_TIMEOUT_SLOWEST:-120000}" \
-      EAS_CLI_VERSION="${EAS_CLI_VERSION:-latest}" \
+      EAS_CLI_VERSION="${EAS_CLI_VERSION:-28.5.0}" \
       bash "$MOBILE_SCRIPT"
   ) 2>&1 | tee "$log_file"
   local rc=${PIPESTATUS[0]}

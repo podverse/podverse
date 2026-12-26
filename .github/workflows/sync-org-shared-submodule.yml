@@ -27,7 +27,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: podverse/org-shared/.github/workflows/sync-org-shared-submodule.yml@main
+    uses: podverse/org-shared/.github/workflows/sync-org-shared-submodule.yml@b823e8b97fd29fe94dd14885db01ac46c47b8947 # main
     with:
       base_branch: develop
       dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}

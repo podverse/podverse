@@ -33,6 +33,7 @@ jobs:
   gate:
     name: Evaluate native fingerprint and cooldown
     runs-on: ubuntu-latest
+    environment: mobile-internal-build
     permissions:
       contents: read
       id-token: write
@@ -242,6 +243,7 @@ jobs:
     needs: [gate, checks]
     if: needs.gate.outputs.any == 'true'
     runs-on: ubuntu-latest
+    environment: mobile-internal-build
     timeout-minutes: 120
     permissions:
       contents: read

@@ -72,6 +72,7 @@ jobs:
         with:
           ref: ${{ steps.target.outputs.ref }}
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -218,6 +219,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ needs.guard.outputs.sha }}
+          persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -265,6 +267,7 @@ jobs:
         with:
           ref: ${{ needs.guard.outputs.sha }}
           submodules: recursive
+          persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -360,6 +363,7 @@ jobs:
         with:
           ref: ${{ needs.guard.outputs.sha }}
           submodules: recursive
+          persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -517,7 +521,9 @@ jobs:
       - name: Build packages
         run: npm run build:packages
 
-      - name: Download BrowserStackLocal
+      - name: Download and verify BrowserStackLocal
+        env:
+          BROWSERSTACK_LOCAL_ZIP_SHA256: "fc90913e38071de41a139abc7843817912ec866ce51972f552b3effa8aeb4ac7"
         run: |
           set -euo pipefail
           mkdir -p .artifacts/browserstack
@@ -531,6 +537,7 @@ jobs:
             fi
             sleep 5
           done
+          echo "${BROWSERSTACK_LOCAL_ZIP_SHA256}  .artifacts/browserstack/BrowserStackLocal.zip" | sha256sum -c -
           unzip -o -q .artifacts/browserstack/BrowserStackLocal.zip -d .artifacts/browserstack
           chmod +x .artifacts/browserstack/BrowserStackLocal
           .artifacts/browserstack/BrowserStackLocal --version
@@ -628,6 +635,7 @@ jobs:
         with:
           ref: ${{ needs.guard.outputs.sha }}
           submodules: recursive
+          persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:

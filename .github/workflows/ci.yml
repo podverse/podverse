@@ -89,6 +89,7 @@ jobs:
         with:
           ref: ${{ needs.allow.outputs.head_sha }}
           submodules: recursive
+          persist-credentials: false
 
       - name: Require a release scratchpad fragment
         env:
