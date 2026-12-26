@@ -228,7 +228,7 @@ credentials.
 - **Redaction.** Report/comment/demo builders import the shared plan 02 redaction module and
   never include raw environment dumps, long log dumps, or secrets. Never print credentials or
   echo command arguments containing secrets.
-- `/test` and publish/promotion gates remain plan 03 and are never satisfied by manual PR runs.
+- `/test` and publish/promotion gates remain plan 03 and are never satisfied by manual On-demand E2E runs.
   Mobile smoke joins the deploy gate only after at least one week of stable cloud runs.
 
 ## Troubleshooting

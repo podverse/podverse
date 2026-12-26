@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import {
   fetchChangedFiles,
   parseSelectorInput,
-  resolvePrE2EContext,
+  resolveOnDemandE2EContext,
   resolveTarget,
   validateTargetInputs,
 } from './on-demand-e2e-context.mjs';
@@ -267,7 +267,7 @@ test('resolves context, writes selector artifacts, and emits GitHub outputs', as
       { filename: 'apps/web/src/components/Browse/x.tsx' },
     ],
   });
-  const result = await resolvePrE2EContext({
+  const result = await resolveOnDemandE2EContext({
     repo: 'podverse/podverse',
     pr: '42',
     selector: 'auto',
@@ -301,7 +301,7 @@ test('resolves context, writes selector artifacts, and emits GitHub outputs', as
 
   // Explicit selection does not need changed-file lookup.
   let explicitFetches = 0;
-  const explicit = await resolvePrE2EContext({
+  const explicit = await resolveOnDemandE2EContext({
     repo: 'podverse/podverse',
     pr: '42',
     selector: 'mobile ios hello-world',
@@ -349,7 +349,7 @@ test('plan and no-tests selections resolve without running, and plan uses no pro
       { filename: 'docs/testing/ON-DEMAND-E2E.md' },
     ],
   });
-  const plan = await resolvePrE2EContext({
+  const plan = await resolveOnDemandE2EContext({
     repo: 'podverse/podverse',
     pr: '5',
     selector: 'plan',
@@ -384,7 +384,7 @@ test('rejects invalid selector and failing context without running jobs', async 
       base: { sha: 'b'.repeat(40), ref: 'develop', repo: { full_name: 'podverse/podverse' } },
     },
   });
-  const rejectedSelector = await resolvePrE2EContext({
+  const rejectedSelector = await resolveOnDemandE2EContext({
     repo: 'podverse/podverse',
     pr: '9',
     selector: 'full',
@@ -399,7 +399,7 @@ test('rejects invalid selector and failing context without running jobs', async 
   assert.equal(rejectedSelector.outputs.should_run, 'false');
   assert.equal(rejectedSelector.outputs.run_mobile, 'false');
 
-  const fork = await resolvePrE2EContext({
+  const fork = await resolveOnDemandE2EContext({
     repo: 'podverse/podverse',
     pr: '9',
     selector: 'plan',
@@ -418,7 +418,7 @@ test('rejects invalid selector and failing context without running jobs', async 
   assert.equal(fork.outputs.should_run, 'false');
   assert.equal(fork.context.reason, 'fork-pr');
 
-  const missingTarget = await resolvePrE2EContext({
+  const missingTarget = await resolveOnDemandE2EContext({
     repo: 'podverse/podverse',
     selector: 'plan',
     token: 'fixture',
@@ -436,7 +436,7 @@ test('invokes the real 08a selector CLI for explicit web and mobile tokens', asy
       base: { sha: 'b'.repeat(40), ref: 'develop', repo: { full_name: 'podverse/podverse' } },
     },
   });
-  const web = await resolvePrE2EContext({
+  const web = await resolveOnDemandE2EContext({
     repo: 'podverse/podverse',
     pr: '4',
     selector: 'web apps/web/e2e/smoke.spec.ts',
@@ -453,7 +453,7 @@ test('invokes the real 08a selector CLI for explicit web and mobile tokens', asy
     { suite: 'web', platform: null, selectors: ['apps/web/e2e/smoke.spec.ts'] },
   ]);
 
-  const mobile = await resolvePrE2EContext({
+  const mobile = await resolveOnDemandE2EContext({
     repo: 'podverse/podverse',
     pr: '4',
     selector: 'mobile ios hello-world',
@@ -479,7 +479,7 @@ test('reports selector CLI failures as rejected without throwing', async (t) => 
       base: { sha: 'b'.repeat(40), ref: 'develop', repo: { full_name: 'podverse/podverse' } },
     },
   });
-  const result = await resolvePrE2EContext({
+  const result = await resolveOnDemandE2EContext({
     repo: 'podverse/podverse',
     pr: '3',
     selector: 'web apps/web/e2e/smoke.spec.ts',

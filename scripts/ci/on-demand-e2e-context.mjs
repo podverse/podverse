@@ -166,16 +166,16 @@ export function validateTargetInputs({ repo, pr, ref } = {}) {
   };
 }
 
-export class PrE2EContextError extends Error {
+export class OnDemandE2EContextError extends Error {
   constructor(message) {
     super(message);
-    this.name = 'PrE2EContextError';
+    this.name = 'OnDemandE2EContextError';
   }
 }
 
 async function fetchJson({ fetchImpl, url, token }) {
   if (typeof fetchImpl !== 'function') {
-    throw new PrE2EContextError('GitHub API fetch implementation is not available.');
+    throw new OnDemandE2EContextError('GitHub API fetch implementation is not available.');
   }
   let response;
   try {
@@ -190,37 +190,38 @@ async function fetchJson({ fetchImpl, url, token }) {
     });
   } catch (error) {
     const code = error?.cause?.code || error?.code || error?.name || 'network error';
-    throw new PrE2EContextError(`GitHub API request failed: ${code}`);
+    throw new OnDemandE2EContextError(`GitHub API request failed: ${code}`);
   }
   if (!response || typeof response.ok !== 'boolean') {
-    throw new PrE2EContextError('GitHub API returned an invalid response.');
+    throw new OnDemandE2EContextError('GitHub API returned an invalid response.');
   }
   if (!response.ok) {
     if (response.status === 404) {
-      throw new PrE2EContextError('GitHub resource was not found (HTTP 404).');
+      throw new OnDemandE2EContextError('GitHub resource was not found (HTTP 404).');
     }
-    throw new PrE2EContextError(`GitHub API request failed with HTTP ${response.status}.`);
+    throw new OnDemandE2EContextError(`GitHub API request failed with HTTP ${response.status}.`);
   }
   try {
     return await response.json();
   } catch {
-    throw new PrE2EContextError('GitHub API returned malformed JSON.');
+    throw new OnDemandE2EContextError('GitHub API returned malformed JSON.');
   }
 }
 
 function requireSha(value, label) {
   const sha = asText(value);
   if (!sha || !SHA_PATTERN.test(sha)) {
-    throw new PrE2EContextError(`GitHub API response is missing a valid ${label}.`);
+    throw new OnDemandE2EContextError(`GitHub API response is missing a valid ${label}.`);
   }
   return sha.toLowerCase();
 }
 
 function requireHeadRef(value) {
   const ref = asText(value);
-  if (!ref) throw new PrE2EContextError('GitHub API response is missing the head branch.');
+  if (!ref) throw new OnDemandE2EContextError('GitHub API response is missing the head branch.');
   const branch = validateBranchName(ref);
-  if (!branch) throw new PrE2EContextError('GitHub API response returned an unsafe head branch.');
+  if (!branch)
+    throw new OnDemandE2EContextError('GitHub API response returned an unsafe head branch.');
   return branch;
 }
 
@@ -268,7 +269,7 @@ export async function resolveTarget({
       const headRef = requireHeadRef(pull?.head?.ref);
       const baseRef = asText(pull?.base?.ref);
       if (!baseRef || !validateBranchName(baseRef)) {
-        throw new PrE2EContextError('GitHub API response is missing a valid base branch.');
+        throw new OnDemandE2EContextError('GitHub API response is missing a valid base branch.');
       }
       const number = Number.isInteger(pull?.number) ? pull.number : input.prNumber;
       return {
@@ -329,7 +330,7 @@ export async function resolveTarget({
       defaultBranch: safeDefaultBranch,
     };
   } catch (error) {
-    if (error instanceof PrE2EContextError) {
+    if (error instanceof OnDemandE2EContextError) {
       if (/HTTP 404/.test(error.message)) {
         return rejected(
           input.targetKind === 'pr' ? 'unknown-pr' : 'unknown-ref',
@@ -352,7 +353,7 @@ export async function fetchChangedFiles({
   apiBaseUrl = 'https://api.github.com',
 }) {
   if (!target || target.ok !== true) {
-    throw new PrE2EContextError('Cannot fetch changed files without a resolved target.');
+    throw new OnDemandE2EContextError('Cannot fetch changed files without a resolved target.');
   }
   const base = String(apiBaseUrl).replace(/\/+$/, '');
   const headersRepo = repo.split('/').map(encodeURIComponent).join('/');
@@ -365,7 +366,7 @@ export async function fetchChangedFiles({
         url: `${base}/repos/${headersRepo}/pulls/${target.prNumber}/files?per_page=100&page=${page}`,
       });
       if (!Array.isArray(data)) {
-        throw new PrE2EContextError('GitHub pull request files response was malformed.');
+        throw new OnDemandE2EContextError('GitHub pull request files response was malformed.');
       }
       for (const item of data) {
         const filename = asText(item?.filename);
@@ -373,7 +374,7 @@ export async function fetchChangedFiles({
       }
       if (data.length < 100) return [...new Set(files)].sort();
     }
-    throw new PrE2EContextError(
+    throw new OnDemandE2EContextError(
       `Pull request #${target.prNumber} changed more than ${MAX_PAGES * 100} files; use an explicit selector.`
     );
   }
@@ -386,19 +387,19 @@ export async function fetchChangedFiles({
       url: `${base}/repos/${headersRepo}/compare/${target.baseSha}...${target.headSha}`,
     });
   } catch (error) {
-    if (error instanceof PrE2EContextError) {
+    if (error instanceof OnDemandE2EContextError) {
       if (/HTTP 404/.test(error.message)) {
-        throw new PrE2EContextError('GitHub could not compare the base and head commits.');
+        throw new OnDemandE2EContextError('GitHub could not compare the base and head commits.');
       }
       throw error;
     }
     throw error;
   }
   if (!Array.isArray(data?.files)) {
-    throw new PrE2EContextError('GitHub compare response was malformed.');
+    throw new OnDemandE2EContextError('GitHub compare response was malformed.');
   }
   if (data.files.length >= 300) {
-    throw new PrE2EContextError(
+    throw new OnDemandE2EContextError(
       'GitHub compare returned 300 or more changed files; use an explicit selector.'
     );
   }
@@ -564,7 +565,7 @@ function contextFailure(reason, message) {
   };
 }
 
-export async function resolvePrE2EContext({
+export async function resolveOnDemandE2EContext({
   repo,
   pr,
   ref,
@@ -639,7 +640,9 @@ export async function resolvePrE2EContext({
         });
       } catch (error) {
         const message =
-          error instanceof PrE2EContextError ? error.message : 'GitHub changed-file lookup failed.';
+          error instanceof OnDemandE2EContextError
+            ? error.message
+            : 'GitHub changed-file lookup failed.';
         const result = contextFailure('changed-files-error', message);
         result.target = target;
         result.context.repository = target.repository;
@@ -909,7 +912,7 @@ export async function runCli(argv = process.argv.slice(2)) {
   }
   if (!options.repo) throw new Error('--repo <owner/repo> is required.');
   if (!options.outputDir) throw new Error('--output-dir <dir> is required.');
-  const result = await resolvePrE2EContext({
+  const result = await resolveOnDemandE2EContext({
     repo: options.repo,
     pr: options.pr,
     ref: options.ref,

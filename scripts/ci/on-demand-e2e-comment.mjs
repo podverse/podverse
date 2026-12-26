@@ -14,10 +14,10 @@ export const MAX_COMMENT_FAILURES = 8;
 const DEFAULT_COMMENT_AUTHOR = 'github-actions[bot]';
 const MAX_COMMENT_PAGES = 20;
 
-export class PrE2ECommentError extends Error {
+export class OnDemandE2ECommentError extends Error {
   constructor(message) {
     super(message);
-    this.name = 'PrE2ECommentError';
+    this.name = 'OnDemandE2ECommentError';
   }
 }
 
@@ -332,7 +332,7 @@ export function buildCommentBody(result, { includeMarker = true } = {}) {
 
 async function commentApiJson({ fetchImpl, url, token, method = 'GET', body }) {
   if (typeof fetchImpl !== 'function') {
-    throw new PrE2ECommentError('GitHub API fetch implementation is not available.');
+    throw new OnDemandE2ECommentError('GitHub API fetch implementation is not available.');
   }
   const init = {
     method,
@@ -352,20 +352,20 @@ async function commentApiJson({ fetchImpl, url, token, method = 'GET', body }) {
     response = await fetchImpl(url, init);
   } catch (error) {
     const code = error?.cause?.code || error?.code || error?.name || 'network error';
-    throw new PrE2ECommentError(`GitHub API request failed: ${code}`);
+    throw new OnDemandE2ECommentError(`GitHub API request failed: ${code}`);
   }
   if (!response || typeof response.ok !== 'boolean') {
-    throw new PrE2ECommentError('GitHub API returned an invalid response.');
+    throw new OnDemandE2ECommentError('GitHub API returned an invalid response.');
   }
   if (!response.ok) {
-    throw new PrE2ECommentError(`GitHub API request failed with HTTP ${response.status}.`);
+    throw new OnDemandE2ECommentError(`GitHub API request failed with HTTP ${response.status}.`);
   }
   if (response.status === 204) return {};
   try {
     const text = await response.text();
     return text.trim() ? JSON.parse(text) : {};
   } catch {
-    throw new PrE2ECommentError('GitHub API returned malformed JSON.');
+    throw new OnDemandE2ECommentError('GitHub API returned malformed JSON.');
   }
 }
 
@@ -375,7 +375,7 @@ async function listIssueComments({ fetchImpl, repo, prNumber, token, apiBaseUrl 
     const url = `${apiBaseUrl}/repos/${repo}/issues/${prNumber}/comments?per_page=100&page=${page}`;
     const data = await commentApiJson({ fetchImpl, url, token });
     if (!Array.isArray(data))
-      throw new PrE2ECommentError('GitHub comments response was malformed.');
+      throw new OnDemandE2ECommentError('GitHub comments response was malformed.');
     comments.push(...data);
     if (data.length < 100) break;
   }
@@ -392,17 +392,17 @@ export async function postStickyComment({
   author = DEFAULT_COMMENT_AUTHOR,
 } = {}) {
   if (typeof repo !== 'string' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
-    throw new PrE2ECommentError('A valid owner/repo is required.');
+    throw new OnDemandE2ECommentError('A valid owner/repo is required.');
   }
   const pr = Number(prNumber);
   if (!Number.isInteger(pr) || pr <= 0) {
-    throw new PrE2ECommentError('A positive PR number is required.');
+    throw new OnDemandE2ECommentError('A positive PR number is required.');
   }
   if (typeof token !== 'string' || !token.trim()) {
-    throw new PrE2ECommentError('A GitHub token is required to update the sticky comment.');
+    throw new OnDemandE2ECommentError('A GitHub token is required to update the sticky comment.');
   }
   if (!result || typeof result !== 'object' || Array.isArray(result)) {
-    throw new PrE2ECommentError('A result object is required.');
+    throw new OnDemandE2ECommentError('A result object is required.');
   }
   const base = String(apiBaseUrl).replace(/\/+$/, '');
   const encodedRepo = repo.split('/').map(encodeURIComponent).join('/');
@@ -413,7 +413,7 @@ export async function postStickyComment({
   });
   const currentHeadSha = String(pull?.head?.sha ?? '').trim();
   if (!currentHeadSha) {
-    throw new PrE2ECommentError('GitHub pull request response is missing the head SHA.');
+    throw new OnDemandE2ECommentError('GitHub pull request response is missing the head SHA.');
   }
   const testedSha = String(result?.target?.sha || result?.sha || '').trim();
   const stale = Boolean(testedSha && testedSha.toLowerCase() !== currentHeadSha.toLowerCase());
