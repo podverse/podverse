@@ -121,9 +121,11 @@ gh workflow run pr-e2e.yml --ref develop -f ref=feature/example \
   `podverse-ci-device-cloud` concurrency guard serializes the cloud busy check across
   `nightly-e2e.yml` and `pr-e2e.yml`. The run job also uses a per-PR/ref concurrency group.
   Before any stack or BrowserStack call, the workflow checks the GitHub Actions API for an
-  active `nightly-e2e.yml` or `pr-e2e.yml` run. If busy, it fails fast with zero provider calls
-  and, when a PR number was supplied, updates the sticky comment with the reason and a link to
-  the active run. It never silently queues multiple CI cloud runs.
+  active `nightly-e2e.yml` or `pr-e2e.yml` cloud run. If busy, it fails fast with zero provider
+  calls and, when a PR number was supplied, updates the sticky comment with the reason and a
+  link to the active run. It never silently queues multiple CI cloud runs. Local-only
+  web/management-web selections (`run_mobile != 'true'`) skip this cloud busy gate and can run
+  while a nightly cloud run is active.
 - **Sticky report only when PR number supplied.** With a `pr` input, the workflow updates one
   sticky PR comment. With only a `ref`, the same result goes to the Actions job summary and
   artifacts. If the PR head moves before completion, the comment marks the result **stale**

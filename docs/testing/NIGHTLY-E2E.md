@@ -20,19 +20,25 @@ GitHub Actions cron is UTC while `America/Chicago` observes daylight saving time
 has two crons (`0 9 * * *` and `0 10 * * *` UTC); `guard` continues only when
 `TZ=America/Chicago date +%H` is `04`.
 
-`workflow_dispatch` accepts `ref` (default `develop`) so an operator or agent can run any
-branch/tag without waiting for the schedule. Manual dispatch always runs the full suite and
-mobile jobs; it bypasses the change gate and does not require `PODVERSE_MOBILE_E2E_ENABLED` to
-skip.
+`workflow_dispatch` accepts `ref` (default `develop`) and `mode` (`full` default or `setup`).
+`full` runs the full suite and mobile jobs; it bypasses the change gate and does not require
+`PODVERSE_MOBILE_E2E_ENABLED` to skip. `setup` is a fast initial-setup check only: it targets
+the workflow ref/default branch, skips `web-api`, `mobile`, `mobile-cloud`, `cloud-gate`, and
+`report`, and runs a `setup-check` job that loads BrowserStack and Expo credentials through
+OpenBao OIDC and validates their read-only provider API auth without starting a stack or device
+run. Setup runs use a separate concurrency group from full runs and do not affect the change
+gate's last-tested commit tracking. Use `setup` while debugging CI plumbing, then run `full`
+after the setup checks pass.
 
 ```bash
 gh workflow run nightly-e2e.yml --ref develop
+gh workflow run nightly-e2e.yml --ref develop -f mode=setup
 gh workflow run nightly-e2e.yml --ref develop -f ref=feature/example
 ```
 
-`concurrency` allows one active run per workflow ref with `cancel-in-progress: false`. A
-nightly failure does not change required PR statuses or block publish/promote; a red nightly is
-an operational/triage signal, while a red smoke check blocks deploy.
+`concurrency` allows one active run per workflow ref and mode with `cancel-in-progress: false`.
+A nightly failure does not change required PR statuses or block publish/promote; a red nightly
+is an operational/triage signal, while a red smoke check blocks deploy.
 
 ## Change gate
 
@@ -69,7 +75,12 @@ Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
    start when `run_suite` is false. Mobile jobs also require the repo variable
    `PODVERSE_MOBILE_E2E_ENABLED == 'true'`; otherwise the guard writes a clear skipped notice
    and web/API still runs.
-2. **`web-api`** (GitHub-hosted `ubuntu-latest`) — installs root and mobile dependencies,
+2. **`setup-check`** (manual `mode=setup` only) — runs in the `nightly-e2e` environment with
+   `id-token: write`, checks out the workflow-ref commit, and runs `scripts/ci/ci-setup-check.mjs`.
+   The script wraps `browserstack` and `expo` probes in the shared OpenBao provider wrapper, calls
+   BrowserStack `plan.json` and Expo `auth/userInfo`, and prints only sanitized status. It starts
+   no test stack or device run and is not an E2E test result.
+3. **`web-api`** (GitHub-hosted `ubuntu-latest`) — installs root and mobile dependencies,
    builds packages, installs Playwright Chromium, then runs
    `scripts/ci/run-nightly-web-api.sh`:
    - root Vitest workspaces (with JSON fragments), mobile Vitest, and `make e2e_deps`;
@@ -78,7 +89,7 @@ Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
      writes a `playwright.json` sidecar for the normalizer;
    - logs, HTML/JSON reports, and the fragment manifest under
      `.artifacts/nightly/web-api`.
-3. **`mobile`** matrix (`mobile-ios`, `mobile-android`, one at a time) — the self-hosted
+4. **`mobile`** matrix (`mobile-ios`, `mobile-android`, one at a time) — the self-hosted
    fallback when the cloud runner is not enabled. It runs on the self-hosted macOS runner label
    `podverse-mobile-e2e`. `scripts/ci/run-nightly-mobile.sh` starts the mobile E2E API,
    test-assets, and Metro E2E services, waits for health checks, ensures the simulator/emulator
@@ -86,13 +97,13 @@ Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
    report and failures, and always tears down via
    `scripts/ci/cleanup-nightly-services.sh` (processes and test containers). The phone suites
    are the nightly default; tablet and credential-dependent opt-in flows are not included.
-4. **`cloud-gate`** — runs before any cloud stack or provider call when the cloud runner is
+5. **`cloud-gate`** — runs before any cloud stack or provider call when the cloud runner is
    selected. It uses the GitHub Actions API to check for an active `nightly-e2e.yml` or
    `pr-e2e.yml` run, guarded by a repository-wide concurrency group so simultaneous triggers
    cannot both pass. If another CI cloud run is active, the job writes `cloud-busy` to the job
    summary and skips the cloud mobile matrix with zero BrowserStack calls. A busy check failure
    fails closed rather than starting the provider.
-5. **`mobile-cloud`** matrix (`mobile-cloud-ios`, `mobile-cloud-android`, one at a time) — runs
+6. **`mobile-cloud`** matrix (`mobile-cloud-ios`, `mobile-cloud-android`, one at a time) — runs
    on GitHub-hosted `ubuntu-latest` in the `nightly-e2e` environment when
    `PODVERSE_MOBILE_E2E_CLOUD_ENABLED == 'true'` and the mobile change gate says mobile-relevant
    paths changed since the last mobile run. `scripts/ci/run-nightly-mobile-cloud.sh` resolves the
@@ -104,7 +115,7 @@ Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
    Metro runs with `EXPO_NO_METRO_LAZY=1`, API base URLs use
    `http://bs-local.com:4230/api/v2`, and BrowserStack Maestro `TIMEOUT_SLOWEST` is raised to
    `120000` through `setEnvVariables`.
-6. **`report`** — downloads all `nightly-*` artifacts (normalizing a single flattened artifact
+7. **`report`** — downloads all `nightly-*` artifacts (normalizing a single flattened artifact
    back into its named directory when only web/API ran), runs
    `org-shared/scripts/testing/test-report/normalize.mjs` with `--tier full` and the collected
    Playwright, Vitest, and mobile-failures adapters, writes `test-run-summary.json` and
@@ -136,7 +147,8 @@ Run from the Podverse root. These mirror the nightly jobs without any workflow-o
 node --test \
   scripts/ci/nightly-change-gate.test.mjs \
   scripts/ci/device-cloud.test.mjs \
-  scripts/ci/providers/browserstack.test.mjs
+  scripts/ci/providers/browserstack.test.mjs \
+  scripts/ci/ci-setup-check.test.mjs
 
 npm run test:unit
 npm --prefix apps/mobile run test

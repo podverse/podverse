@@ -260,3 +260,24 @@ test('classifies device-cloud mobile jobs as mobile runs for baselines', () => {
   assert.equal(classified.mobileRan, true);
   assert.equal(selectBaselinesFromRuns([cloudRun], 'develop').lastMobileSha, 'e'.repeat(40));
 });
+
+test('ignores setup-only runs when selecting last-tested and last-mobile baselines', () => {
+  const setupRun = {
+    databaseId: 10,
+    headSha: 'f'.repeat(40),
+    headBranch: 'develop',
+    conclusion: 'success',
+    createdAt: '2026-07-16T09:00:00Z',
+    jobs: [
+      { name: 'guard', conclusion: 'success' },
+      { name: 'setup-check', conclusion: 'success' },
+    ],
+  };
+  const classified = classifyWorkflowRun(setupRun);
+  assert.equal(classified.suiteRan, false);
+  assert.equal(classified.mobileRan, false);
+  assert.deepEqual(selectBaselinesFromRuns([setupRun], 'develop'), {
+    lastTestedSha: null,
+    lastMobileSha: null,
+  });
+});
