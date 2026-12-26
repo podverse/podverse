@@ -242,6 +242,27 @@ test('baseline selection ignores cancelled, skipped, and web-only runs for mobil
   assert.equal(baselines.lastMobileSha, 'a'.repeat(40));
 });
 
+test('classifies split nightly web/API jobs as suite runs', () => {
+  const splitRun = {
+    databaseId: 11,
+    headSha: '1'.repeat(40),
+    headBranch: 'develop',
+    conclusion: 'success',
+    createdAt: '2026-07-17T09:00:00Z',
+    jobs: [
+      { name: 'unit-tests', conclusion: 'skipped' },
+      { name: 'api-integration', conclusion: 'skipped' },
+      { name: 'web-e2e-shard-2', conclusion: 'success' },
+      { name: 'web-variants-and-mgmt-e2e', conclusion: 'skipped' },
+      { name: 'mobile-ios', conclusion: 'skipped' },
+    ],
+  };
+  const classified = classifyWorkflowRun(splitRun);
+  assert.equal(classified.suiteRan, true);
+  assert.equal(classified.mobileRan, false);
+  assert.equal(selectBaselinesFromRuns([splitRun], 'develop').lastTestedSha, '1'.repeat(40));
+});
+
 test('classifies device-cloud mobile jobs as mobile runs for baselines', () => {
   const cloudRun = {
     databaseId: 9,

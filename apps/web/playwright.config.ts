@@ -23,6 +23,8 @@ export default defineConfig({
   webServer: buildE2eWebServers(),
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:4032',
+    screenshot: 'only-on-failure',
+    trace: 'retain-on-failure',
   },
   projects: [
     {

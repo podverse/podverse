@@ -110,9 +110,16 @@ export function setSessionEndedHandler(handler: SessionEndedHandler | null): voi
   sessionEndedHandler = handler;
 }
 
+/** Seam for tests: jsdom does not allow replacing `window.location.reload` directly. */
+export const sessionEndedNoticeReload = {
+  reload: (): void => {
+    window.location.reload();
+  },
+};
+
 async function defaultSessionEndedHandler(notice: AuthSessionEndedNotice): Promise<void> {
   storePendingSessionEndedNotice(notice);
-  window.location.reload();
+  sessionEndedNoticeReload.reload();
 }
 
 /**

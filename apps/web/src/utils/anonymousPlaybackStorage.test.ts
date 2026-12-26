@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { LOCAL_STORAGE } from '../constants/localStorage';
 import { makeChannel, makeClip, makeItem } from '../test/dtoFixtures';
@@ -39,14 +39,6 @@ function createStorageMock(): Storage {
 const itemCopy = makeItem({ id: 1, id_text: 'item-1', channel_id: 5 });
 const channelCopy = makeChannel({ id: 5, id_text: 'channel-5' });
 
-function installWindowStorage(storage: Storage): void {
-  Object.defineProperty(globalThis, 'window', {
-    configurable: true,
-    value: { localStorage: storage },
-    writable: true,
-  });
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
@@ -64,20 +56,6 @@ function readRawSnapshot(storage: Storage): Record<string, unknown> {
 }
 
 describe('anonymousPlaybackStorage', () => {
-  const originalWindow = globalThis.window;
-
-  afterEach(() => {
-    if (originalWindow !== undefined) {
-      Object.defineProperty(globalThis, 'window', {
-        configurable: true,
-        value: originalWindow,
-        writable: true,
-      });
-    } else {
-      Reflect.deleteProperty(globalThis, 'window');
-    }
-  });
-
   it('parseAnonymousPlaybackSnapshot returns null for invalid JSON', () => {
     expect(parseAnonymousPlaybackSnapshot('not json')).toBeNull();
   });
@@ -157,11 +135,6 @@ describe('anonymousPlaybackStorage', () => {
 
   it('write/read/clear round-trip via mock storage', () => {
     const storage = createStorageMock();
-    Object.defineProperty(globalThis, 'window', {
-      configurable: true,
-      value: { localStorage: storage },
-      writable: true,
-    });
 
     writeAnonymousPlaybackSnapshot(
       {
@@ -187,11 +160,6 @@ describe('anonymousPlaybackStorage', () => {
 
   it('writeAnonymousPlaybackSnapshotFromPlayerState writes clip when clip is set', () => {
     const storage = createStorageMock();
-    Object.defineProperty(globalThis, 'window', {
-      configurable: true,
-      value: { localStorage: storage },
-      writable: true,
-    });
 
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
@@ -212,11 +180,6 @@ describe('anonymousPlaybackStorage', () => {
 
   it('writeAnonymousPlaybackSnapshotFromPlayerState prefers clip over item', () => {
     const storage = createStorageMock();
-    Object.defineProperty(globalThis, 'window', {
-      configurable: true,
-      value: { localStorage: storage },
-      writable: true,
-    });
 
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
@@ -283,11 +246,6 @@ describe('anonymousPlaybackStorage', () => {
 
   it('writeAnonymousPlaybackSnapshotFromPlayerState clamps negative mpCurrentTime to 0', () => {
     const storage = createStorageMock();
-    Object.defineProperty(globalThis, 'window', {
-      configurable: true,
-      value: { localStorage: storage },
-      writable: true,
-    });
 
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
@@ -305,11 +263,6 @@ describe('anonymousPlaybackStorage', () => {
 
   it('writeAnonymousPlaybackSnapshotFromPlayerState keeps a position in the last few seconds', () => {
     const storage = createStorageMock();
-    Object.defineProperty(globalThis, 'window', {
-      configurable: true,
-      value: { localStorage: storage },
-      writable: true,
-    });
 
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
@@ -327,11 +280,6 @@ describe('anonymousPlaybackStorage', () => {
 
   it('writeAnonymousPlaybackSnapshotFromPlayerState drops NaN/Infinity duration silently', () => {
     const storage = createStorageMock();
-    Object.defineProperty(globalThis, 'window', {
-      configurable: true,
-      value: { localStorage: storage },
-      writable: true,
-    });
 
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
@@ -351,11 +299,6 @@ describe('anonymousPlaybackStorage', () => {
 
   it('writeAnonymousPlaybackSnapshotFromPlayerState skips write when no clip/soundbite/item is set', () => {
     const storage = createStorageMock();
-    Object.defineProperty(globalThis, 'window', {
-      configurable: true,
-      value: { localStorage: storage },
-      writable: true,
-    });
 
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
@@ -373,7 +316,6 @@ describe('anonymousPlaybackStorage', () => {
 
   it('writeAnonymousPlaybackSnapshotFromPlayerState stores the item and channel when the channel id matches', () => {
     const storage = createStorageMock();
-    installWindowStorage(storage);
 
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
@@ -394,7 +336,6 @@ describe('anonymousPlaybackStorage', () => {
 
   it('writeAnonymousPlaybackSnapshotFromPlayerState omits the copy when mpChannel is missing', () => {
     const storage = createStorageMock();
-    installWindowStorage(storage);
 
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
@@ -414,7 +355,6 @@ describe('anonymousPlaybackStorage', () => {
 
   it('writeAnonymousPlaybackSnapshotFromPlayerState omits the copy when the channel id differs', () => {
     const storage = createStorageMock();
-    installWindowStorage(storage);
 
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
@@ -435,7 +375,6 @@ describe('anonymousPlaybackStorage', () => {
 
   it('writeAnonymousPlaybackSnapshotFromPlayerState omits the copy for a clip', () => {
     const storage = createStorageMock();
-    installWindowStorage(storage);
 
     writeAnonymousPlaybackSnapshotFromPlayerState(
       {
