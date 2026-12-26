@@ -5,8 +5,14 @@ Local processor webhooks need a public HTTPS URL that forwards to the API on
 
 ## Named tunnel
 
-The leave-running tab is **Billing Tunnel** in `org-shared/.vscode/terminals.json`.
-**Dev** must already be serving the API on `:3000`.
+The **Billing Tunnel** terminal tab is in `org-shared/.vscode/terminals.json`. **Dev** must
+already be serving the API on `:3000`.
+
+The operator keeps the named `podverse-local` tunnel and the `billing-local.podcastdj.com` DNS
+record for rare sandbox vendor-webhook testing. It is **not** part of the k3s cluster or its
+`podcastdj` Cloudflare Tunnel, and it returns HTTP 530 when the connector is stopped. Start the
+connector only for an active test window and stop it immediately when testing ends; never point it
+at alpha/production data or a cluster origin. See the canonical [network exposure record](https://github.com/mitchdowney/k.podcastdj.com/blob/main/docs/k8s/NETWORK-EXPOSURE.md).
 
 One-time setup, from **Root**, after `cloudflared tunnel login` on the Cloudflare account
 that owns the DNS zone:
@@ -33,7 +39,8 @@ ingress:
 `billing-local.example.com` stands in for a hostname on a DNS zone you control.
 `cloudflared` needs the absolute path of the credentials file in `credentials-file`.
 
-Start it in **Billing Tunnel** and leave it running while a processor delivers webhooks:
+Start it in **Billing Tunnel** only while a processor delivers test webhooks, then stop it when
+the test window ends:
 
 ```bash
 cloudflared tunnel run podverse-local

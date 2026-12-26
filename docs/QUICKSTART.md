@@ -23,7 +23,7 @@ All commands are from the **monorepo root**. Use the named tabs in
 | **Docker**         | Teardown, `local_setup` / `local_infra_up`                     | No (containers stay)  |
 | **Dev**            | `npm run dev:all:watch` (main + management, packages, compile) | **Yes**               |
 | **Workers**        | Parser **consumers** (`npm run dev:workers:parsers`)           | **Yes**               |
-| **Billing Tunnel** | Sandbox webhooks; [Sandbox checkout](#sandbox-checkout)        | **Yes** (checkout)    |
+| **Billing Tunnel** | Sandbox webhooks; [Sandbox checkout](#sandbox-checkout)        | Test window only      |
 | **Mobile**         | One-shot mobile install/prebuild/health                        | No                    |
 | **Mobile Metro**   | `npm run mobile:dev` (local API on `:3000`)                    | **Yes**               |
 | **Mobile iOS**     | `npm run mobile:ios -- --device "iPhone 17 Pro"`               | No (exits; app stays) |
@@ -331,7 +331,7 @@ unchanged. See
 
 ### While a checkout test is running
 
-**Billing Tunnel** (leave running):
+**Billing Tunnel** (start only for the test window, stop after):
 [Named tunnel](/docs/billing/BILLING-PAYPAL-SANDBOX.md#named-tunnel). **Dev** must
 already be serving `:3000`.
 
