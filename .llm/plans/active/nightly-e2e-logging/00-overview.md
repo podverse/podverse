@@ -1,5 +1,11 @@
 # Plan: Nightly E2E concise progress logging and error surfacing
 
+## **Expected Savings: ~90% smaller console logs, live 60–120s progress visibility (eliminating 2+ hours of silent polling), and instant `::error::` failure surfacing**
+
+## Implementation PR requirement
+
+When opening or summarizing the implementation PR, include a **large bold heading** (e.g., `## **Expected Savings: ...**`) near the top summarizing the concrete expected before/after savings (log line reduction, silent-gap elimination, failure triage speedup) so the operator does not miss it.
+
 ## Gate
 
 **Unblocked (2026-12-26):** Ready for implementation now. Nightly E2E [run 52018064551](https://github.com/podverse/podverse/actions/runs/52018064551) was cancelled so we can land these logging and efficiency improvements before the next full nightly run. Use completed full baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304) for log/timing comparison.
