@@ -11,6 +11,7 @@ import {
   createNormalizedRunResult,
   DeviceCloudError,
   discoverMobileFlows,
+  downloadFlowArtifacts,
   evaluateCloudBusy,
   fetchActiveCloudWorkflowRuns,
   fetchDeviceCloudArtifacts,
@@ -709,6 +710,7 @@ test('runs provider-neutral orchestration, downloads artifacts, and always stops
     localIdentifier: 'ci-test-1',
     tunnelBinary: '/tmp/tunnel',
     outputDir: outDir,
+    artifactMode: 'all',
     sleep: async () => {},
     now: () => 1000,
   });
@@ -852,9 +854,293 @@ test('fetches artifacts for a provider-neutral run id', async (t) => {
     providerName: 'fixture',
     buildId: 'build-2',
     outputDir: outDir,
+    artifactMode: 'all',
   });
   assert.equal(document.flows[0].artifacts.deviceLog, 'raw/flows/00-api-health/device.log');
   assert.ok(fs.existsSync(path.join(outDir, 'device-cloud-fetch.json')));
+});
+
+test('failures-only artifact mode trims passed and skipped flows while keeping failed flows and metadata', async (t) => {
+  const root = tempDir(t);
+  const artifacts = {
+    commandsLog: 'https://example.test/commands-log.json',
+    maestroCommands: 'https://example.test/maestro-commands.json',
+    deviceLog: 'https://example.test/device.log',
+    maestroLog: 'https://example.test/maestro.log',
+    screenshots: 'https://example.test/screenshots.zip',
+    video: 'https://example.test/video.mp4',
+    networkLog: 'https://example.test/network-log.json',
+    crashLogs: 'https://example.test/crash-logs.json',
+  };
+  const fixtureFlows = [
+    {
+      id: 'flow-pass',
+      name: 'passed-flow',
+      status: 'passed',
+      rawStatus: 'passed',
+      durationSeconds: 12,
+      artifacts: { ...artifacts },
+    },
+    {
+      id: 'flow-skip',
+      name: 'skipped-flow',
+      status: 'skipped',
+      rawStatus: 'skipped',
+      durationSeconds: 0,
+      artifacts: { ...artifacts },
+    },
+    {
+      id: 'flow-fail',
+      name: 'failed-flow',
+      status: 'failed',
+      rawStatus: 'failed',
+      durationSeconds: 20,
+      artifacts: { ...artifacts },
+    },
+  ];
+  const runMode = async (artifactMode) => {
+    const outDir = path.join(root, artifactMode ?? 'default');
+    const provider = {
+      name: 'fixture',
+      async startBuild() {
+        return 'build-artifacts';
+      },
+      async getBuild() {
+        return {
+          id: 'build-artifacts',
+          status: 'failed',
+          durationSeconds: 32,
+          sessions: [{ id: 'session-artifacts' }],
+        };
+      },
+      async getSession() {
+        return {
+          id: 'session-artifacts',
+          status: 'failed',
+          flows: fixtureFlows.map((flow) => ({ ...flow, artifacts: { ...flow.artifacts } })),
+        };
+      },
+      async downloadArtifact(url) {
+        return Buffer.from(url);
+      },
+    };
+    const outcome = await runDeviceCloud({
+      manifest: MANIFEST,
+      provider,
+      providerEntry: MANIFEST.providers.browserstack,
+      platform: 'ios',
+      device: 'iPhone 17 Pro-26',
+      providerName: 'fixture',
+      appUrl: 'bs://app-fixture',
+      suiteUrl: 'bs://suite-fixture',
+      flows: ['passed-flow.yaml'],
+      local: false,
+      outputDir: outDir,
+      ...(artifactMode === undefined ? {} : { artifactMode }),
+    });
+    const saved = JSON.parse(
+      fs.readFileSync(path.join(outDir, 'device-cloud-result.json'), 'utf8')
+    );
+    return { outDir, outcome, saved };
+  };
+
+  const failuresOnly = await runMode();
+  assert.equal(failuresOnly.outcome.exitCode, 1);
+  assert.equal(failuresOnly.saved.buildId, 'build-artifacts');
+  assert.deepEqual(
+    failuresOnly.saved.flows.map((flow) => ({
+      id: flow.id,
+      sessionId: flow.sessionId,
+      name: flow.name,
+      status: flow.status,
+      durationSeconds: flow.durationSeconds,
+    })),
+    [
+      {
+        id: 'flow-pass',
+        sessionId: 'session-artifacts',
+        name: 'passed-flow',
+        status: 'passed',
+        durationSeconds: 12,
+      },
+      {
+        id: 'flow-skip',
+        sessionId: 'session-artifacts',
+        name: 'skipped-flow',
+        status: 'skipped',
+        durationSeconds: 0,
+      },
+      {
+        id: 'flow-fail',
+        sessionId: 'session-artifacts',
+        name: 'failed-flow',
+        status: 'failed',
+        durationSeconds: 20,
+      },
+    ]
+  );
+  assert.deepEqual(Object.keys(failuresOnly.saved.flows[0].artifacts), [
+    'commandsLog',
+    'crashLogs',
+  ]);
+  assert.deepEqual(Object.keys(failuresOnly.saved.flows[1].artifacts), [
+    'commandsLog',
+    'crashLogs',
+  ]);
+  assert.deepEqual(Object.keys(failuresOnly.saved.flows[2].artifacts), Object.keys(artifacts));
+  assert.equal(
+    fs.existsSync(path.join(failuresOnly.outDir, 'raw/flows/00-passed-flow/commands-log.json')),
+    true
+  );
+  assert.equal(
+    fs.existsSync(path.join(failuresOnly.outDir, 'raw/flows/00-passed-flow/video.mp4')),
+    false
+  );
+  assert.equal(
+    fs.existsSync(path.join(failuresOnly.outDir, 'raw/flows/01-skipped-flow/screenshots.zip')),
+    false
+  );
+  assert.equal(
+    fs.existsSync(path.join(failuresOnly.outDir, 'raw/flows/02-failed-flow/video.mp4')),
+    true
+  );
+  assert.equal(
+    fs.existsSync(path.join(failuresOnly.outDir, 'raw/flows/02-failed-flow/screenshots.zip')),
+    true
+  );
+  assert.deepEqual(failuresOnly.saved.artifactErrors, []);
+
+  const all = await runMode('all');
+  for (const flow of all.saved.flows) {
+    assert.deepEqual(Object.keys(flow.artifacts), Object.keys(artifacts));
+  }
+  assert.equal(fs.existsSync(path.join(all.outDir, 'raw/flows/00-passed-flow/video.mp4')), true);
+  assert.equal(fs.existsSync(path.join(all.outDir, 'raw/flows/01-skipped-flow/device.log')), true);
+  assert.deepEqual(all.saved.artifactErrors, []);
+});
+
+test('downloads artifacts with bounded concurrency and deterministic ordering and errors', async (t) => {
+  const outDir = tempDir(t);
+  const delays = new Map([
+    ['https://example.test/video.mp4', 35],
+    ['https://example.test/device.log', 25],
+    ['https://example.test/network-log.json', 1],
+    ['https://example.test/maestro-commands.json', 1],
+    ['https://example.test/screenshots.zip', 2],
+  ]);
+  const failures = new Map([
+    ['https://example.test/device.log', 'device boom'],
+    ['https://example.test/network-log.json', 'optional boom'],
+    ['https://example.test/maestro-commands.json', 'commands boom'],
+  ]);
+  let active = 0;
+  let maxActive = 0;
+  const downloaded = [];
+  const provider = {
+    async downloadArtifact(url) {
+      downloaded.push(url);
+      active += 1;
+      maxActive = Math.max(maxActive, active);
+      try {
+        await new Promise((resolve) => setTimeout(resolve, delays.get(url) ?? 0));
+        if (failures.has(url)) throw new Error(failures.get(url));
+        return Buffer.from(url);
+      } finally {
+        active -= 1;
+      }
+    },
+  };
+  const flowRecords = [
+    {
+      name: 'first-flow',
+      status: 'failed',
+      sourceArtifacts: {
+        video: 'https://example.test/video.mp4',
+        deviceLog: 'https://example.test/device.log',
+        networkLog: 'https://example.test/network-log.json',
+      },
+      artifacts: {},
+    },
+    {
+      name: 'second-flow',
+      status: 'failed',
+      sourceArtifacts: {
+        maestroCommands: 'https://example.test/maestro-commands.json',
+        screenshots: 'https://example.test/screenshots.zip',
+      },
+      artifacts: {},
+    },
+  ];
+  const errors = await downloadFlowArtifacts({
+    provider,
+    flowRecords,
+    outputDir: outDir,
+    artifactMode: 'all',
+    concurrency: 3,
+  });
+  assert.equal(maxActive, 3);
+  assert.equal(downloaded.length, 5);
+  assert.deepEqual(Object.keys(flowRecords[0].artifacts), ['video']);
+  assert.deepEqual(Object.keys(flowRecords[1].artifacts), ['screenshots']);
+  assert.equal(flowRecords[0].artifacts.video, 'raw/flows/00-first-flow/video.mp4');
+  assert.equal(flowRecords[1].artifacts.screenshots, 'raw/flows/01-second-flow/screenshots.zip');
+  assert.deepEqual(errors, [
+    { flow: 'first-flow', artifact: 'deviceLog', error: 'device boom' },
+    { flow: 'second-flow', artifact: 'maestroCommands', error: 'commands boom' },
+  ]);
+  assert.equal(fs.existsSync(path.join(outDir, 'raw/flows/00-first-flow/video.mp4')), true);
+  assert.equal(fs.existsSync(path.join(outDir, 'raw/flows/00-first-flow/device.log')), false);
+  assert.equal(fs.existsSync(path.join(outDir, 'raw/flows/01-second-flow/screenshots.zip')), true);
+  assert.equal(
+    fs.existsSync(path.join(outDir, 'raw/flows/01-second-flow/maestro-commands.json')),
+    false
+  );
+  await assert.rejects(
+    () =>
+      downloadFlowArtifacts({
+        provider,
+        flowRecords,
+        outputDir: outDir,
+        artifactMode: 'bogus',
+      }),
+    /must be failures-only or all/
+  );
+});
+
+test('CLI rejects unknown artifact modes before loading provider credentials', async (t) => {
+  const outDir = tempDir(t);
+  await assert.rejects(
+    () =>
+      runCli([
+        'fetch',
+        '--manifest',
+        MANIFEST_PATH,
+        '--build-id',
+        'build-1',
+        '--output-dir',
+        outDir,
+        '--artifact-mode',
+        'bogus',
+      ]),
+    /--artifact-mode must be failures-only or all/
+  );
+  await assert.rejects(
+    () =>
+      runCli([
+        'run',
+        '--manifest',
+        MANIFEST_PATH,
+        '--platform',
+        'ios',
+        '--flow',
+        'hello-world',
+        '--output-dir',
+        outDir,
+        '--artifact-mode',
+        'bogus',
+      ]),
+    /--artifact-mode must be failures-only or all/
+  );
 });
 
 test('CLI plan validates selections without network calls and rejects unknown options', async () => {

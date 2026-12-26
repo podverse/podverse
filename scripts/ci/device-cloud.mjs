@@ -41,6 +41,17 @@ const ARTIFACT_FILES = {
   networkLog: { fileName: 'network-log.json', optional: true },
   crashLogs: { fileName: 'crash-logs.json', optional: true },
 };
+export const ARTIFACT_MODES = ['failures-only', 'all'];
+export const DEFAULT_ARTIFACT_MODE = 'failures-only';
+export const DEFAULT_ARTIFACT_DOWNLOAD_CONCURRENCY = 6;
+const FAILURES_ONLY_SKIPPED_ARTIFACTS = new Set([
+  'video',
+  'screenshots',
+  'deviceLog',
+  'networkLog',
+  'maestroLog',
+  'maestroCommands',
+]);
 
 export class DeviceCloudError extends Error {
   constructor(message) {
@@ -55,6 +66,14 @@ function isPlainObject(value) {
 
 function asText(value) {
   return typeof value === 'string' && value.trim() ? value.trim() : null;
+}
+
+function normalizeArtifactMode(value, label = 'artifactMode') {
+  if (value === undefined || value === null) return DEFAULT_ARTIFACT_MODE;
+  if (!ARTIFACT_MODES.includes(value)) {
+    throw new DeviceCloudError(`${label} must be failures-only or all.`);
+  }
+  return value;
 }
 
 function requireNonEmptyString(value, label) {
@@ -925,34 +944,67 @@ function collectFlowRecords(sessions) {
   return records;
 }
 
-async function downloadFlowArtifacts({ provider, flowRecords, outputDir, skipArtifacts = false }) {
+export async function downloadFlowArtifacts({
+  provider,
+  flowRecords,
+  outputDir,
+  skipArtifacts = false,
+  artifactMode = DEFAULT_ARTIFACT_MODE,
+  concurrency = DEFAULT_ARTIFACT_DOWNLOAD_CONCURRENCY,
+}) {
   const artifactErrors = [];
+  const mode = normalizeArtifactMode(artifactMode);
+  if (!Number.isInteger(concurrency) || concurrency <= 0) {
+    throw new DeviceCloudError('Artifact download concurrency must be a positive integer.');
+  }
   if (skipArtifacts) return artifactErrors;
   const rawRoot = path.join(outputDir, 'raw');
   fs.mkdirSync(rawRoot, { recursive: true });
-  let index = 0;
-  for (const flow of flowRecords) {
+  const tasks = [];
+  flowRecords.forEach((flow, index) => {
     const folder = `${String(index).padStart(2, '0')}-${safeSlug(flow.name)}`;
-    index += 1;
+    const skipHeavyArtifacts =
+      mode === 'failures-only' && (flow.status === 'passed' || flow.status === 'skipped');
     for (const [artifactName, url] of Object.entries(flow.sourceArtifacts)) {
       const spec = ARTIFACT_FILES[artifactName];
       if (!spec || !asText(url)) continue;
+      if (skipHeavyArtifacts && FAILURES_ONLY_SKIPPED_ARTIFACTS.has(artifactName)) continue;
       const relative = path.posix.join('raw', 'flows', folder, spec.fileName);
+      tasks.push({ flow, artifactName, spec, url, relative, outcome: null });
+    }
+  });
+
+  let nextIndex = 0;
+  async function downloadWorker() {
+    while (nextIndex < tasks.length) {
+      const task = tasks[nextIndex];
+      nextIndex += 1;
       try {
-        const buffer = await provider.downloadArtifact(url);
-        const target = path.join(outputDir, ...relative.split('/'));
+        const buffer = await provider.downloadArtifact(task.url);
+        const target = path.join(outputDir, ...task.relative.split('/'));
         fs.mkdirSync(path.dirname(target), { recursive: true });
         fs.writeFileSync(target, buffer);
-        flow.artifacts[artifactName] = relative;
+        task.outcome = { ok: true };
       } catch (error) {
-        if (!spec.optional) {
-          artifactErrors.push({
-            flow: flow.name,
-            artifact: artifactName,
-            error: asText(error?.message) ?? 'artifact download failed',
-          });
-        }
+        task.outcome = {
+          ok: false,
+          error: asText(error?.message) ?? 'artifact download failed',
+        };
       }
+    }
+  }
+  const workerCount = Math.min(concurrency, tasks.length);
+  await Promise.all(Array.from({ length: workerCount }, () => downloadWorker()));
+  for (const task of tasks) {
+    if (!task.outcome) continue;
+    if (task.outcome.ok) {
+      task.flow.artifacts[task.artifactName] = task.relative;
+    } else if (!task.spec.optional) {
+      artifactErrors.push({
+        flow: task.flow.name,
+        artifact: task.artifactName,
+        error: task.outcome.error,
+      });
     }
   }
   return artifactErrors;
@@ -1239,6 +1291,7 @@ export async function runDeviceCloud({
   pollIntervalMs = DEFAULT_POLL_INTERVAL_MS,
   timeoutMs = DEFAULT_RUN_TIMEOUT_MS,
   skipArtifacts = false,
+  artifactMode = DEFAULT_ARTIFACT_MODE,
   sleep = defaultSleep,
   now = () => Date.now(),
   signal = null,
@@ -1346,6 +1399,7 @@ export async function runDeviceCloud({
       flowRecords,
       outputDir: path.resolve(outputDir),
       skipArtifacts,
+      artifactMode,
     });
     const result = createNormalizedRunResult({
       providerName: providerLabel,
@@ -1412,6 +1466,7 @@ export async function fetchDeviceCloudArtifacts({
   providerName = null,
   buildId,
   outputDir,
+  artifactMode = DEFAULT_ARTIFACT_MODE,
 }) {
   if (!buildId) throw new DeviceCloudError('--build-id is required for fetch.');
   if (!outputDir) throw new DeviceCloudError('--output-dir is required for fetch.');
@@ -1428,6 +1483,7 @@ export async function fetchDeviceCloudArtifacts({
     provider,
     flowRecords,
     outputDir: path.resolve(outputDir),
+    artifactMode,
   });
   const document = {
     schemaVersion: 1,
@@ -1649,6 +1705,7 @@ async function runMobileDeviceCloud(args) {
       '--timeout-ms',
       '--availability-wait-ms',
       '--availability-poll-ms',
+      '--artifact-mode',
     ]),
     repeatable: new Set(['--flow', '--spec', '--selector', '--timeout']),
     booleans: new Set([
@@ -1660,6 +1717,7 @@ async function runMobileDeviceCloud(args) {
     ]),
   });
   if (options['--help']) return { exitCode: 0, output: RUN_USAGE };
+  const artifactMode = normalizeArtifactMode(options['--artifact-mode'], '--artifact-mode');
   const manifestPath = resolveManifestPath(options['--manifest']);
   const manifest = loadDeviceCloudManifest(manifestPath);
   const root = resolveRoot(options['--root']);
@@ -1755,6 +1813,7 @@ async function runMobileDeviceCloud(args) {
         DEFAULT_RUN_TIMEOUT_MS
       ),
       skipArtifacts: Boolean(options['--skip-artifacts']),
+      artifactMode,
       signal: controller.signal,
     });
     return {
@@ -1843,10 +1902,12 @@ async function fetchDeviceCloud(args) {
       '--output-dir',
       '--suite',
       '--platform',
+      '--artifact-mode',
     ]),
     booleans: new Set(['--help']),
   });
   if (options['--help']) return { exitCode: 0, output: FETCH_USAGE };
+  const artifactMode = normalizeArtifactMode(options['--artifact-mode'], '--artifact-mode');
   const manifestPath = resolveManifestPath(options['--manifest']);
   const manifest = loadDeviceCloudManifest(manifestPath);
   const providerName = options['--provider'] ?? 'browserstack';
@@ -1865,6 +1926,7 @@ async function fetchDeviceCloud(args) {
     providerName,
     buildId,
     outputDir: path.resolve(process.cwd(), options['--output-dir']),
+    artifactMode,
   });
   return { exitCode: 0, output: `${JSON.stringify(document, null, 2)}\n` };
 }
@@ -1993,6 +2055,7 @@ Options:
   --poll-interval-ms <n>  Build poll interval (default 15000)
   --timeout-ms <n>        Build polling timeout (default 14400000)
   --skip-artifacts        Do not download provider artifacts
+  --artifact-mode <mode>  Artifact policy: failures-only (default) or all
   --enforce-caps          Reject mobile flow selections over manifest caps
 `;
 
@@ -2013,6 +2076,7 @@ Options:
   --provider <name>       Provider id (default browserstack)
   --build-id <id>         Provider-neutral build/run id (alias --run-id)
   --output-dir <dir>      Directory for downloaded artifacts and fetch metadata
+  --artifact-mode <mode>  Artifact policy: failures-only (default) or all
 `;
 
 export const NORMALIZE_USAGE = `Usage:
