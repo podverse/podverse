@@ -2,7 +2,7 @@
 
 ## Gate
 
-**Do not start implementation or mark ready until Nightly E2E [run 52018064551](https://github.com/podverse/podverse/actions/runs/52018064551) completes** so we have at least one completed baseline run and can review its final logs and timing first.
+**Unblocked (2026-12-26):** Ready for implementation now. Nightly E2E [run 52018064551](https://github.com/podverse/podverse/actions/runs/52018064551) was cancelled so we can land these logging and efficiency improvements before the next full nightly run. Use completed full baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304) for log/timing comparison.
 
 File a GitHub issue before the first product edit and land the implementation on a `chore/nightly-e2e-logging` branch. This `llm/nightly-e2e-logging` PR is plan-only and stays draft.
 
