@@ -897,12 +897,20 @@ org-shared device-cloud plan/docs and `.agents/skills/mobile-cloud-device/SKILL.
   re-signs the uploaded `.ipa` for its own devices, so no BrowserStack UDID is needed. Reuse the
   distribution certificate/profiles; answer encryption **yes**, `expo-updates` **no**, Apple
   login **yes**; expect a failed credential attempt to still increment the remote build number.
-- **Internal ATS:** `EAS_BUILD_PROFILE=internal` adds `NSExceptionDomains` for `bs-local.com` in
-  `app.config.ts`; beta/production keep `NSAllowsLocalNetworking` only. Without it, iOS rejects
-  `http://bs-local.com:8081` (Metro) and `:4230` (API) with `NSURLErrorDomain -1022`.
+- **Internal ATS and cloud WebSockets:** `EAS_BUILD_PROFILE=internal` adds
+  `NSExceptionDomains` for `bs-local.com` in `app.config.ts`; beta/production keep
+  `NSAllowsLocalNetworking` only. Without it, iOS rejects `http://bs-local.com:8081` (Metro)
+  and `:4230` (API) with `NSURLErrorDomain -1022`. Even with that HTTP exception, ATS still
+  blocks the debug dev client's cleartext `ws://bs-local.com:8081` HMR (`/hot`) and network
+  inspector (`/inspector/network`) WebSockets; lazy route chunk registration then triggers
+  repeated `DevSettings.reload` full-bundle loads. Start Metro with `EXPO_NO_METRO_LAZY=1` so
+  the initial bundle includes all routes and no lazy chunk is registered.
+- **Cloud Maestro timeouts:** set `TIMEOUT_SLOWEST` to at least `120000` in the build
+  `setEnvVariables` for cloud runs. The cold iOS dev bundle is ~26 MB and takes tens of seconds
+  through BrowserStack Local; the 20s local default can fail during `Downloading X%...`.
 - **Start the full host stack even for `hello-world`:** `npm run mobile:e2e:api:bg`,
-  `npm run mobile:e2e:test-assets:bg`, then Metro with
-  `EXPO_PUBLIC_MOBILE_API_BASE_URL_IOS` and `..._ANDROID` set to
+  `npm run mobile:e2e:test-assets:bg`, then Metro with `EXPO_NO_METRO_LAZY=1` and
+  `EXPO_PUBLIC_MOBILE_API_BASE_URL_IOS`/`..._ANDROID` set to
   `http://bs-local.com:4230/api/v2`. A missing API logs a console error whose dev LogBox toast
   covers the tab bar and can swallow the first tab tap.
 - **One tunnel:** `BrowserStackLocal --local-identifier podverse-spike` through OpenBao-loaded

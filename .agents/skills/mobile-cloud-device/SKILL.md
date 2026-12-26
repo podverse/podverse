@@ -38,13 +38,25 @@ Use this checklist for a cloud spike or CI run so repeated gotchas stay handled.
   startup; if it fails, `console.error` triggers the React Native dev LogBox toast over the
   bottom tab bar and the first tab tap can dismiss the toast instead of navigating (`tab-more`
   false failure). Check `curl http://localhost:4230/api/v2/health`.
-- Start Metro with both API base URLs pointed through the tunnel:
+- Start Metro with both API base URLs pointed through the tunnel and lazy bundling off:
 
 ```bash
+EXPO_NO_METRO_LAZY=1 \
 EXPO_PUBLIC_MOBILE_API_BASE_URL_IOS=http://bs-local.com:4230/api/v2 \
 EXPO_PUBLIC_MOBILE_API_BASE_URL_ANDROID=http://bs-local.com:4230/api/v2 \
 npm run mobile:dev:e2e
 ```
+
+`EXPO_NO_METRO_LAZY=1` avoids the cloud iOS reload loop: ATS blocks the debug dev client's
+cleartext `ws://bs-local.com:8081` HMR and network-inspector WebSockets, and when a lazy
+route chunk subsequently loads, `HMRClient.registerBundle` calls
+`DevSettings.reload('Bundle Splitting – Metro disconnected')`. With lazy disabled, the
+initial bundle includes all routes (no lazy chunk registration), and the remaining WebSocket
+ATS errors are non-blocking noise.
+
+- Set BrowserStack Maestro `setEnvVariables.TIMEOUT_SLOWEST` to at least `120000` for cloud
+  runs. The cold iOS dev bundle is ~26 MB and takes tens of seconds through the tunnel; the
+  local 20s default aborts during `Downloading X%...` before `home-screen`.
 
 - Use one `BrowserStackLocal` tunnel with `--local-identifier podverse-spike`; expose Metro
   (:8081), API (:4230), and test-assets (:2111) via `bs-local.com`. Load BrowserStack keys only
@@ -64,7 +76,9 @@ npm run mobile:dev:e2e
   `inputText` wait for `Connect` enabled and tap it.
 - If the app installs/launches but never reaches `home-screen`, inspect the BrowserStack device
   log for `CFNetwork`/`NSURLErrorDomain -1022` ATS errors and check the screenshot for the dev
-  launcher onboarding or collapsed URL form.
+  launcher onboarding or collapsed URL form. If the manifest/bundle downloaded (200) but the
+  app stays on `Downloading X%...` and repeats the bundle GET, apply the
+  `EXPO_NO_METRO_LAZY=1` / `TIMEOUT_SLOWEST=120000` runbook settings above.
 
 ## Artifact and report downloads
 
