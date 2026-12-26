@@ -186,6 +186,14 @@ jobs:
         with:
           node-version: "26"
 
+      - name: Connect to Tailscale for OpenBao
+        if: env.OPENBAO_ADDR != '' && vars.OPENBAO_TAILSCALE_ENABLED == 'true'
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci-openbao
+
       - name: Check OpenBao OIDC and provider API readiness
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
@@ -422,7 +430,7 @@ jobs:
   mobile-cloud:
     name: mobile-cloud-${{ matrix.platform }}
     needs: [guard, cloud-gate]
-    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner == 'cloud' && needs.cloud-gate.outputs.proceed == 'true' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup')
+    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner == 'cloud' && needs.cloud-gate.outputs.proceed == 'true' && (needs.guard.outputs.ref == 'develop' || needs.guard.outputs.ref == 'refs/heads/develop') && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup')
     runs-on: ubuntu-latest
     environment: nightly-e2e
     strategy:
@@ -438,16 +446,18 @@ jobs:
       OPENBAO_ADDR: ${{ vars.OPENBAO_ADDR }}
       OPENBAO_ROLE: ${{ vars.OPENBAO_ROLE }}
       OPENBAO_AUDIENCE: ${{ vars.OPENBAO_AUDIENCE }}
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
-      BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ needs.guard.outputs.sha }}
           submodules: recursive
+          persist-credentials: false
 
       - name: Verify cloud credential configuration
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: |
           set -euo pipefail
           if [ -n "${OPENBAO_ADDR:-}" ]; then
@@ -525,16 +535,25 @@ jobs:
           chmod +x .artifacts/browserstack/BrowserStackLocal
           .artifacts/browserstack/BrowserStackLocal --version
 
+      - name: Connect to Tailscale for OpenBao
+        if: env.OPENBAO_ADDR != '' && vars.OPENBAO_TAILSCALE_ENABLED == 'true'
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci-openbao
+
       - name: Resolve native fingerprint
         id: fingerprint
         env:
           NIGHTLY_PLATFORM: ${{ matrix.platform }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p ".artifacts/nightly/mobile-${NIGHTLY_PLATFORM}/logs"
           if ! node org-shared/scripts/testing/openbao-provider-wrapper.mjs \
             --manifest scripts/ci/device-cloud-manifest.json --provider expo -- \
-            bash -c 'cd apps/mobile && EXPO_NO_DOTENV=1 npx --yes eas-cli@latest fingerprint:generate --platform "$NIGHTLY_PLATFORM" --build-profile internal --json --non-interactive' \
+            bash -c 'cd apps/mobile && EXPO_NO_DOTENV=1 npx --yes eas-cli@28.5.0 fingerprint:generate --platform "$NIGHTLY_PLATFORM" --build-profile internal --json --non-interactive' \
             > ".artifacts/nightly/mobile-${NIGHTLY_PLATFORM}/fingerprint.json" \
             2> ".artifacts/nightly/mobile-${NIGHTLY_PLATFORM}/logs/fingerprint.log"; then
             cat ".artifacts/nightly/mobile-${NIGHTLY_PLATFORM}/logs/fingerprint.log" >&2
@@ -564,6 +583,9 @@ jobs:
           DEVICE_CLOUD_NATIVE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
           DEVICE_CLOUD_TUNNEL_BINARY: .artifacts/browserstack/BrowserStackLocal
           DEVICE_CLOUD_PROJECT: podverse-nightly
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
         run: bash scripts/ci/run-nightly-mobile-cloud.sh
 
       - name: Ensure cloud test services are torn down

@@ -43,6 +43,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           submodules: recursive
+          persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -83,14 +84,22 @@ jobs:
       - name: Build packages
         run: npm run build:packages
 
+      - name: Connect to Tailscale for OpenBao
+        if: vars.OPENBAO_ADDR != '' && vars.OPENBAO_TAILSCALE_ENABLED == 'true'
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci-openbao
+
       - name: Evaluate fingerprint and cooldown gates
         id: plan
         env:
           OPENBAO_ADDR: ${{ vars.OPENBAO_ADDR }}
-          OPENBAO_ROLE: ${{ vars.OPENBAO_ROLE }}
+          OPENBAO_ROLE: ${{ vars.OPENBAO_MOBILE_INTERNAL_BUILD_ROLE || vars.OPENBAO_ROLE }}
           OPENBAO_AUDIENCE: ${{ vars.OPENBAO_AUDIENCE }}
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EAS_CLI_VERSION: latest
+          EAS_CLI_VERSION: "28.5.0"
           REQUESTED_PLATFORM: ${{ inputs.platform || 'both' }}
           FORCE_BUILD: ${{ inputs.force || 'false' }}
         run: |
@@ -173,6 +182,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           submodules: recursive
+          persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -243,14 +253,14 @@ jobs:
         include: ${{ fromJSON(needs.gate.outputs.platforms) }}
     env:
       OPENBAO_ADDR: ${{ vars.OPENBAO_ADDR }}
-      OPENBAO_ROLE: ${{ vars.OPENBAO_ROLE }}
+      OPENBAO_ROLE: ${{ vars.OPENBAO_MOBILE_INTERNAL_BUILD_ROLE || vars.OPENBAO_ROLE }}
       OPENBAO_AUDIENCE: ${{ vars.OPENBAO_AUDIENCE }}
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      EAS_CLI_VERSION: latest
+      EAS_CLI_VERSION: "28.5.0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           submodules: recursive
+          persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -291,10 +301,19 @@ jobs:
       - name: Build packages
         run: npm run build:packages
 
+      - name: Connect to Tailscale for OpenBao
+        if: env.OPENBAO_ADDR != '' && vars.OPENBAO_TAILSCALE_ENABLED == 'true'
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci-openbao
+
       - name: Start one internal EAS build
         env:
           PLATFORM: ${{ matrix.platform }}
           FINGERPRINT: ${{ matrix.fingerprint }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           set -euo pipefail
           ROOT="$PWD"
