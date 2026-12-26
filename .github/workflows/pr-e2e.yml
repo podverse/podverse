@@ -1,0 +1,524 @@
+name: PR E2E
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Same-repo pull request number (or provide ref)"
+        required: false
+        default: ""
+        type: string
+      ref:
+        description: "Same-repo branch name (or provide pr)"
+        required: false
+        default: ""
+        type: string
+      selector:
+        description: "Narrow selector: plan, auto, or explicit tokens (e.g. web apps/web/e2e/smoke.spec.ts; mobile ios hello-world)"
+        required: true
+        default: "plan"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    name: Resolve same-repo target and selection
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      context_ok: ${{ steps.context.outputs.context_ok }}
+      same_repo: ${{ steps.context.outputs.same_repo }}
+      target_kind: ${{ steps.context.outputs.target_kind }}
+      pr_number: ${{ steps.context.outputs.pr_number }}
+      head_sha: ${{ steps.context.outputs.head_sha }}
+      head_ref: ${{ steps.context.outputs.head_ref }}
+      target_ref: ${{ steps.context.outputs.target_ref }}
+      base_ref: ${{ steps.context.outputs.base_ref }}
+      base_sha: ${{ steps.context.outputs.base_sha }}
+      selector_mode: ${{ steps.context.outputs.selector_mode }}
+      selection_status: ${{ steps.context.outputs.selection_status }}
+      selection_reason: ${{ steps.context.outputs.selection_reason }}
+      should_run: ${{ steps.context.outputs.should_run }}
+      plan_only: ${{ steps.context.outputs.plan_only }}
+      run_web: ${{ steps.context.outputs.run_web }}
+      run_mobile: ${{ steps.context.outputs.run_mobile }}
+      target_key: ${{ steps.context.outputs.target_key }}
+    steps:
+      - name: Require default-branch workflow dispatch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != "workflow_dispatch" ]; then
+            echo "::error::pr-e2e.yml supports workflow_dispatch only." >&2
+            exit 1
+          fi
+          if [ "$WORKFLOW_REF" != "refs/heads/${DEFAULT_BRANCH}" ]; then
+            echo "::error::Dispatch pr-e2e.yml from the default branch (${DEFAULT_BRANCH}); got ${WORKFLOW_REF}." >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+
+      - name: Resolve target and narrow selector
+        id: context
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          INPUT_PR: ${{ inputs.pr }}
+          INPUT_REF: ${{ inputs.ref }}
+          INPUT_SELECTOR: ${{ inputs.selector }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/pr-e2e-context.mjs resolve \
+            --repo "$GITHUB_REPOSITORY" \
+            --pr "$INPUT_PR" \
+            --ref "$INPUT_REF" \
+            --selector "$INPUT_SELECTOR" \
+            --default-branch "$DEFAULT_BRANCH" \
+            --token "$GH_TOKEN" \
+            --root "$PWD" \
+            --manifest scripts/testing/e2e-manifest.json \
+            --selector-cli org-shared/scripts/testing/e2e-select.mjs \
+            --output-dir .artifacts/pr-e2e \
+            --github-output "$GITHUB_OUTPUT" \
+            --github-step-summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Reject unsafe or unknown selector
+        if: steps.context.outputs.selection_status == 'rejected'
+        run: |
+          echo "::error::PR E2E selector or target was rejected; see the job summary." >&2
+          exit 1
+
+      - name: Upload resolution artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-e2e-context
+          path: .artifacts/pr-e2e
+          retention-days: 14
+          if-no-files-found: warn
+
+  gate:
+    name: Check cloud E2E busy lock
+    needs: resolve
+    if: needs.resolve.outputs.context_ok == 'true' && needs.resolve.outputs.should_run == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: podverse-ci-device-cloud
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      busy: ${{ steps.busy.outputs.busy }}
+      proceed: ${{ steps.busy.outputs.proceed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+
+      - name: Check for an active CI cloud E2E run
+        id: busy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p .artifacts/pr-e2e-busy
+          node scripts/ci/device-cloud.mjs check-busy \
+            --repo "$GITHUB_REPOSITORY" \
+            --token "$GH_TOKEN" \
+            --current-run-id "$GITHUB_RUN_ID" \
+            --output-file .artifacts/pr-e2e-busy/busy.json > /dev/null
+          busy="$(jq -r '.busy' .artifacts/pr-e2e-busy/busy.json)"
+          if [ "$busy" = "true" ]; then
+            echo "busy=true" >> "$GITHUB_OUTPUT"
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## PR E2E skipped — cloud-busy"
+              echo ""
+              echo "Another CI cloud E2E run is active; no stack or provider call was made."
+              jq -r '.activeRuns[]? | "- Active: \(.workflow) run \(.id)" + (if .url then " — " + .url else "" end) + (if .headBranch then " (\(.headBranch))" else "" end)' \
+                .artifacts/pr-e2e-busy/busy.json
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "busy=false" >> "$GITHUB_OUTPUT"
+          echo "proceed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload busy check result
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-e2e-busy
+          path: .artifacts/pr-e2e-busy/busy.json
+          retention-days: 14
+          if-no-files-found: warn
+
+  run:
+    name: Run selected PR E2E
+    needs: [resolve, gate]
+    if: needs.resolve.outputs.context_ok == 'true' && needs.resolve.outputs.should_run == 'true' && needs.gate.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    environment: pr-e2e
+    timeout-minutes: 180
+    concurrency:
+      group: pr-e2e-${{ needs.resolve.outputs.target_key }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      OPENBAO_ADDR: ${{ vars.OPENBAO_ADDR }}
+      OPENBAO_ROLE: ${{ vars.OPENBAO_ROLE }}
+      OPENBAO_AUDIENCE: ${{ vars.OPENBAO_AUDIENCE }}
+    steps:
+      - name: Verify cloud credential configuration
+        if: needs.resolve.outputs.run_mobile == 'true'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p .artifacts/pr-e2e/run
+          if [ -n "${OPENBAO_ADDR:-}" ]; then
+            if [ -z "${OPENBAO_ROLE:-}" ]; then
+              echo "OPENBAO_ROLE must be set when OPENBAO_ADDR is configured (OpenBao OIDC)." >&2
+              echo "OPENBAO_ROLE must be set when OPENBAO_ADDR is configured (OpenBao OIDC)." > .artifacts/pr-e2e/run/error.txt
+              exit 1
+            fi
+            echo "Cloud credentials will load through OpenBao OIDC."
+          else
+            missing=()
+            [ -n "${EXPO_TOKEN:-}" ] || missing+=("EXPO_TOKEN")
+            [ -n "${BROWSERSTACK_USERNAME:-}" ] || missing+=("BROWSERSTACK_USERNAME")
+            [ -n "${BROWSERSTACK_ACCESS_KEY:-}" ] || missing+=("BROWSERSTACK_ACCESS_KEY")
+            if [ "${#missing[@]}" -gt 0 ]; then
+              printf 'Missing cloud credential configuration: %s. Configure OpenBao repo variables (OPENBAO_ADDR, OPENBAO_ROLE) or the pr-e2e environment transition secrets.\n' "${missing[*]}" >&2
+              printf 'Missing cloud credential configuration: %s. Configure OpenBao repo variables (OPENBAO_ADDR, OPENBAO_ROLE) or the pr-e2e environment transition secrets.\n' "${missing[*]}" > .artifacts/pr-e2e/run/error.txt
+              exit 1
+            fi
+            echo "Cloud credentials will use the pr-e2e environment-secret transition fallback."
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.resolve.outputs.head_sha }}
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+          cache: "npm"
+
+      - name: Pin npm version
+        run: npm install -g npm@11.13.0
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if npm ci; then
+              break
+            fi
+            echo "npm ci failed (attempt $attempt/5); retrying in 15s..." >&2
+            sleep 15
+            if [[ "$attempt" -eq 5 ]]; then
+              exit 1
+            fi
+          done
+
+      - name: Install mobile dependencies
+        if: needs.resolve.outputs.run_mobile == 'true'
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if npm ci --prefix apps/mobile; then
+              break
+            fi
+            echo "npm ci --prefix apps/mobile failed (attempt $attempt/5); retrying in 15s..." >&2
+            sleep 15
+            if [[ "$attempt" -eq 5 ]]; then
+              exit 1
+            fi
+          done
+
+      - name: Build packages
+        run: npm run build:packages
+
+      - name: Cache Playwright browsers
+        if: needs.resolve.outputs.run_web == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json', 'apps/web/package.json', 'apps/management-web/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
+      - name: Install Playwright Chromium
+        if: needs.resolve.outputs.run_web == 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Download BrowserStackLocal
+        if: needs.resolve.outputs.run_mobile == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p .artifacts/browserstack
+          url="https://www.browserstack.com/browserstack-local/BrowserStackLocal-linux-x64.zip"
+          for attempt in 1 2 3; do
+            if curl -fsSL --retry 3 --retry-delay 5 -o .artifacts/browserstack/BrowserStackLocal.zip "$url"; then
+              break
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              exit 1
+            fi
+            sleep 5
+          done
+          unzip -o -q .artifacts/browserstack/BrowserStackLocal.zip -d .artifacts/browserstack
+          chmod +x .artifacts/browserstack/BrowserStackLocal
+          .artifacts/browserstack/BrowserStackLocal --version
+
+      - name: Download resolution artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pr-e2e-context
+          path: .artifacts/pr-e2e
+
+      - name: Resolve native fingerprints
+        if: needs.resolve.outputs.run_mobile == 'true'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p .artifacts/pr-e2e/run/fingerprints
+          for platform in $(jq -r '.suites[]? | select(.suite == "mobile") | .platform' .artifacts/pr-e2e/selection.json | sort -u); do
+            out=".artifacts/pr-e2e/run/fingerprints/${platform}.json"
+            log=".artifacts/pr-e2e/run/fingerprints/${platform}.log"
+            if ! node org-shared/scripts/testing/openbao-provider-wrapper.mjs \
+              --manifest scripts/ci/device-cloud-manifest.json --provider expo -- \
+              bash -c 'cd apps/mobile && EXPO_NO_DOTENV=1 npx --yes eas-cli@latest fingerprint:generate --platform "$1" --build-profile internal --json --non-interactive' _ "$platform" \
+              > "$out" 2> "$log"; then
+              echo "Failed to compute the native fingerprint for ${platform}; see the workflow logs." > .artifacts/pr-e2e/run/error.txt
+              cat "$log" >&2
+              exit 1
+            fi
+            fingerprint="$(jq -r '.hash // empty' "$out")"
+            if [ -z "$fingerprint" ]; then
+              echo "EAS fingerprint:generate did not return a hash for ${platform}." >&2
+              echo "EAS fingerprint:generate did not return a hash for ${platform}." > .artifacts/pr-e2e/run/error.txt
+              cat "$log" >&2
+              exit 1
+            fi
+            printf '%s\n' "$fingerprint" > ".artifacts/pr-e2e/run/fingerprints/${platform}.txt"
+          done
+
+      - name: Restore device-cloud app cache
+        if: needs.resolve.outputs.run_mobile == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .artifacts/device-cloud/app-cache
+          key: device-cloud-app-pr-${{ hashFiles('.artifacts/pr-e2e/run/fingerprints/*.txt') }}-${{ github.run_id }}
+          restore-keys: |
+            device-cloud-app-
+
+      - name: Run selected PR E2E suites
+        env:
+          PR_E2E_SELECTION_DIR: .artifacts/pr-e2e
+          PR_E2E_RUN_ARTIFACT_DIR: .artifacts/pr-e2e/run
+          PR_E2E_FINGERPRINT_DIR: .artifacts/pr-e2e/run/fingerprints
+          PR_E2E_REPO: ${{ github.repository }}
+          PR_E2E_SHA: ${{ needs.resolve.outputs.head_sha }}
+          PR_E2E_REF: ${{ needs.resolve.outputs.target_ref }}
+          PR_E2E_BRANCH: ${{ needs.resolve.outputs.head_ref }}
+          PR_E2E_WORKFLOW: ${{ github.workflow }}
+          PR_E2E_RUN_ID: ${{ github.run_id }}
+          PR_E2E_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DEVICE_CLOUD_TUNNEL_BINARY: .artifacts/browserstack/BrowserStackLocal
+          EXPO_TOKEN: ${{ needs.resolve.outputs.run_mobile == 'true' && secrets.EXPO_TOKEN || '' }}
+          BROWSERSTACK_USERNAME: ${{ needs.resolve.outputs.run_mobile == 'true' && secrets.BROWSERSTACK_USERNAME || '' }}
+          BROWSERSTACK_ACCESS_KEY: ${{ needs.resolve.outputs.run_mobile == 'true' && secrets.BROWSERSTACK_ACCESS_KEY || '' }}
+        run: bash scripts/ci/run-pr-e2e.sh
+
+      - name: Ensure PR E2E services are torn down
+        if: always()
+        run: |
+          if [ -f scripts/ci/cleanup-nightly-services.sh ]; then
+            bash scripts/ci/cleanup-nightly-services.sh --scope all
+          fi
+
+      - name: Upload PR E2E run artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-e2e-run
+          path: .artifacts/pr-e2e/run
+          retention-days: 14
+          if-no-files-found: warn
+
+  report:
+    name: Publish PR E2E report and demo
+    needs: [resolve, gate, run]
+    if: always() && needs.resolve.outputs.context_ok == 'true'
+    runs-on: ubuntu-latest
+    environment: pr-e2e
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+
+      - name: Download resolution artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pr-e2e-context
+          path: .artifacts/pr-e2e
+
+      - name: Download busy check result
+        if: needs.gate.outputs.busy == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pr-e2e-busy
+          path: .artifacts/pr-e2e-busy
+
+      - name: Download run artifacts
+        if: needs.resolve.outputs.should_run == 'true' && needs.gate.outputs.proceed == 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pr-e2e-run
+          path: .artifacts/pr-e2e/run
+
+      - name: Build sanitized demo and report result
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_WORKFLOW: ${{ github.workflow }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_RESULT: ${{ needs.run.result }}
+          GATE_RESULT: ${{ needs.gate.result }}
+          PR_NUMBER: ${{ needs.resolve.outputs.pr_number }}
+          PR_E2E_DEMO_PUBLISHER_URL: ${{ vars.PR_E2E_DEMO_PUBLISHER_URL }}
+          PR_E2E_DEMO_PUBLISHER_TOKEN: ${{ secrets.PR_E2E_DEMO_PUBLISHER_TOKEN }}
+        run: |
+          set -euo pipefail
+          args=(
+            --context-file .artifacts/pr-e2e/context.json
+            --selection-file .artifacts/pr-e2e/selection.json
+            --out-dir .artifacts/pr-e2e-report
+            --device-cloud-manifest scripts/ci/device-cloud-manifest.json
+            --repo "$GITHUB_REPOSITORY"
+            --run-id "$GITHUB_RUN_ID"
+            --run-url "$RUN_URL"
+            --workflow "$GITHUB_WORKFLOW"
+            --run-result "$RUN_RESULT"
+            --gate-result "$GATE_RESULT"
+          )
+          if [ -n "${PR_NUMBER:-}" ]; then
+            args+=(--pr-number "$PR_NUMBER")
+          fi
+          if [ -f .artifacts/pr-e2e/run/test-run-summary.json ]; then
+            args+=(--summary-file .artifacts/pr-e2e/run/test-run-summary.json)
+            args+=(--summary-markdown-file .artifacts/pr-e2e/run/test-run-summary.md)
+            args+=(--run-dir .artifacts/pr-e2e/run)
+          fi
+          if [ -f .artifacts/pr-e2e-busy/busy.json ]; then
+            args+=(--busy-file .artifacts/pr-e2e-busy/busy.json)
+          fi
+          node scripts/ci/publish-pr-demo.mjs "${args[@]}"
+
+      - name: Write job summary
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -f .artifacts/pr-e2e-report/result.json ]; then
+            node scripts/ci/pr-e2e-comment.mjs render \
+              --result-file .artifacts/pr-e2e-report/result.json \
+              --github-step-summary "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "## PR E2E report"
+              echo ""
+              echo "The report/demo build did not produce a result; see the workflow logs."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload PR E2E report and demo artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-e2e-report
+          path: .artifacts/pr-e2e-report
+          retention-days: 14
+          if-no-files-found: warn
+
+  comment:
+    name: Update sticky PR comment
+    needs: [resolve, report]
+    if: always() && needs.resolve.outputs.context_ok == 'true' && needs.resolve.outputs.pr_number != '' && needs.report.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+
+      - name: Download report result
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pr-e2e-report
+          path: .artifacts/pr-e2e-report
+
+      - name: Upsert sticky PR comment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ needs.resolve.outputs.pr_number }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/pr-e2e-comment.mjs post \
+            --repo "$GITHUB_REPOSITORY" \
+            --pr "$PR_NUMBER" \
+            --result-file .artifacts/pr-e2e-report/result.json \
+            --author "github-actions[bot]" \
+            --token-env GITHUB_TOKEN
