@@ -180,7 +180,7 @@ jobs:
   run:
     name: Run selected PR E2E
     needs: [resolve, gate]
-    if: needs.resolve.outputs.context_ok == 'true' && needs.resolve.outputs.should_run == 'true' && (needs.resolve.outputs.run_mobile != 'true' || needs.gate.outputs.proceed == 'true')
+    if: always() && needs.resolve.outputs.context_ok == 'true' && needs.resolve.outputs.should_run == 'true' && (needs.resolve.outputs.run_mobile != 'true' || needs.gate.outputs.proceed == 'true')
     runs-on: ubuntu-latest
     environment: pr-e2e
     timeout-minutes: 180
