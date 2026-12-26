@@ -530,13 +530,30 @@ export function createBrowserStackProvider({
       }
     }
     if (!response.ok) {
-      const providerCode =
+      const credentials = readCredentials(env);
+      const rawMessage =
         typeof payload?.error?.message === 'string'
-          ? (/^(\[BROWSERSTACK_[A-Z0-9_]+\])/.exec(payload.error.message)?.[1] ?? null)
-          : null;
-      const codeSuffix = providerCode ? ` ${providerCode}` : '';
+          ? payload.error.message
+          : typeof payload?.error === 'string'
+            ? payload.error
+            : typeof payload?.message === 'string'
+              ? payload.message
+              : null;
+      let providerMessage = rawMessage ? String(rawMessage).replace(/\s+/g, ' ').trim() : null;
+      if (providerMessage) {
+        for (const secretValue of [credentials.username, credentials.accessKey]) {
+          if (secretValue) providerMessage = providerMessage.split(secretValue).join('<redacted>');
+        }
+        if (providerMessage.length > 240) {
+          providerMessage = `${providerMessage.slice(0, 240)}...`;
+        }
+      }
+      const providerCode = providerMessage
+        ? (/(\[BROWSERSTACK_[A-Z0-9_]+\])/.exec(providerMessage)?.[1] ?? null)
+        : null;
+      const detailSuffix = providerMessage ? `: ${providerMessage}` : '';
       throw new BrowserStackError(
-        `BrowserStack ${method} request failed with HTTP ${response.status}${codeSuffix}`,
+        `BrowserStack ${method} request failed with HTTP ${response.status}${detailSuffix}`,
         {
           status: response.status,
           code: providerCode,

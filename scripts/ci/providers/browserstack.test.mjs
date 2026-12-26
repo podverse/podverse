@@ -472,33 +472,56 @@ test('builds tunnel args and resolves after the BrowserStackLocal success marker
   await tunnel.stop();
 });
 
-test('surfaces structured BrowserStack error codes without response bodies', async (t) => {
+test('surfaces sanitized BrowserStack error details without leaking credentials', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'browserstack-error-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const suiteFile = path.join(dir, 'suite.zip');
   fs.writeFileSync(suiteFile, 'fixture-suite');
-  const provider = createBrowserStackProvider({
-    env: FAKE_ENV,
-    fetchImpl: async () => ({
-      ok: false,
-      status: 422,
-      text: async () =>
-        JSON.stringify({
-          error: {
-            message: '[BROWSERSTACK_INVALID_TEST_SUITE] fixture-detail-must-not-leak',
-          },
-        }),
-    }),
-  });
+
+  const errorProvider = (body) =>
+    createBrowserStackProvider({
+      env: FAKE_ENV,
+      fetchImpl: async () => ({
+        ok: false,
+        status: 422,
+        text: async () => JSON.stringify(body),
+      }),
+    });
+
   await assert.rejects(
-    () => provider.uploadTestSuite({ filePath: suiteFile }),
+    () =>
+      errorProvider({
+        error: {
+          message: `[BROWSERSTACK_INVALID_TEST_SUITE] fixture detail for ${FAKE_ENV.BROWSERSTACK_USERNAME}`,
+        },
+      }).uploadTestSuite({ filePath: suiteFile }),
     (error) => {
       assert.equal(error instanceof BrowserStackError, true);
       assert.equal(error.status, 422);
       assert.equal(error.code, '[BROWSERSTACK_INVALID_TEST_SUITE]');
       assert.equal(error.message.includes('HTTP 422'), true);
-      assert.equal(error.message.includes('[BROWSERSTACK_INVALID_TEST_SUITE]'), true);
-      assert.equal(error.message.includes('fixture-detail-must-not-leak'), false);
+      assert.equal(error.message.includes('fixture detail'), true);
+      assert.equal(error.message.includes(FAKE_ENV.BROWSERSTACK_USERNAME), false);
+      assert.equal(error.message.includes('<redacted>'), true);
+      return true;
+    }
+  );
+
+  await assert.rejects(
+    () =>
+      errorProvider({ message: 'fixture top-level failure message' }).uploadTestSuite({
+        filePath: suiteFile,
+      }),
+    (error) => {
+      assert.equal(error.message.includes('fixture top-level failure message'), true);
+      return true;
+    }
+  );
+
+  await assert.rejects(
+    () => errorProvider({ error: 'fixture string error' }).uploadTestSuite({ filePath: suiteFile }),
+    (error) => {
+      assert.equal(error.message.includes('fixture string error'), true);
       return true;
     }
   );
