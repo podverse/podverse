@@ -226,16 +226,22 @@ test('parses timeout files and validates timeout overrides', (t) => {
   assert.throws(() => parseTimeoutEnvFile(file), /milliseconds/);
 });
 
-test('prepares a cloud suite copy with tunnel-host dev-client URLs', (t) => {
+test('prepares a filtered cloud suite copy with tunnel-host dev-client URLs', (t) => {
   const root = tempDir(t);
   const workDir = tempDir(t, 'device-cloud-work-');
   const flowRoot = path.join(root, 'mobile-e2e');
   fs.mkdirSync(path.join(flowRoot, 'shared'), { recursive: true });
+  fs.mkdirSync(path.join(flowRoot, 'scripts'), { recursive: true });
   fs.writeFileSync(path.join(flowRoot, 'hello-world.yaml'), 'appId: fixture\n');
+  fs.writeFileSync(path.join(flowRoot, 'unselected.yaml'), 'appId: fixture\n');
+  fs.writeFileSync(path.join(flowRoot, 'README.md'), 'docs only\n');
   fs.writeFileSync(
     path.join(flowRoot, 'shared', 'connect-dev-client-launcher.yaml'),
     'ios: http://localhost:8081\nandroid: http://10.0.2.2:8081\n'
   );
+  fs.writeFileSync(path.join(flowRoot, 'shared', 'timeouts.env'), 'TIMEOUT_FAST=5000\n');
+  fs.writeFileSync(path.join(flowRoot, 'scripts', 'helper.js'), 'console.log("fixture")\n');
+  fs.writeFileSync(path.join(flowRoot, 'scripts', 'notes.txt'), 'exclude\n');
   const manifest = cloneManifest();
   manifest.suites.mobile.flowRoot = 'mobile-e2e';
   let zipCalled = false;
@@ -244,6 +250,7 @@ test('prepares a cloud suite copy with tunnel-host dev-client URLs', (t) => {
     manifest,
     providerEntry: MANIFEST.providers.browserstack,
     workDir,
+    flows: ['hello-world.yaml'],
     zipImpl: ({ zipPath }) => {
       zipCalled = true;
       fs.writeFileSync(zipPath, 'zip-bytes');
@@ -253,6 +260,12 @@ test('prepares a cloud suite copy with tunnel-host dev-client URLs', (t) => {
   assert.equal(zipCalled, true);
   assert.equal(result.tunnelHost, 'bs-local.com');
   assert.ok(fs.existsSync(result.zipPath));
+  assert.equal(fs.existsSync(path.join(result.suiteDir, 'hello-world.yaml')), true);
+  assert.equal(fs.existsSync(path.join(result.suiteDir, 'unselected.yaml')), false);
+  assert.equal(fs.existsSync(path.join(result.suiteDir, 'README.md')), false);
+  assert.equal(fs.existsSync(path.join(result.suiteDir, 'shared', 'timeouts.env')), false);
+  assert.equal(fs.existsSync(path.join(result.suiteDir, 'scripts', 'helper.js')), true);
+  assert.equal(fs.existsSync(path.join(result.suiteDir, 'scripts', 'notes.txt')), false);
   const rewritten = fs.readFileSync(
     path.join(result.suiteDir, 'shared', 'connect-dev-client-launcher.yaml'),
     'utf8'
@@ -771,6 +784,37 @@ test('cancels an in-flight build and writes an infra report on provider failure'
   assert.equal(saved.status, 'failed');
   assert.equal(saved.failures[0].category, 'infra');
   assert.ok(fs.existsSync(path.join(outDir, 'manifest.json')));
+});
+
+test('preserves exposed provider error messages in normalized infra results', async (t) => {
+  const outDir = tempDir(t);
+  const provider = {
+    name: 'fixture',
+    async uploadApp() {
+      const error = new Error(
+        'BrowserStack POST request failed with HTTP 422 [BROWSERSTACK_INVALID_TEST_SUITE]'
+      );
+      error.expose = true;
+      throw error;
+    },
+  };
+  const outcome = await runDeviceCloud({
+    manifest: MANIFEST,
+    provider,
+    providerEntry: MANIFEST.providers.browserstack,
+    platform: 'ios',
+    device: 'iPhone 17 Pro-26',
+    providerName: 'fixture',
+    appFile: '/tmp/placeholder-upload.ipa',
+    suiteUrl: 'bs://suite-fixture',
+    flows: ['hello-world.yaml'],
+    local: false,
+    outputDir: outDir,
+  });
+  assert.equal(outcome.exitCode, 1);
+  assert.match(outcome.result.error, /HTTP 422/);
+  assert.match(outcome.result.error, /BROWSERSTACK_INVALID_TEST_SUITE/);
+  assert.equal(outcome.result.failures[0].errorType, 'infra');
 });
 
 test('fetches artifacts for a provider-neutral run id', async (t) => {

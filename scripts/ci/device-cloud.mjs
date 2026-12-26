@@ -634,12 +634,26 @@ function defaultZipImpl({ cwd, zipPath, folderName }) {
   return spawnSync('zip', ['-qr', zipPath, folderName], { cwd, encoding: 'utf8' });
 }
 
+function copyFilteredTree(sourceDir, targetDir, includeFile) {
+  fs.mkdirSync(targetDir, { recursive: true });
+  for (const entry of fs.readdirSync(sourceDir, { withFileTypes: true })) {
+    const sourcePath = path.join(sourceDir, entry.name);
+    const targetPath = path.join(targetDir, entry.name);
+    if (entry.isDirectory()) {
+      copyFilteredTree(sourcePath, targetPath, includeFile);
+    } else if (entry.isFile() && includeFile(entry.name, sourcePath)) {
+      fs.copyFileSync(sourcePath, targetPath);
+    }
+  }
+}
+
 export function prepareMobileSuite({
   root = process.cwd(),
   manifest,
   providerEntry,
   sourceDir = null,
   workDir,
+  flows = null,
   zipImpl = defaultZipImpl,
 }) {
   const tunnelHost = asText(providerEntry?.tunnelHost);
@@ -651,8 +665,26 @@ export function prepareMobileSuite({
   if (!fs.existsSync(src))
     throw new DeviceCloudError(`Mobile flow source directory missing: ${src}`);
   const suiteDir = path.join(workDir, 'suite');
-  fs.mkdirSync(workDir, { recursive: true });
-  fs.cpSync(src, suiteDir, { recursive: true });
+  const selectedFlows = Array.isArray(flows)
+    ? new Set(flows.map((flow) => path.basename(String(flow))))
+    : null;
+  fs.mkdirSync(suiteDir, { recursive: true });
+  let copiedFlows = 0;
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    if (!entry.isFile() || !/\.ya?ml$/i.test(entry.name)) continue;
+    if (selectedFlows && !selectedFlows.has(entry.name)) continue;
+    fs.copyFileSync(path.join(src, entry.name), path.join(suiteDir, entry.name));
+    copiedFlows += 1;
+  }
+  if (copiedFlows === 0) {
+    throw new DeviceCloudError('Cloud Maestro suite has no selected flow files.');
+  }
+  for (const folder of ['shared', 'scripts']) {
+    const sourceFolder = path.join(src, folder);
+    if (!fs.existsSync(sourceFolder) || !fs.statSync(sourceFolder).isDirectory()) continue;
+    const allowed = folder === 'scripts' ? /\.js$/i : /\.(ya?ml|js)$/i;
+    copyFilteredTree(sourceFolder, path.join(suiteDir, folder), (name) => allowed.test(name));
+  }
   const launcherPath = path.join(suiteDir, 'shared', 'connect-dev-client-launcher.yaml');
   if (!fs.existsSync(launcherPath)) {
     throw new DeviceCloudError('Cloud suite is missing shared/connect-dev-client-launcher.yaml.');
@@ -1258,6 +1290,7 @@ export async function runDeviceCloud({
         providerEntry,
         sourceDir: suiteDir,
         workDir: tempWorkDir,
+        flows,
       });
       suite = await provider.uploadTestSuite({ filePath: prepared.zipPath });
     }
@@ -1343,7 +1376,9 @@ export async function runDeviceCloud({
     const errorMessage =
       error instanceof DeviceCloudError
         ? error.message
-        : `Device-cloud run failed: ${error?.name || 'error'}`;
+        : error?.expose === true && asText(error.message)
+          ? error.message
+          : `Device-cloud run failed: ${error?.name || 'error'}`;
     const result = createNormalizedRunResult({
       providerName: providerLabel,
       platform,
