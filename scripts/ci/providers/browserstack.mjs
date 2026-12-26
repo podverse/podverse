@@ -226,17 +226,23 @@ export function buildMaestroStartRequest({
     }
     timeoutEnv[key] = String(value);
   }
+  const normalizedExecute = execute.map((flow) => flow.trim());
   const body = {
     app: requireBsUrl(appUrl, 'appUrl'),
     testSuite: requireBsUrl(testSuiteUrl, 'testSuiteUrl'),
     devices: [device.trim()],
     local: local ? 'true' : 'false',
     project: asText(project) ?? 'podverse-device-cloud',
-    execute: execute.map((flow) => flow.trim()),
     deviceLogs: Boolean(deviceLogs),
     networkLogs: Boolean(networkLogs),
     maestroVersion: asText(maestroVersion) ?? BROWSERSTACK_MAESTRO_VERSION,
   };
+  // BrowserStack rejects an execute array whose serialized value reaches 1000 characters.
+  // Omitting it runs every root flow in the uploaded suite, which prepareMobileSuite packs as
+  // exactly the selected flow set; short capped selections still filter explicitly.
+  if (JSON.stringify(normalizedExecute).length < 1000) {
+    body.execute = normalizedExecute;
+  }
   if (local) body.localIdentifier = localIdentifier;
   if (Object.keys(timeoutEnv).length > 0) body.setEnvVariables = timeoutEnv;
   return { path: `/${platform}/build`, body };
