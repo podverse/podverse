@@ -1,5 +1,3 @@
-import { createRequire } from 'node:module';
-
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AuthSessionEndedNotice } from '@podverse/helpers';
@@ -85,54 +83,6 @@ function refused(notice: AuthSessionEndedNotice): unknown {
   return { response: { status: 401, data: { code: 'session_ended', notice } } };
 }
 
-const require = createRequire(import.meta.url);
-
-type LocationImplPrototype = {
-  reload: () => void;
-};
-
-type LocationImplModule = {
-  implementation: {
-    prototype: LocationImplPrototype;
-  };
-};
-
-function isLocationImplModule(value: unknown): value is LocationImplModule {
-  if (typeof value !== 'object' || value === null || !('implementation' in value)) {
-    return false;
-  }
-  const implementation: unknown = value.implementation;
-  if (typeof implementation !== 'function') {
-    return false;
-  }
-  const prototype: unknown = implementation.prototype;
-  if (typeof prototype !== 'object' || prototype === null || !('reload' in prototype)) {
-    return false;
-  }
-  return typeof prototype.reload === 'function';
-}
-
-/**
- * `window.location.reload` is not configurable. The wrapper calls `LocationImpl.reload`, so the
- * test replaces that method and restores it.
- */
-function installReloadMock(): { reload: ReturnType<typeof vi.fn>; restore: () => void } {
-  const loaded: unknown = require('jsdom/lib/jsdom/living/window/Location-impl.js');
-  if (!isLocationImplModule(loaded)) {
-    throw new Error('window.location.reload cannot be replaced');
-  }
-  const prototype = loaded.implementation.prototype;
-  const previous = prototype.reload;
-  const reload = vi.fn();
-  prototype.reload = reload;
-  return {
-    reload,
-    restore: () => {
-      prototype.reload = previous;
-    },
-  };
-}
-
 describe('reportSessionEndedError', () => {
   let restoreReload: (() => void) | undefined;
 
@@ -204,13 +154,14 @@ describe('reportSessionEndedError', () => {
   });
 
   it('stores the notice and reloads when no handler is registered', async () => {
-    const installed = installReloadMock();
-    restoreReload = installed.restore;
-    const { reportSessionEndedError } = await import('./sessionEndedNotice');
+    const { reportSessionEndedError, sessionEndedNoticeReload } =
+      await import('./sessionEndedNotice');
+    const reload = vi.spyOn(sessionEndedNoticeReload, 'reload').mockImplementation(() => {});
+    restoreReload = () => reload.mockRestore();
 
     reportSessionEndedError(refused('security'));
 
     expect(sessionStorage.getItem(STORAGE_KEY)).toBe('security');
-    expect(installed.reload).toHaveBeenCalledTimes(1);
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 });

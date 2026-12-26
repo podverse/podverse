@@ -19,6 +19,8 @@ export default defineConfig({
     baseURL:
       process.env.PLAYWRIGHT_BASE_URL ??
       `http://localhost:${process.env.E2E_WEB_PORT?.trim() || '4032'}`,
+    screenshot: 'only-on-failure',
+    trace: 'retain-on-failure',
   },
   projects: [
     {

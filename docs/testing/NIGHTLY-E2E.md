@@ -23,8 +23,8 @@ has two crons (`0 9 * * *` and `0 10 * * *` UTC); `guard` continues only when
 `workflow_dispatch` accepts `ref` (default `develop`) and `mode` (`full` default or `setup`).
 `full` runs the full suite and mobile jobs; it bypasses the change gate and does not require
 `PODVERSE_MOBILE_E2E_ENABLED` to skip. `setup` is a fast initial-setup check only: it targets
-the workflow ref/default branch, skips `web-api`, `mobile`, `mobile-cloud`, `cloud-gate`, and
-`report`, and runs a `setup-check` job that loads BrowserStack and Expo credentials through
+the workflow ref/default branch, skips the web/API suite jobs, `mobile`, `mobile-cloud`,
+`cloud-gate`, and `report`, and runs a `setup-check` job that loads BrowserStack and Expo credentials through
 OpenBao OIDC and validates their read-only provider API auth without starting a stack or device
 run. Setup runs use a separate concurrency group from full runs and do not affect the change
 gate's last-tested commit tracking. Use `setup` while debugging CI plumbing, then run `full`
@@ -45,7 +45,8 @@ is an operational/triage signal, while a red smoke check blocks deploy.
 The change gate runs only for scheduled events.
 
 1. **Last tested commit.** Find the newest completed `nightly-e2e.yml` run on the same branch
-   whose `web-api` (or `report`) job actually ran, from success or failure runs. Ignore
+   whose split web/API suite jobs (`unit-tests`, `api-integration`, `web-e2e`,
+   `web-variants-and-mgmt-e2e`) or `report` job actually ran, from success or failure runs. Ignore
    `cancelled` runs, out-of-window runs, and change-gate-skipped runs (their suite jobs are
    skipped). If there is no prior tested commit, or the commit is missing/rewritten so `git
 diff` fails, run the full suite (fail closed).
@@ -82,15 +83,25 @@ Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
    `browserstack` and `expo` probes in the shared OpenBao provider wrapper, calls BrowserStack
    `plan.json` and Expo `auth/userInfo`, and prints only sanitized status. It starts no test stack
    or device run and is not an E2E test result.
-3. **`web-api`** (GitHub-hosted `ubuntu-latest`) — installs root and mobile dependencies,
-   builds packages, installs Playwright Chromium, then runs
-   `scripts/ci/run-nightly-web-api.sh`:
-   - root Vitest workspaces (with JSON fragments), mobile Vitest, and `make e2e_deps`;
-   - API integration tests for `apps/api` and both `apps/management-api` configs;
-   - web and management-web Playwright variants via the custom HTML reporter, which also
-     writes a `playwright.json` sidecar for the normalizer;
-   - logs, HTML/JSON reports, and the fragment manifest under
-     `.artifacts/nightly/web-api`.
+3. **web/API suite jobs** (GitHub-hosted `ubuntu-latest`, run in parallel):
+   - **`unit-tests`** — installs root and mobile dependencies, builds packages, then runs all
+     workspace Vitest suites and mobile Vitest via `scripts/ci/run-nightly-web-api.sh unit`
+     (no Docker DB or Playwright browser install). Uploads `nightly-unit`.
+   - **`api-integration`** — installs root dependencies, builds packages, runs `make e2e_deps`
+     and `make e2e_seed`, then runs `apps/api` and both `apps/management-api` integration suites
+     via `scripts/ci/run-nightly-web-api.sh api-integration` (no Playwright install or mobile
+     deps). Uploads `nightly-api-integration`.
+   - **`web-e2e`** matrix (`web-e2e-shard-1` through `web-e2e-shard-4`) — each shard boots its
+     own disposable DB, web seed, and servers, then runs the main web Playwright suite with
+     `--shard=<n>/4` and `workers: 1` via `scripts/ci/run-nightly-web-api.sh web-e2e`. Uploads
+     `nightly-web-e2e-shard-<n>`.
+   - **`web-variants-and-mgmt-e2e`** — runs the 7 small web variant suites and both
+     management-web suites via `scripts/ci/run-nightly-web-api.sh web-variants-mgmt`. Uploads
+     `nightly-web-variants-mgmt`.
+   - Playwright slices use the custom HTML reporter, which also writes a `playwright.json`
+     sidecar for the normalizer. Nightly sets `E2E_STEP_SCREENSHOTS=false` and relies on
+     Playwright `screenshot: 'only-on-failure'` and `trace: 'retain-on-failure'`; local report
+     targets keep `E2E_STEP_SCREENSHOTS=true`.
 4. **`mobile`** matrix (`mobile-ios`, `mobile-android`, one at a time) — the self-hosted
    fallback when the cloud runner is not enabled. It runs on the self-hosted macOS runner label
    `podverse-mobile-e2e`. `scripts/ci/run-nightly-mobile.sh` starts the mobile E2E API,
@@ -118,10 +129,11 @@ Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
    `http://bs-local.com:4230/api/v2`, and BrowserStack Maestro `TIMEOUT_SLOWEST` is raised to
    `120000` through `setEnvVariables`.
 7. **`report`** — downloads all `nightly-*` artifacts (normalizing a single flattened artifact
-   back into its named directory when only web/API ran), runs
+   back into its named directory when only one suite artifact ran), runs
    `org-shared/scripts/testing/test-report/normalize.mjs` with `--tier full` and the collected
    Playwright, Vitest, and mobile-failures adapters, writes `test-run-summary.json` and
-   `test-run-summary.md`, and appends the Markdown to `$GITHUB_STEP_SUMMARY`. It uploads the
+   `test-run-summary.md`, and appends the Markdown to `$GITHUB_STEP_SUMMARY`. Missing fragments
+   from any split job or shard add a fallback failure suite. It uploads the
    `nightly-report` artifact with the normalized summary and `manifest.json` listing artifact
    names, paths, and fragment paths. The report job fails only when report generation itself
    fails; test failures show up as a red suite job/workflow and in the normalized summary.
@@ -134,12 +146,15 @@ redacts secrets/tokens and bounds messages/stacks. Hermes triage (plan 06) reads
 
 Artifacts:
 
-| Artifact                 | Contents                                                                                   | Retention |
-| ------------------------ | ------------------------------------------------------------------------------------------ | --------- |
-| `nightly-web-api`        | Playwright HTML + `playwright.json`, Vitest JSON, logs, manifest                           | 30 days   |
-| `nightly-mobile-ios`     | Mobile HTML report, `failures.json`, logs, manifest (self-hosted or cloud + raw artifacts) | 30 days   |
-| `nightly-mobile-android` | Mobile HTML report, `failures.json`, logs, manifest (self-hosted or cloud + raw artifacts) | 30 days   |
-| `nightly-report`         | `test-run-summary.json`, `test-run-summary.md`, `manifest.json`                            | 30 days   |
+| Artifact                    | Contents                                                                                   | Retention |
+| --------------------------- | ------------------------------------------------------------------------------------------ | --------- |
+| `nightly-unit`              | Workspace + mobile Vitest JSON, logs, manifest                                             | 30 days   |
+| `nightly-api-integration`   | API integration Vitest JSON, logs, manifest                                                | 30 days   |
+| `nightly-web-e2e-shard-<n>` | Web shard Playwright HTML + `playwright.json`, logs, manifest                              | 30 days   |
+| `nightly-web-variants-mgmt` | Web variant + management-web HTML/JSON reports, logs, manifest                             | 30 days   |
+| `nightly-mobile-ios`        | Mobile HTML report, `failures.json`, logs, manifest (self-hosted or cloud + raw artifacts) | 30 days   |
+| `nightly-mobile-android`    | Mobile HTML report, `failures.json`, logs, manifest (self-hosted or cloud + raw artifacts) | 30 days   |
+| `nightly-report`            | `test-run-summary.json`, `test-run-summary.md`, `manifest.json`                            | 30 days   |
 
 ## Local reproduction
 
