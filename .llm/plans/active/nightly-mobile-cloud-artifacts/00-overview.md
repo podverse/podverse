@@ -1,5 +1,11 @@
 # Plan: Trim and parallelize mobile device-cloud artifact downloads
 
+## **Expected Savings: ~2x to ~4x faster mobile cloud (~4h11m → ~2h05m with 2 parallels, or ~1h with 2×2 shards) + ~85–95% smaller artifacts (~10.7 GB → <1 GB per platform) + ~10–20 min faster transfers**
+
+## Implementation PR requirement
+
+When opening or summarizing the implementation PR, include a **large bold heading** (e.g., `## **Expected Savings: ...**`) near the top summarizing the concrete expected before/after savings (e.g., `~2x–4x faster`, `~90% smaller artifacts`, minutes saved on downloads/uploads) so the operator does not miss it.
+
 ## Gate
 
 **Unblocked (2026-12-26):** Ready for implementation now. Nightly E2E [run 52018064551](https://github.com/podverse/podverse/actions/runs/52018064551) was cancelled so we can land these efficiency improvements before the next full nightly run. Use completed full baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304) for artifact size and duration comparison.
