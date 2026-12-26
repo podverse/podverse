@@ -115,6 +115,12 @@ const withCarPlayAppDelegate = (config) =>
 
 const withCarPlaySceneManifest = (config) =>
   withInfoPlist(config, (modConfig) => {
+    // Read-only config introspection (`expo config --type introspect`, used by EAS CLI before
+    // upload) runs when `ios/Info.plist` does not exist yet, so Expo's phone scene is absent.
+    if (modConfig.modRequest.introspect) {
+      return modConfig;
+    }
+
     const manifest = modConfig.modResults.UIApplicationSceneManifest;
     const sceneConfigurations = manifest?.UISceneConfigurations;
     const phoneScenes = sceneConfigurations?.[PHONE_SESSION_ROLE];
