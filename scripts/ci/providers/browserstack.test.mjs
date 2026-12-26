@@ -471,3 +471,35 @@ test('builds tunnel args and resolves after the BrowserStackLocal success marker
   ]);
   await tunnel.stop();
 });
+
+test('surfaces structured BrowserStack error codes without response bodies', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'browserstack-error-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const suiteFile = path.join(dir, 'suite.zip');
+  fs.writeFileSync(suiteFile, 'fixture-suite');
+  const provider = createBrowserStackProvider({
+    env: FAKE_ENV,
+    fetchImpl: async () => ({
+      ok: false,
+      status: 422,
+      text: async () =>
+        JSON.stringify({
+          error: {
+            message: '[BROWSERSTACK_INVALID_TEST_SUITE] fixture-detail-must-not-leak',
+          },
+        }),
+    }),
+  });
+  await assert.rejects(
+    () => provider.uploadTestSuite({ filePath: suiteFile }),
+    (error) => {
+      assert.equal(error instanceof BrowserStackError, true);
+      assert.equal(error.status, 422);
+      assert.equal(error.code, '[BROWSERSTACK_INVALID_TEST_SUITE]');
+      assert.equal(error.message.includes('HTTP 422'), true);
+      assert.equal(error.message.includes('[BROWSERSTACK_INVALID_TEST_SUITE]'), true);
+      assert.equal(error.message.includes('fixture-detail-must-not-leak'), false);
+      return true;
+    }
+  );
+});

@@ -28,10 +28,12 @@ const SAFE_IDENTIFIER = /^[A-Za-z0-9._-]+$/;
 const BS_URL = /^bs:\/\/[A-Za-z0-9._-]+$/;
 
 export class BrowserStackError extends Error {
-  constructor(message, { status = null } = {}) {
+  constructor(message, { status = null, code = null } = {}) {
     super(message);
     this.name = 'BrowserStackError';
     this.status = status;
+    this.code = code;
+    this.expose = true;
   }
 }
 
@@ -528,10 +530,16 @@ export function createBrowserStackProvider({
       }
     }
     if (!response.ok) {
+      const providerCode =
+        typeof payload?.error?.message === 'string'
+          ? (/^(\[BROWSERSTACK_[A-Z0-9_]+\])/.exec(payload.error.message)?.[1] ?? null)
+          : null;
+      const codeSuffix = providerCode ? ` ${providerCode}` : '';
       throw new BrowserStackError(
-        `BrowserStack ${method} request failed with HTTP ${response.status}`,
+        `BrowserStack ${method} request failed with HTTP ${response.status}${codeSuffix}`,
         {
           status: response.status,
+          code: providerCode,
         }
       );
     }
