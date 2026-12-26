@@ -10,6 +10,7 @@ import {
   discoverMobileFlows,
   evaluateCloudBusy,
   fetchActiveCloudWorkflowRuns,
+  fetchDeviceCloudBuild,
   loadDeviceCloudManifest,
   parseTimeoutEnvFile,
   parseTimeoutOverrides,
@@ -410,6 +411,29 @@ test('runs a provider-neutral mobile build, downloads artifacts, and writes norm
   assert.equal(result.flows[0].artifacts.screenshots.includes('raw/flows/'), true);
   assert.equal(Object.hasOwn(result.flows[0].artifacts, 'networkLog'), false);
   assert.equal(fs.existsSync(path.join(outputDir, result.flows[0].artifacts.deviceLog)), true);
+});
+
+test('fetches an existing completed build by id and writes the same normalized outputs', async (t) => {
+  const outputDir = tempDir(t);
+  const { provider } = fakeProvider();
+  let tick = 0;
+  const result = await fetchDeviceCloudBuild({
+    provider,
+    providerName: 'browserstack',
+    platform: 'ios',
+    device: 'iPhone 17 Pro-26',
+    buildId: 'build-1',
+    outputDir,
+    sleep: async () => {},
+    now: () => {
+      tick += 1000;
+      return tick;
+    },
+  });
+  assert.equal(result.status, 'passed');
+  assert.equal(result.counts.passed, 1);
+  assert.equal(fs.existsSync(path.join(outputDir, 'manifest.json')), true);
+  assert.equal(fs.existsSync(path.join(outputDir, 'reports/mobile/failures.json')), true);
 });
 
 test('failed builds produce a failed normalized fragment and do not cancel a terminal build', async (t) => {

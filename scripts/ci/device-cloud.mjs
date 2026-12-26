@@ -940,6 +940,62 @@ async function defaultPrepareSuite(options) {
   return prepareMobileSuite(options);
 }
 
+export async function fetchDeviceCloudBuild({
+  provider,
+  providerName = null,
+  platform,
+  device,
+  buildId,
+  outputDir,
+  skipArtifacts = false,
+  intervalMs = DEFAULT_POLL_INTERVAL_MS,
+  timeoutMs = DEFAULT_RUN_TIMEOUT_MS,
+  sleep = defaultSleep,
+  now = () => Date.now(),
+  signal = null,
+} = {}) {
+  if (!provider) throw new DeviceCloudError('provider is required.');
+  if (!outputDir) throw new DeviceCloudError('outputDir is required for fetch.');
+  if (!asText(buildId)) throw new DeviceCloudError('buildId is required for fetch.');
+  const build = await pollBuild({
+    provider,
+    buildId,
+    intervalMs,
+    timeoutMs,
+    sleep,
+    now,
+    signal,
+  });
+  const sessions = [];
+  for (const sessionRef of Array.isArray(build.sessions) ? build.sessions : []) {
+    if (!sessionRef || !asText(sessionRef.id)) continue;
+    sessions.push(await provider.getSession(buildId, sessionRef.id));
+  }
+  const flowRecords = collectFlowRecords(sessions);
+  const artifactErrors = skipArtifacts
+    ? []
+    : await downloadFlowArtifacts({
+        provider,
+        flowRecords,
+        outputDir: path.resolve(outputDir),
+        skipArtifacts,
+      });
+  const finishedAt = new Date(now()).toISOString();
+  const result = createNormalizedRunResult({
+    providerName: providerName ?? provider?.name ?? 'provider',
+    platform,
+    device,
+    build,
+    sessions,
+    flows: flowRecords,
+    artifactErrors,
+    startedAt: build.startTime ?? build.createdAt ?? null,
+    finishedAt,
+  });
+  writeDeviceCloudOutputs(outputDir, result);
+  return result;
+}
+
 export async function runDeviceCloud({
   manifest,
   provider,
@@ -1327,6 +1383,134 @@ async function runMobileDeviceCloud(args) {
   }
 }
 
+async function createProviderForName(providerName) {
+  const modulePath = PROVIDER_MODULES[providerName];
+  if (!modulePath) {
+    throw new DeviceCloudError(`No adapter implementation for provider ${providerName}.`);
+  }
+  const providerModule = await import(modulePath);
+  if (typeof providerModule.createProvider !== 'function') {
+    throw new DeviceCloudError(`Provider ${providerName} module has no createProvider export.`);
+  }
+  return providerModule.createProvider({ env: process.env, fetchImpl: globalThis.fetch });
+}
+
+function readFixtureJson(filePath, label) {
+  let text;
+  try {
+    text = fs.readFileSync(path.resolve(filePath), 'utf8');
+  } catch {
+    throw new DeviceCloudError(`Cannot read ${label}: ${filePath}`);
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new DeviceCloudError(`${label} is not valid JSON: ${filePath}`);
+  }
+}
+
+async function cancelCloudBuild(args) {
+  const options = parseCliArgs(args, { booleans: new Set(['--help']) });
+  if (options['--help']) return { exitCode: 0, output: USAGE };
+  const providerName = requireNonEmptyString(options['--provider'], '--provider');
+  const manifest = loadDeviceCloudManifest(resolveManifestPath(options['--manifest']));
+  if (!manifest.providers[providerName]) {
+    throw new DeviceCloudError(`Unknown provider in manifest: ${providerName}`);
+  }
+  const buildId = requireNonEmptyString(options['--build-id'], '--build-id');
+  const provider = await createProviderForName(providerName);
+  await provider.cancelBuild(buildId);
+  return {
+    exitCode: 0,
+    output: `${JSON.stringify({ provider: providerName, buildId, cancelled: true }, null, 2)}\n`,
+  };
+}
+
+async function fetchCloudBuild(args) {
+  const options = parseCliArgs(args, {
+    booleans: new Set(['--skip-artifacts', '--help']),
+  });
+  if (options['--help']) return { exitCode: 0, output: USAGE };
+  const manifest = loadDeviceCloudManifest(resolveManifestPath(options['--manifest']));
+  const target = resolveMobileTarget(manifest, {
+    platform: options['--platform'],
+    deviceRef: options['--device-ref'] ?? null,
+    device: options['--device'] ?? null,
+    provider: options['--provider'] ?? null,
+  });
+  if (!options['--output-dir']) throw new DeviceCloudError('--output-dir is required for fetch.');
+  const buildId = requireNonEmptyString(options['--build-id'], '--build-id');
+  const provider = await createProviderForName(target.provider);
+  const result = await fetchDeviceCloudBuild({
+    provider,
+    providerName: target.provider,
+    platform: target.platform,
+    device: target.device,
+    buildId,
+    outputDir: path.resolve(process.cwd(), options['--output-dir']),
+    skipArtifacts: Boolean(options['--skip-artifacts']),
+    intervalMs: parsePositiveIntOption(
+      options['--poll-interval-ms'],
+      '--poll-interval-ms',
+      DEFAULT_POLL_INTERVAL_MS
+    ),
+    timeoutMs: parsePositiveIntOption(
+      options['--timeout-ms'],
+      '--timeout-ms',
+      DEFAULT_RUN_TIMEOUT_MS
+    ),
+  });
+  return {
+    exitCode: result.status === 'passed' ? 0 : 1,
+    output: `${JSON.stringify(result, null, 2)}\n`,
+  };
+}
+
+async function normalizeProviderFixture(args) {
+  const options = parseCliArgs(args, { booleans: new Set(['--help']) });
+  if (options['--help']) return { exitCode: 0, output: USAGE };
+  const providerName = requireNonEmptyString(options['--provider'], '--provider');
+  const platform = requireNonEmptyString(options['--platform'], '--platform');
+  const device = requireNonEmptyString(options['--device'], '--device');
+  const buildFile = requireNonEmptyString(options['--build-file'], '--build-file');
+  if (!options['--output-dir'])
+    throw new DeviceCloudError('--output-dir is required for normalize.');
+  const provider = await createProviderForName(providerName);
+  if (typeof provider.normalizeBuildResponse !== 'function') {
+    throw new DeviceCloudError(`Provider ${providerName} cannot normalize raw build fixtures.`);
+  }
+  const build = provider.normalizeBuildResponse(readFixtureJson(buildFile, 'Build fixture'));
+  const sessions = [];
+  if (options['--session-file']) {
+    if (typeof provider.normalizeSessionResponse !== 'function') {
+      throw new DeviceCloudError(`Provider ${providerName} cannot normalize raw session fixtures.`);
+    }
+    const rawSession = readFixtureJson(options['--session-file'], 'Session fixture');
+    if (Array.isArray(rawSession)) {
+      for (const entry of rawSession) sessions.push(provider.normalizeSessionResponse(entry));
+    } else {
+      sessions.push(provider.normalizeSessionResponse(rawSession));
+    }
+  }
+  const now = new Date().toISOString();
+  const result = createNormalizedRunResult({
+    providerName,
+    platform,
+    device,
+    build,
+    sessions,
+    flows: collectFlowRecords(sessions),
+    artifactErrors: [],
+    startedAt: build.startTime ?? build.createdAt ?? null,
+    finishedAt: now,
+  });
+  writeDeviceCloudOutputs(options['--output-dir'], result);
+  return {
+    exitCode: result.status === 'passed' ? 0 : 1,
+    output: `${JSON.stringify(result, null, 2)}\n`,
+  };
+}
+
 async function checkBusy(args) {
   const options = parseCliArgs(args, {
     booleans: new Set(['--help']),
@@ -1358,6 +1542,9 @@ export const USAGE = `Usage: node scripts/ci/device-cloud.mjs <command> [options
 Commands:
   plan       Resolve a provider-neutral mobile or browser selection without provider calls.
   run        Run a mobile Maestro selection on the device cloud and write artifacts/reports.
+  cancel     Ask a provider to stop a build/session by provider-neutral build id.
+  fetch      Poll a build id to completion, download its artifacts, and write reports.
+  normalize  Convert raw provider build/session fixtures into normalized reports.
   check-busy Check for an active CI cloud E2E run across nightly-e2e.yml and pr-e2e.yml.
 
 Run "node scripts/ci/device-cloud.mjs <command> --help" for options.
@@ -1430,6 +1617,9 @@ export async function runCli(argv = process.argv.slice(2)) {
   const [command, ...rest] = argv;
   if (command === 'plan') return planDeviceCloud(rest);
   if (command === 'run') return runMobileDeviceCloud(rest);
+  if (command === 'cancel') return cancelCloudBuild(rest);
+  if (command === 'fetch') return fetchCloudBuild(rest);
+  if (command === 'normalize') return normalizeProviderFixture(rest);
   if (command === 'check-busy') return checkBusy(rest);
   throw new DeviceCloudError(`Unknown command: ${command}`);
 }

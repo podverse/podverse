@@ -488,6 +488,14 @@ export function createBrowserStackProvider({
   return {
     name: 'browserstack',
 
+    normalizeBuildResponse(rawBuild) {
+      return normalizeBuild(rawBuild);
+    },
+
+    normalizeSessionResponse(rawSession) {
+      return normalizeSession(rawSession);
+    },
+
     async uploadApp({ filePath, fileName }) {
       const data = await readFile(filePath);
       const formData = new FormData();
