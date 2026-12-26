@@ -1,5 +1,11 @@
 # Plan: Split and shard nightly web-api workflow jobs
 
+## **Expected Savings: ~3x faster `web-api` wall-clock (~75 min → ~20–25 min) + ~40–60% faster `apps/web` Vitest**
+
+## Implementation PR requirement
+
+When opening or summarizing the implementation PR, include a **large bold heading** (e.g., `## **Expected Savings: ...**`) near the top summarizing the concrete expected before/after savings (wall-clock speedup like `~3x faster`, Vitest speedup, artifact reduction from `E2E_STEP_SCREENSHOTS=false`) so the operator does not miss it.
+
 ## Gate
 
 **Unblocked (2026-12-26):** Ready for implementation now. Nightly E2E [run 52018064551](https://github.com/podverse/podverse/actions/runs/52018064551) was cancelled so we can land these efficiency improvements before the next full nightly run. Use completed full baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304) for per-suite duration comparison.
