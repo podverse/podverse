@@ -22,6 +22,11 @@ In `.github/workflows/nightly-e2e.yml`, the single `web-api` job runs everything
 - Speed up `apps/web` Vitest by evaluating `pool: 'vmThreads'` (as recommended by Vitest's own performance diagnostic) while keeping per-file isolation.
 - Evaluate whether nightly should capture `E2E_STEP_SCREENSHOTS` on all passing steps or only on failure / opt-in.
 
+## Settled decisions (2026-12-26)
+
+- **Nightly `E2E_STEP_SCREENSHOTS`:** Set `E2E_STEP_SCREENSHOTS=false` in nightly web/management-web CI and rely on Playwright's `screenshot: 'only-on-failure'` (plus `trace: 'retain-on-failure'`). Local `make` report targets and on-demand visual checks keep `E2E_STEP_SCREENSHOTS=true`.
+- **Shard count:** Target 4 `web-e2e` shards (each keeping `workers: 1` for DB determinism), tuned against the completed baseline run `52018064551`.
+
 ## Scope and files
 
 - `.github/workflows/nightly-e2e.yml`
