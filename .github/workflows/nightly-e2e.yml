@@ -12,9 +12,17 @@ on:
         required: false
         default: "develop"
         type: string
+      mode:
+        description: "Run mode: full (default) or setup (fast OpenBao/provider readiness check only)"
+        required: false
+        default: full
+        type: choice
+        options:
+          - full
+          - setup
 
 concurrency:
-  group: nightly-e2e-${{ github.ref }}
+  group: nightly-e2e-${{ github.ref }}${{ github.event.inputs.mode == 'setup' && '-setup' || '' }}
   cancel-in-progress: false
 
 permissions:
@@ -45,11 +53,16 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           INPUT_REF: ${{ inputs.ref }}
+          INPUT_MODE: ${{ inputs.mode }}
           WORKFLOW_REF: ${{ github.ref }}
         run: |
           set -euo pipefail
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            target_ref="${INPUT_REF:-$WORKFLOW_REF}"
+            if [ "$INPUT_MODE" = "setup" ]; then
+              target_ref="$WORKFLOW_REF"
+            else
+              target_ref="${INPUT_REF:-$WORKFLOW_REF}"
+            fi
           else
             target_ref="$WORKFLOW_REF"
           fi
@@ -69,6 +82,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
           TARGET_REF: ${{ steps.target.outputs.ref }}
           MOBILE_RUNNER_ENABLED: ${{ vars.PODVERSE_MOBILE_E2E_ENABLED }}
           MOBILE_CLOUD_ENABLED: ${{ vars.PODVERSE_MOBILE_E2E_CLOUD_ENABLED }}
@@ -119,7 +133,14 @@ jobs:
             echo "mobile_runner_enabled=$mobile_enabled"
             echo "mobile_runner=$mobile_runner"
           } >> "$GITHUB_OUTPUT"
-          if [ "$run_suite" != "true" ]; then
+          if [ "$INPUT_MODE" = "setup" ]; then
+            {
+              echo "## Nightly E2E setup check"
+              echo ""
+              echo "- Mode: \`setup\` (OpenBao OIDC and provider API readiness only; no full suite)"
+              echo "- Current SHA: \`${sha}\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$run_suite" != "true" ]; then
             {
               echo "## Nightly E2E skipped"
               echo ""
@@ -141,9 +162,40 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
+  setup:
+    name: setup-check
+    needs: guard
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup'
+    runs-on: ubuntu-latest
+    environment: nightly-e2e
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      OPENBAO_ADDR: ${{ vars.OPENBAO_ADDR }}
+      OPENBAO_ROLE: ${{ vars.OPENBAO_ROLE }}
+      OPENBAO_AUDIENCE: ${{ vars.OPENBAO_AUDIENCE }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.guard.outputs.sha }}
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+
+      - name: Check OpenBao OIDC and provider API readiness
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+        run: node scripts/ci/ci-setup-check.mjs
+
   cloud-gate:
     needs: guard
-    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner == 'cloud'
+    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner == 'cloud' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup')
     runs-on: ubuntu-latest
     concurrency:
       group: podverse-ci-device-cloud
@@ -195,7 +247,7 @@ jobs:
 
   web-api:
     needs: guard
-    if: needs.guard.outputs.run_suite == 'true'
+    if: needs.guard.outputs.run_suite == 'true' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -285,7 +337,7 @@ jobs:
   mobile:
     name: mobile-${{ matrix.platform }}
     needs: guard
-    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner == 'self-hosted'
+    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner == 'self-hosted' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup')
     runs-on: [self-hosted, macOS, podverse-mobile-e2e]
     strategy:
       fail-fast: false
@@ -370,7 +422,7 @@ jobs:
   mobile-cloud:
     name: mobile-cloud-${{ matrix.platform }}
     needs: [guard, cloud-gate]
-    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner == 'cloud' && needs.cloud-gate.outputs.proceed == 'true'
+    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner == 'cloud' && needs.cloud-gate.outputs.proceed == 'true' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup')
     runs-on: ubuntu-latest
     environment: nightly-e2e
     strategy:
@@ -544,7 +596,7 @@ jobs:
 
   report:
     needs: [guard, web-api, mobile, cloud-gate, mobile-cloud]
-    if: always() && needs.guard.outputs.run_suite == 'true'
+    if: always() && needs.guard.outputs.run_suite == 'true' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup')
     runs-on: ubuntu-latest
     permissions:
       contents: read
