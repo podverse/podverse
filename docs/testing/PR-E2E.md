@@ -204,14 +204,17 @@ credentials.
 - **OpenBao completion gate.** Provider/tunnel credentials load through the shared OpenBao
   wrapper (`org-shared/scripts/testing/openbao-provider-wrapper.mjs`) from
   `secret/ci/podverse/providers/browserstack` (`username`, `access_key`) and
-  `secret/ci/podverse/providers/expo` (`token`) using GitHub OIDC. The `pr-e2e` environment
-  variable `OPENBAO_ROLE=podverse-ci-pr-e2e` overrides the repo-level `OPENBAO_ROLE`
-  (`podverse-ci-nightly`) for these jobs; keep `OPENBAO_ADDR` repo-wide and optional
-  `OPENBAO_AUDIENCE`. The dedicated `podverse-ci-pr-e2e` JWT role is bound to
-  `refs/heads/develop` with
+  `secret/ci/podverse/providers/expo` (`token`) using GitHub OIDC. Repository variable
+  `OPENBAO_PR_E2E_ROLE` selects the dedicated `podverse-ci-pr-e2e` role, falling back to
+  `OPENBAO_ROLE` (`podverse-ci-nightly`) when unset; keep `OPENBAO_ADDR` repo-wide and optional
+  `OPENBAO_AUDIENCE`. When `OPENBAO_TAILSCALE_ENABLED == 'true'`, mobile runs join the tailnet
+  before credential loading through the SHA-pinned `tailscale/github-action` Workload Identity
+  Federation step (`TS_OAUTH_CLIENT_ID`, `TS_AUDIENCE`, `tags: tag:ci-openbao`). The dedicated
+  `podverse-ci-pr-e2e` JWT role is bound to `refs/heads/develop` with
   `podverse/podverse/.github/workflows/pr-e2e.yml@refs/heads/develop` in
   `bound_claims.workflow_ref`; its policy is limited to exact read paths for the BrowserStack
-  and Expo provider secrets (plus `pr-e2e/*`). A mock, sealed, or deferred OpenBao does not
+  and Expo provider secrets (plus `pr-e2e/*`). Mobile fingerprinting pins `eas-cli@28.5.0`, and
+  checkouts set `persist-credentials: false`. A mock, sealed, or deferred OpenBao does not
   satisfy completion; see [OPENBAO-CI-SECRETS.md](/org-shared/docs/testing/OPENBAO-CI-SECRETS.md).
 - **Transition fallback.** Until OpenBao is live, available, and functional, the protected
   GitHub environment `pr-e2e` (restricted to the default branch `develop`) may hold transition
@@ -231,17 +234,17 @@ credentials.
 
 ## Troubleshooting
 
-| Symptom                                                     | Cause and action                                                                                                                                                                                            |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Job rejected at resolve with `fork-pr`/`unknown-ref`        | Only same-repo PRs and branches from the default-branch workflow can run with secrets. Re-dispatch with a same-repo PR number or branch.                                                                    |
-| Resolve shows `needs-explicit`                              | Changed paths are unmapped/ambiguous or exceed caps. Choose one of the printed candidates with `selector="web ..."` or `selector="mobile ios ..."`; never run the full suite on demand.                     |
-| Resolve shows `no-tests` (`docs-only`, `no-changes`)        | Nothing runnable changed; no stack or provider was started. Use an explicit selector if you intentionally want a specific check.                                                                            |
-| Sticky comment says `skipped (cloud busy)`                  | A `nightly-e2e.yml` or `pr-e2e.yml` cloud run is active. Wait for it to finish (link is in the comment) and dispatch again.                                                                                 |
-| `OPENBAO_ROLE must be set` or missing credential errors     | Configure repo variables `OPENBAO_ADDR`/`OPENBAO_ROLE` and role/policy access, or, transition-only, populate the `pr-e2e` environment secrets and ensure the environment is restricted to `develop`.        |
-| `No finished internal EAS build matches native fingerprint` | The PR changed native code or the internal dev client expired. Run/dispatch `mobile-internal-build.yml`, wait for the internal build, then re-dispatch manual PR/branch E2E. `pr-e2e.yml` never builds EAS. |
-| Mobile run says the BrowserStack app is expired/missing     | The provider adapter re-uploads the binary when the cache/upload is expired. Confirm the fingerprint step passed and `BrowserStackLocal` downloaded; otherwise re-run after checking provider limits.       |
-| `pr-e2e` environment waiting/blocked                        | The protected environment must allow `develop`. Confirm its deployment branch policy and secret names; never broaden it to feature branches or forks.                                                       |
-| Sticky comment says **Stale result**                        | The PR head moved after the run started. Re-dispatch after the latest push; the stale comment reports the commit that was actually tested.                                                                  |
-| Demo link points at Actions artifacts                       | `PR_E2E_DEMO_PUBLISHER_URL`/`PR_E2E_DEMO_PUBLISHER_TOKEN` are unset or the optional publisher failed; download `pr-e2e-report` from the workflow run.                                                       |
-| Report normalization failed                                 | Check the `pr-e2e-run` artifact and run logs for `normalize.log`; report fragments follow plan 02 and must be valid JSON.                                                                                   |
-| Branch protection still requires `/test`                    | Expected: manual PR/branch E2E is on-demand verification only and never replaces the deploy smoke gate.                                                                                                     |
+| Symptom                                                     | Cause and action                                                                                                                                                                                                                        |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Job rejected at resolve with `fork-pr`/`unknown-ref`        | Only same-repo PRs and branches from the default-branch workflow can run with secrets. Re-dispatch with a same-repo PR number or branch.                                                                                                |
+| Resolve shows `needs-explicit`                              | Changed paths are unmapped/ambiguous or exceed caps. Choose one of the printed candidates with `selector="web ..."` or `selector="mobile ios ..."`; never run the full suite on demand.                                                 |
+| Resolve shows `no-tests` (`docs-only`, `no-changes`)        | Nothing runnable changed; no stack or provider was started. Use an explicit selector if you intentionally want a specific check.                                                                                                        |
+| Sticky comment says `skipped (cloud busy)`                  | A `nightly-e2e.yml` or `pr-e2e.yml` cloud run is active. Wait for it to finish (link is in the comment) and dispatch again.                                                                                                             |
+| `OPENBAO_ROLE must be set` or missing credential errors     | Configure repo variables `OPENBAO_ADDR`/`OPENBAO_ROLE` (optionally `OPENBAO_PR_E2E_ROLE`) and role/policy access, or, transition-only, populate the `pr-e2e` environment secrets and ensure the environment is restricted to `develop`. |
+| `No finished internal EAS build matches native fingerprint` | The PR changed native code or the internal dev client expired. Run/dispatch `mobile-internal-build.yml`, wait for the internal build, then re-dispatch manual PR/branch E2E. `pr-e2e.yml` never builds EAS.                                           |
+| Mobile run says the BrowserStack app is expired/missing     | The provider adapter re-uploads the binary when the cache/upload is expired. Confirm the fingerprint step passed and `BrowserStackLocal` downloaded; otherwise re-run after checking provider limits.                                   |
+| `pr-e2e` environment waiting/blocked                        | The protected environment must allow `develop`. Confirm its deployment branch policy and secret names; never broaden it to feature branches or forks.                                                                                   |
+| Sticky comment says **Stale result**                        | The PR head moved after the run started. Re-dispatch after the latest push; the stale comment reports the commit that was actually tested.                                                                                              |
+| Demo link points at Actions artifacts                       | `PR_E2E_DEMO_PUBLISHER_URL`/`PR_E2E_DEMO_PUBLISHER_TOKEN` are unset or the optional publisher failed; download `pr-e2e-report` from the workflow run.                                                                                   |
+| Report normalization failed                                 | Check the `pr-e2e-run` artifact and run logs for `normalize.log`; report fragments follow plan 02 and must be valid JSON.                                                                                                               |
+| Branch protection still requires `/test`                    | Expected: manual PR/branch E2E is on-demand verification only and never replaces the deploy smoke gate.                                                                                                                                        |

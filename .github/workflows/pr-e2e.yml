@@ -192,7 +192,7 @@ jobs:
       id-token: write
     env:
       OPENBAO_ADDR: ${{ vars.OPENBAO_ADDR }}
-      OPENBAO_ROLE: ${{ vars.OPENBAO_ROLE }}
+      OPENBAO_ROLE: ${{ vars.OPENBAO_PR_E2E_ROLE || vars.OPENBAO_ROLE }}
       OPENBAO_AUDIENCE: ${{ vars.OPENBAO_AUDIENCE }}
     steps:
       - name: Verify cloud credential configuration
@@ -308,6 +308,14 @@ jobs:
           name: pr-e2e-context
           path: .artifacts/pr-e2e
 
+      - name: Connect to Tailscale for OpenBao
+        if: needs.resolve.outputs.run_mobile == 'true' && env.OPENBAO_ADDR != '' && vars.OPENBAO_TAILSCALE_ENABLED == 'true'
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci-openbao
+
       - name: Resolve native fingerprints
         if: needs.resolve.outputs.run_mobile == 'true'
         env:
@@ -320,7 +328,7 @@ jobs:
             log=".artifacts/pr-e2e/run/fingerprints/${platform}.log"
             if ! node org-shared/scripts/testing/openbao-provider-wrapper.mjs \
               --manifest scripts/ci/device-cloud-manifest.json --provider expo -- \
-              bash -c 'cd apps/mobile && EXPO_NO_DOTENV=1 npx --yes eas-cli@latest fingerprint:generate --platform "$1" --build-profile internal --json --non-interactive' _ "$platform" \
+              bash -c 'cd apps/mobile && EXPO_NO_DOTENV=1 npx --yes eas-cli@28.5.0 fingerprint:generate --platform "$1" --build-profile internal --json --non-interactive' _ "$platform" \
               > "$out" 2> "$log"; then
               echo "Failed to compute the native fingerprint for ${platform}; see the workflow logs." > .artifacts/pr-e2e/run/error.txt
               cat "$log" >&2
