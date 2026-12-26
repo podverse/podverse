@@ -197,13 +197,15 @@ credentials.
 - **OpenBao completion gate.** Provider/tunnel credentials load through the shared OpenBao
   wrapper (`org-shared/scripts/testing/openbao-provider-wrapper.mjs`) from
   `secret/ci/podverse/providers/browserstack` (`username`, `access_key`) and
-  `secret/ci/podverse/providers/expo` (`token`) using GitHub OIDC. Configure repo variables
-  `OPENBAO_ADDR`, `OPENBAO_ROLE` (role `podverse-ci-nightly` or a dedicated PR role bound to
-  `refs/heads/develop`), and optional `OPENBAO_AUDIENCE`. Add
-  `podverse/podverse/.github/workflows/pr-e2e.yml@refs/heads/develop` to the role's
-  `bound_claims.workflow_ref` and keep the policy limited to the exact provider KV paths. A
-  mock, sealed, or deferred OpenBao does not satisfy completion; see
-  [OPENBAO-CI-SECRETS.md](/org-shared/docs/testing/OPENBAO-CI-SECRETS.md).
+  `secret/ci/podverse/providers/expo` (`token`) using GitHub OIDC. The `pr-e2e` environment
+  variable `OPENBAO_ROLE=podverse-ci-pr-e2e` overrides the repo-level `OPENBAO_ROLE`
+  (`podverse-ci-nightly`) for these jobs; keep `OPENBAO_ADDR` repo-wide and optional
+  `OPENBAO_AUDIENCE`. The dedicated `podverse-ci-pr-e2e` JWT role is bound to
+  `refs/heads/develop` with
+  `podverse/podverse/.github/workflows/pr-e2e.yml@refs/heads/develop` in
+  `bound_claims.workflow_ref`; its policy is limited to exact read paths for the BrowserStack
+  and Expo provider secrets (plus `pr-e2e/*`). A mock, sealed, or deferred OpenBao does not
+  satisfy completion; see [OPENBAO-CI-SECRETS.md](/org-shared/docs/testing/OPENBAO-CI-SECRETS.md).
 - **Transition fallback.** Until OpenBao is live, available, and functional, the protected
   GitHub environment `pr-e2e` (restricted to the default branch `develop`) may hold transition
   secrets `BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY`, `EXPO_TOKEN`, and optionally
