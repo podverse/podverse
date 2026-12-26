@@ -21,7 +21,9 @@ File a GitHub issue before the first product edit and land the implementation on
 ## Settled decisions (2026-12-26)
 
 - **Mobile passing-flow media:** Default nightly to `--artifact-mode failures-only` (download `video.mp4`, `screenshots.zip`, `device.log`, `network-log.json` only for failed flows; BrowserStack already retains video/screenshots on its side; keep lightweight metadata/status for all flows and opt-in `--artifact-mode all` when needed).
-- **Parallel capacity (`max-parallel: 2`):** Pending operator confirmation of BrowserStack App Automate parallel slot count (or automatic check via `getPlan()`); only raise `max-parallel` from `1` to `2` if `teamMaxAllowed >= 3` so ≥1 slot stays reserved for local opt-in runs.
+- **Parallel capacity (Open Source plan — typically 5 parallels):** BrowserStack's Open Source plan typically grants **5 parallels** and unlimited minutes. During implementation, verify the exact `teamMaxAllowed` from `provider.getPlan()` (`/app-automate/plan.json`):
+  - If `teamMaxAllowed >= 3`, raise `mobile-cloud.strategy.max-parallel` to `2` (iOS + Android concurrently, halving ~4h11m → ~2h05m while reserving ≥1 slot for local opt-in).
+  - If `teamMaxAllowed >= 5`, also evaluate sharding each platform across 2 parallel jobs (2 iOS + 2 Android = 4 parallels, still reserving 1 slot for local opt-in), cutting total mobile wall-clock from **~4h11m → ~1h** with zero test loss.
 
 ## Scope and files
 
