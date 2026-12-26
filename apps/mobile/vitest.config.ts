@@ -223,6 +223,7 @@ export default defineConfig({
       'plugins/fossAutolinking.test.ts',
       'plugins/fossSigning.test.ts',
       'plugins/notificationServiceExtension.test.ts',
+      'plugins/withPodverseCarPlay.test.ts',
       'src/auth/authRequestWithRefresh.test.ts',
       'src/auth/AuthProvider.test.tsx',
       'src/auth/e2eSessionReset.test.ts',
