@@ -121,16 +121,18 @@ or print secret values; document names only.
 5. Document the secret names the operator creates. Do not create the keystore in the plan, and
    do not print it.
 6. Document the Obtainium settings: source URL, prerelease toggle, APK name filter.
-7. Operator verification is a staging prerelease that contains the asset, an install on a
-   device without Play Services, and a second staging run that does not start EAS. The
-   pre-public slice may run these against test-only storage and remove the artifacts later.
+7. Operator verification for the pre-public internal workflow: run the manual workflow, confirm
+   artifact `podverse-foss-apk-internal` and `foss-internal` prerelease asset
+   `podverse-foss-arm64-v8a.apk`, install on a device without Play Services, and confirm a
+   staging publish does not start EAS or a FOSS job. Public release verification waits for the
+   public gate and removes test-only storage later.
 
 ## Operator overrides
 
-Turning the staging job on for every alpha is the decision in the index. Leaving it as
-`workflow_dispatch` only is the override, if the build minutes are too expensive after the
-first measurements. The dispatch button should exist either way so a broken asset can be
-rebuilt without a new server release.
+The 2026-12-25 decision is manual `workflow_dispatch` only
+(`.github/workflows/publish-foss-apk.yml`); do not re-enable automatic staging attachments. The
+future `public` target waits for the public gate. A broken asset can be rebuilt by manual
+dispatch without a new server release.
 
 ## Out of scope
 
