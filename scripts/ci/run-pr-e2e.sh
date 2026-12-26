@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run only the narrow suites/selectors resolved by the plan 08a selector for a
-# manual-dispatch PR E2E run. Starts disposable stacks, invokes the plan 05 provider-neutral
+# manual PR/branch E2E run. Starts disposable stacks, invokes the plan 05 provider-neutral
 # device-cloud adapter for mobile flows, downloads reports/artifacts, normalizes the shared
 # plan 02 summary, and always tears down services and tunnels.
 
@@ -46,7 +46,7 @@ export E2E_STEP_SCREENSHOTS=true
 
 STARTED_AT="${PR_E2E_STARTED_AT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
 REPO_NAME="${PR_E2E_REPO:-${GITHUB_REPOSITORY:-podverse/podverse}}"
-WORKFLOW_NAME="${PR_E2E_WORKFLOW:-${GITHUB_WORKFLOW:-PR E2E}}"
+WORKFLOW_NAME="${PR_E2E_WORKFLOW:-${GITHUB_WORKFLOW:-Manual PR/branch E2E}}"
 RUN_ID="${PR_E2E_RUN_ID:-${GITHUB_RUN_ID:-local}}"
 RUN_URL="${PR_E2E_RUN_URL:-${GITHUB_SERVER_URL:-https://github.com}/$REPO_NAME/actions/runs/$RUN_ID}"
 SHA="${PR_E2E_SHA:-${GITHUB_SHA:-unknown}}"
@@ -232,7 +232,7 @@ run_web_phase() {
   fi
   if [[ "$SETUP_FAILED" -eq 1 ]]; then
     local fallback="$RUN_DIR/$suite/setup-fallback.json"
-    write_generic_failure "$suite" "PR E2E setup" "$SETUP_ERROR" "$fallback"
+    write_generic_failure "$suite" "Manual PR/branch E2E setup" "$SETUP_ERROR" "$fallback"
     record_fragment generic "$suite" "$fallback"
     OVERALL_RC=1
     return 0
@@ -240,7 +240,7 @@ run_web_phase() {
   if [[ "$suite" == "web" ]]; then
     if ! run_logged "seed-${suite}" env EMBED_DEMO_WEB_ORIGIN=http://localhost:4032 node tools/web/seed-e2e.mjs; then
       local seed_fallback="$RUN_DIR/$suite/setup-fallback.json"
-      write_generic_failure "$suite" "PR E2E ${suite} seed" \
+      write_generic_failure "$suite" "Manual PR/branch E2E ${suite} seed" \
         "web E2E seed failed; see logs/seed-${suite}.log" "$seed_fallback"
       record_fragment generic "$suite" "$seed_fallback"
       OVERALL_RC=1
@@ -249,7 +249,7 @@ run_web_phase() {
   else
     if ! run_logged "seed-${suite}" node tools/management-web/seed-e2e.mjs; then
       local seed_fallback="$RUN_DIR/$suite/setup-fallback.json"
-      write_generic_failure "$suite" "PR E2E ${suite} seed" \
+      write_generic_failure "$suite" "Manual PR/branch E2E ${suite} seed" \
         "management-web E2E seed failed; see logs/seed-${suite}.log" "$seed_fallback"
       record_fragment generic "$suite" "$seed_fallback"
       OVERALL_RC=1
@@ -374,7 +374,7 @@ normalize_run_report() {
   done < "$FRAGMENTS_TSV"
   if [[ "${#fragment_args[@]}" -eq 0 ]]; then
     local fallback="$RUN_DIR/empty-fallback.json"
-    write_generic_failure "pr-e2e" "PR E2E run" "The PR E2E run produced no report fragments." "$fallback"
+    write_generic_failure "pr-e2e" "Manual PR/branch E2E run" "The Manual PR/branch E2E run produced no report fragments." "$fallback"
     fragment_args+=(--fragment "generic:pr-e2e:$fallback")
   fi
   local -a quarantine_args=()
@@ -400,8 +400,8 @@ normalize_run_report() {
     local normalize_rc=${PIPESTATUS[0]}
     echo "--- normalize failed (exit ${normalize_rc})" >&2
     local fallback="$RUN_DIR/normalize-fallback.json"
-    write_generic_failure "pr-e2e" "PR E2E report normalization" \
-      "Failed to normalize PR E2E report fragments; see logs/normalize.log" "$fallback"
+    write_generic_failure "pr-e2e" "Manual PR/branch E2E report normalization" \
+      "Failed to normalize Manual PR/branch E2E report fragments; see logs/normalize.log" "$fallback"
     node "$NORMALIZE_SCRIPT" \
       --tier full \
       --repo "$REPO_NAME" \

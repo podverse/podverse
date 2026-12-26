@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Render and upsert the single sticky PR comment for manual-dispatch PR E2E runs.
+// Render and upsert the single sticky PR comment for manual PR/branch E2E runs.
 // The comment is sanitized/redacted, updated in place, and marked stale when the PR head moves.
 
 import fs from 'node:fs';
@@ -211,7 +211,7 @@ export function buildCommentBody(result, { includeMarker = true } = {}) {
   if (includeMarker) {
     lines.push(STICKY_MARKER, '');
   }
-  lines.push(`## PR E2E — ${statusLabel(result)}`, '');
+  lines.push(`## Manual PR/branch E2E — ${statusLabel(result)}`, '');
 
   if (result?.stale === true) {
     const tested = inlineCode(result?.target?.sha || result?.testedSha || 'unknown', 80);

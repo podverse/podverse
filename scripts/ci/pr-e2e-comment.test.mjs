@@ -26,7 +26,7 @@ function makeResult(overrides = {}) {
   return {
     schemaVersion: 1,
     repo: REPO,
-    workflow: 'PR E2E',
+    workflow: 'Manual PR/branch E2E',
     runId: '12345',
     runUrl: 'https://github.com/podverse/podverse/actions/runs/12345',
     target: {
@@ -121,7 +121,7 @@ test('builds one sticky comment with selection, devices, counts, failures, and f
   const result = makeResult();
   const body = buildCommentBody(result);
   assert.ok(body.startsWith(STICKY_MARKER));
-  assert.match(body, /## PR E2E — failed/);
+  assert.match(body, /## Manual PR\/branch E2E — failed/);
   assert.match(body, /feature\/demo/);
   assert.match(body, /iPhone 17 Pro-26/);
   assert.match(body, /Chromium \(local Playwright\)/);
@@ -180,7 +180,7 @@ test('renders plan, no-tests, needs-explicit, rejected, and busy outcomes withou
       ],
     })
   );
-  assert.match(plan, /## PR E2E — plan/);
+  assert.match(plan, /## Manual PR\/branch E2E — plan/);
   assert.match(plan, /`plan` → `selected`/);
 
   const noTests = buildCommentBody(
@@ -201,7 +201,7 @@ test('renders plan, no-tests, needs-explicit, rejected, and busy outcomes withou
       resolvedSuites: [],
     })
   );
-  assert.match(noTests, /## PR E2E — no tests/);
+  assert.match(noTests, /## Manual PR\/branch E2E — no tests/);
   assert.match(noTests, /docs-only/);
 
   const needsExplicit = buildCommentBody(
@@ -237,7 +237,7 @@ test('renders plan, no-tests, needs-explicit, rejected, and busy outcomes withou
       resolvedSuites: [],
     })
   );
-  assert.match(rejected, /## PR E2E — rejected/);
+  assert.match(rejected, /## Manual PR\/branch E2E — rejected/);
 
   const busy = buildCommentBody(
     makeResult({

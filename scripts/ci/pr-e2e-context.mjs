@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Resolve a manual-dispatch PR E2E target (same-repo PR or branch) and narrow selector.
+// Resolve a manual PR/branch E2E target (same-repo PR or branch) and narrow selector.
 // This helper never reads provider credentials and only performs read-only GitHub API calls.
 // It rejects fork PRs, unknown refs, and unsafe inputs before any secret-bearing job runs.
 
@@ -254,13 +254,13 @@ export async function resolveTarget({
       if (!headRepo || headRepo.toLowerCase() !== repository.toLowerCase()) {
         return rejected(
           'fork-pr',
-          `Pull request #${input.prNumber} is not from a same-repo branch; fork PRs are not eligible for PR E2E.`
+          `Pull request #${input.prNumber} is not from a same-repo branch; fork PRs are not eligible for manual PR/branch E2E.`
         );
       }
       if (!baseRepo || baseRepo.toLowerCase() !== repository.toLowerCase()) {
         return rejected(
           'fork-pr',
-          `Pull request #${input.prNumber} base repository is not ${repository}; PR E2E requires a same-repo PR.`
+          `Pull request #${input.prNumber} base repository is not ${repository}; manual PR/branch E2E requires a same-repo PR.`
         );
       }
       const headSha = requireSha(pull?.head?.sha, 'head SHA');
@@ -785,7 +785,7 @@ export async function resolvePrE2EContext({
 }
 
 export function renderContextSummary(result) {
-  const lines = ['## PR E2E resolution', ''];
+  const lines = ['## Manual PR/branch E2E resolution', ''];
   if (!result?.context?.ok) {
     lines.push(`- Result: **rejected** (\`${result?.context?.reason || 'rejected'}\`)`);
     if (result?.context?.message) lines.push(`- Reason: ${result.context.message}`);

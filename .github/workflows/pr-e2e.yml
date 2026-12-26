@@ -1,4 +1,4 @@
-name: PR E2E
+name: Manual PR/branch E2E
 
 on:
   workflow_dispatch:
@@ -103,7 +103,7 @@ jobs:
       - name: Reject unsafe or unknown selector
         if: steps.context.outputs.selection_status == 'rejected'
         run: |
-          echo "::error::PR E2E selector or target was rejected; see the job summary." >&2
+          echo "::error::Manual PR/branch E2E selector or target was rejected; see the job summary." >&2
           exit 1
 
       - name: Upload resolution artifacts
@@ -157,7 +157,7 @@ jobs:
             echo "busy=true" >> "$GITHUB_OUTPUT"
             echo "proceed=false" >> "$GITHUB_OUTPUT"
             {
-              echo "## PR E2E skipped — cloud-busy"
+              echo "## Manual PR/branch E2E skipped — cloud-busy"
               echo ""
               echo "Another CI cloud E2E run is active; no stack or provider call was made."
               jq -r '.activeRuns[]? | "- Active: \(.workflow) run \(.id)" + (if .url then " — " + .url else "" end) + (if .headBranch then " (\(.headBranch))" else "" end)' \
@@ -178,7 +178,7 @@ jobs:
           if-no-files-found: warn
 
   run:
-    name: Run selected PR E2E
+    name: Run selected manual PR/branch E2E
     needs: [resolve, gate]
     if: always() && needs.resolve.outputs.context_ok == 'true' && needs.resolve.outputs.should_run == 'true' && (needs.resolve.outputs.run_mobile != 'true' || needs.gate.outputs.proceed == 'true')
     runs-on: ubuntu-latest
@@ -345,7 +345,7 @@ jobs:
           restore-keys: |
             device-cloud-app-
 
-      - name: Run selected PR E2E suites
+      - name: Run selected manual PR/branch E2E suites
         env:
           PR_E2E_SELECTION_DIR: .artifacts/pr-e2e
           PR_E2E_RUN_ARTIFACT_DIR: .artifacts/pr-e2e/run
@@ -363,14 +363,14 @@ jobs:
           BROWSERSTACK_ACCESS_KEY: ${{ needs.resolve.outputs.run_mobile == 'true' && secrets.BROWSERSTACK_ACCESS_KEY || '' }}
         run: bash scripts/ci/run-pr-e2e.sh
 
-      - name: Ensure PR E2E services are torn down
+      - name: Ensure manual PR/branch E2E services are torn down
         if: always()
         run: |
           if [ -f scripts/ci/cleanup-nightly-services.sh ]; then
             bash scripts/ci/cleanup-nightly-services.sh --scope all
           fi
 
-      - name: Upload PR E2E run artifacts
+      - name: Upload manual PR/branch E2E run artifacts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -380,7 +380,7 @@ jobs:
           if-no-files-found: warn
 
   report:
-    name: Publish PR E2E report and demo
+    name: Publish Manual PR/branch E2E report and demo
     needs: [resolve, gate, run]
     if: always() && needs.resolve.outputs.context_ok == 'true'
     runs-on: ubuntu-latest
@@ -468,13 +468,13 @@ jobs:
               --github-step-summary "$GITHUB_STEP_SUMMARY"
           else
             {
-              echo "## PR E2E report"
+              echo "## Manual PR/branch E2E report"
               echo ""
               echo "The report/demo build did not produce a result; see the workflow logs."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Upload PR E2E report and demo artifact
+      - name: Upload manual PR/branch E2E report and demo artifact
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

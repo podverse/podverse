@@ -281,7 +281,7 @@ start cloud runs for unchanged, docs-only, or pure local iteration.
 - Mobile smoke joins the deploy gate through its own cloud workflow only after at least one
   week of stable cloud mobile smoke runs. Until then `/test` and publish/promotion gates stay
   on the Linux smoke suite unchanged; a cloud outage is an infra handoff, not a product bug.
-- Plan 08b's manual-dispatch PR E2E chooses the same `device-cloud.mjs` interface and manifest
+- Plan 08b's manual PR/branch E2E chooses the same `device-cloud.mjs` interface and manifest
   targets; manual PR runs never replace scheduled nightly or the deploy smoke gate.
 - After a manual dispatch, download and inspect the normalized summary:
 

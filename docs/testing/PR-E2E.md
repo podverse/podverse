@@ -1,12 +1,17 @@
-# Manual-dispatch PR E2E
+# Manual PR/branch E2E
 
-Manual-dispatch PR E2E lets a repository user with `admin`, `maintain`, or `write` permission
+Manual PR/branch E2E lets a repository user with `admin`, `maintain`, or `write` permission
 run the smallest relevant set of Playwright specs or mobile Maestro flows for a same-repo pull
 request/branch. Local agents use the same selector manifest and CLI before opening a PR. The
 policy lives in org-shared at `org-shared/docs/testing/PR-ON-DEMAND-E2E.md`.
 
-`/test` remains the static/smoke deploy gate. PR E2E runs only through explicit manual GitHub
-Actions `workflow_dispatch` on the default branch (`develop`) with a PR/ref and narrow
+The workflow display name is **Manual PR/branch E2E**. The workflow file remains
+`.github/workflows/pr-e2e.yml`, and the `pr-e2e` environment, artifact names, hidden
+sticky marker, and `podverse-ci-pr-e2e` OpenBao role keep their existing names for OIDC
+role bindings and compatibility.
+
+`/test` remains the static/smoke deploy gate. Manual PR/branch E2E runs only through explicit
+manual GitHub Actions `workflow_dispatch` on the default branch (`develop`) with a PR/ref and narrow
 selector/plan input: it never runs automatically on PR open or push, never uses `/e2e` PR
 comments or `issue_comment`, never runs the full suite or every device on demand, and never
 satisfies the deploy smoke gate.
@@ -226,17 +231,17 @@ credentials.
 
 ## Troubleshooting
 
-| Symptom                                                     | Cause and action                                                                                                                                                                                      |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Job rejected at resolve with `fork-pr`/`unknown-ref`        | Only same-repo PRs and branches from the default-branch workflow can run with secrets. Re-dispatch with a same-repo PR number or branch.                                                              |
-| Resolve shows `needs-explicit`                              | Changed paths are unmapped/ambiguous or exceed caps. Choose one of the printed candidates with `selector="web ..."` or `selector="mobile ios ..."`; never run the full suite on demand.               |
-| Resolve shows `no-tests` (`docs-only`, `no-changes`)        | Nothing runnable changed; no stack or provider was started. Use an explicit selector if you intentionally want a specific check.                                                                      |
-| Sticky comment says `skipped (cloud busy)`                  | A `nightly-e2e.yml` or `pr-e2e.yml` cloud run is active. Wait for it to finish (link is in the comment) and dispatch again.                                                                           |
-| `OPENBAO_ROLE must be set` or missing credential errors     | Configure repo variables `OPENBAO_ADDR`/`OPENBAO_ROLE` and role/policy access, or, transition-only, populate the `pr-e2e` environment secrets and ensure the environment is restricted to `develop`.  |
-| `No finished internal EAS build matches native fingerprint` | The PR changed native code or the internal dev client expired. Run/dispatch `mobile-internal-build.yml`, wait for the internal build, then re-dispatch PR E2E. `pr-e2e.yml` never builds EAS.         |
-| Mobile run says the BrowserStack app is expired/missing     | The provider adapter re-uploads the binary when the cache/upload is expired. Confirm the fingerprint step passed and `BrowserStackLocal` downloaded; otherwise re-run after checking provider limits. |
-| `pr-e2e` environment waiting/blocked                        | The protected environment must allow `develop`. Confirm its deployment branch policy and secret names; never broaden it to feature branches or forks.                                                 |
-| Sticky comment says **Stale result**                        | The PR head moved after the run started. Re-dispatch after the latest push; the stale comment reports the commit that was actually tested.                                                            |
-| Demo link points at Actions artifacts                       | `PR_E2E_DEMO_PUBLISHER_URL`/`PR_E2E_DEMO_PUBLISHER_TOKEN` are unset or the optional publisher failed; download `pr-e2e-report` from the workflow run.                                                 |
-| Report normalization failed                                 | Check the `pr-e2e-run` artifact and run logs for `normalize.log`; report fragments follow plan 02 and must be valid JSON.                                                                             |
-| Branch protection still requires `/test`                    | Expected: manual PR E2E is on-demand verification only and never replaces the deploy smoke gate.                                                                                                      |
+| Symptom                                                     | Cause and action                                                                                                                                                                                            |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Job rejected at resolve with `fork-pr`/`unknown-ref`        | Only same-repo PRs and branches from the default-branch workflow can run with secrets. Re-dispatch with a same-repo PR number or branch.                                                                    |
+| Resolve shows `needs-explicit`                              | Changed paths are unmapped/ambiguous or exceed caps. Choose one of the printed candidates with `selector="web ..."` or `selector="mobile ios ..."`; never run the full suite on demand.                     |
+| Resolve shows `no-tests` (`docs-only`, `no-changes`)        | Nothing runnable changed; no stack or provider was started. Use an explicit selector if you intentionally want a specific check.                                                                            |
+| Sticky comment says `skipped (cloud busy)`                  | A `nightly-e2e.yml` or `pr-e2e.yml` cloud run is active. Wait for it to finish (link is in the comment) and dispatch again.                                                                                 |
+| `OPENBAO_ROLE must be set` or missing credential errors     | Configure repo variables `OPENBAO_ADDR`/`OPENBAO_ROLE` and role/policy access, or, transition-only, populate the `pr-e2e` environment secrets and ensure the environment is restricted to `develop`.        |
+| `No finished internal EAS build matches native fingerprint` | The PR changed native code or the internal dev client expired. Run/dispatch `mobile-internal-build.yml`, wait for the internal build, then re-dispatch manual PR/branch E2E. `pr-e2e.yml` never builds EAS. |
+| Mobile run says the BrowserStack app is expired/missing     | The provider adapter re-uploads the binary when the cache/upload is expired. Confirm the fingerprint step passed and `BrowserStackLocal` downloaded; otherwise re-run after checking provider limits.       |
+| `pr-e2e` environment waiting/blocked                        | The protected environment must allow `develop`. Confirm its deployment branch policy and secret names; never broaden it to feature branches or forks.                                                       |
+| Sticky comment says **Stale result**                        | The PR head moved after the run started. Re-dispatch after the latest push; the stale comment reports the commit that was actually tested.                                                                  |
+| Demo link points at Actions artifacts                       | `PR_E2E_DEMO_PUBLISHER_URL`/`PR_E2E_DEMO_PUBLISHER_TOKEN` are unset or the optional publisher failed; download `pr-e2e-report` from the workflow run.                                                       |
+| Report normalization failed                                 | Check the `pr-e2e-run` artifact and run logs for `normalize.log`; report fragments follow plan 02 and must be valid JSON.                                                                                   |
+| Branch protection still requires `/test`                    | Expected: manual PR/branch E2E is on-demand verification only and never replaces the deploy smoke gate.                                                                                                     |

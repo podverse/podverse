@@ -266,7 +266,7 @@ test('builds a sanitized demo bundle with copied screenshots/videos and artifact
     prNumber: 77,
     runId: '200',
     runUrl: 'https://github.com/podverse/podverse/actions/runs/200',
-    workflow: 'PR E2E',
+    workflow: 'Manual PR/branch E2E',
     publisherUrl: '',
     publisherToken: '',
   });
