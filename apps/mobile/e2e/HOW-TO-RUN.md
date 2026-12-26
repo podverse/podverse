@@ -883,3 +883,37 @@ Read the **failed slot** HTML (error banner + ❌ screenshot) before changing ap
 
 More context (device names, flow naming): [README.md](./README.md). Environment and seed
 contract: [TEST-ENV.md](./TEST-ENV.md).
+
+## Cloud BrowserStack runs
+
+Use this checklist for a BrowserStack device-cloud spike or CI run; full details live in the
+org-shared device-cloud plan/docs and `.agents/skills/mobile-cloud-device/SKILL.md`.
+
+- **Internal iOS build prerequisites:** EAS `.next` `internal` needs existing distribution
+  certificate + internal/ad-hoc provisioning profiles for `PodverseNext` and `ImageNotification`
+  **and at least one registered Apple device**. If EAS reports no registered devices, register
+  one real device via `eas device:create` (Website flow), install its downloaded profile on that
+  phone, and finish. Do not install the EAS build or scan its QR on that phone; BrowserStack
+  re-signs the uploaded `.ipa` for its own devices, so no BrowserStack UDID is needed. Reuse the
+  distribution certificate/profiles; answer encryption **yes**, `expo-updates` **no**, Apple
+  login **yes**; expect a failed credential attempt to still increment the remote build number.
+- **Internal ATS:** `EAS_BUILD_PROFILE=internal` adds `NSExceptionDomains` for `bs-local.com` in
+  `app.config.ts`; beta/production keep `NSAllowsLocalNetworking` only. Without it, iOS rejects
+  `http://bs-local.com:8081` (Metro) and `:4230` (API) with `NSURLErrorDomain -1022`.
+- **Start the full host stack even for `hello-world`:** `npm run mobile:e2e:api:bg`,
+  `npm run mobile:e2e:test-assets:bg`, then Metro with
+  `EXPO_PUBLIC_MOBILE_API_BASE_URL_IOS` and `..._ANDROID` set to
+  `http://bs-local.com:4230/api/v2`. A missing API logs a console error whose dev LogBox toast
+  covers the tab bar and can swallow the first tab tap.
+- **One tunnel:** `BrowserStackLocal --local-identifier podverse-spike` through OpenBao-loaded
+  credentials (`bao login -no-print`, never print/paste tokens). Tear down tunnel, Metro, API,
+  and test-assets after the run.
+- **iOS Dev Client flow:** a fresh install shows Expo Dev Launcher onboarding (`Finding Dev
+Servers` → `Next` → optional `Allow` → `Done`) handled by
+  `shared/connect-dev-client-launcher.yaml`; if no tunnel URL is discovered, `Enter URL manually`
+  expands the URL field centered at `50%,42%` on the 402×874 iPhone target, then wait for
+  `Connect` enabled and tap it.
+- **Artifacts:** use session JSON URLs (`commands_log` `/commandslogs`, `maestro_commands`
+  `/commandlogs`, `device_log` `/devicelogs`, `maestro_log` `/maestrologs`); `network_log` 400
+  `BROWSERSTACK_NETWORK_LOGS_NOT_CAPTURED` is expected without app network-log config; only
+  request `crash_logs` when `crash_logs_count > 0`.
