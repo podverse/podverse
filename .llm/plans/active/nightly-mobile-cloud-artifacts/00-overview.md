@@ -68,8 +68,8 @@ File a GitHub issue before the first product edit and land the implementation on
 
 ## Handoff
 
-- **Done:** Implemented the `--artifact-mode failures-only|all` policy, bounded-concurrency artifact downloads, nightly harness default `failures-only` (with `DEVICE_CLOUD_ARTIFACT_MODE=all` override), and unit tests in [PR #1148](https://github.com/podverse/podverse/pull/1148) on `chore/nightly-mobile-cloud-artifacts`.
-- **Next agent work:** None in this plan draft; follow-up lives in PR #1148. After the next nightly run, compare artifact size and runtime with baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304).
+- **Done:** Merged the `--artifact-mode failures-only|all` policy, bounded-concurrency artifact downloads, nightly harness default `failures-only` (with `DEVICE_CLOUD_ARTIFACT_MODE=all` override), and unit tests in [PR #1148](https://github.com/podverse/podverse/pull/1148) on `develop` (merge commit [6c8f7a644](https://github.com/podverse/podverse/commit/6c8f7a644ea71ee3ac30f61de4072e17778d09f8)). Closed issue [#1145](https://github.com/podverse/podverse/issues/1145) with the merged summary.
+- **Next agent work:** None in this plan draft. After the next nightly run, compare artifact size and duration with baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304).
 - **Operator decisions:** Whether to raise `mobile-cloud.strategy.max-parallel` from 1 to 2 based on verified BrowserStack capacity.
 - **Operator actions:** Check `teamMaxAllowed` from `provider.getPlan()` / `/app-automate/plan.json` with BrowserStack credentials. If `>= 3`, raise `mobile-cloud.strategy.max-parallel` to `2` in `.github/workflows/nightly-e2e.yml`, keeping at least one parallel free for local opt-in runs. Then confirm the next nightly artifact size and transfer time.
-- **Open questions and blockers:** Implementation [PR #1148](https://github.com/podverse/podverse/pull/1148) is open. Workflow parallelization is blocked only on live BrowserStack plan verification; this plan-only draft PR stays draft and is never merged.
+- **Open questions and blockers:** Implementation [PR #1148](https://github.com/podverse/podverse/pull/1148) is merged. Workflow parallelization is blocked only on live BrowserStack plan verification; this plan-only draft PR stays draft and is never merged.
