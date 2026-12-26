@@ -98,12 +98,15 @@ jobs:
           OPENBAO_ADDR: ${{ vars.OPENBAO_ADDR }}
           OPENBAO_ROLE: ${{ vars.OPENBAO_MOBILE_INTERNAL_BUILD_ROLE || vars.OPENBAO_ROLE }}
           OPENBAO_AUDIENCE: ${{ vars.OPENBAO_AUDIENCE }}
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EAS_CLI_VERSION: "28.5.0"
           REQUESTED_PLATFORM: ${{ inputs.platform || 'both' }}
           FORCE_BUILD: ${{ inputs.force || 'false' }}
         run: |
           set -euo pipefail
+          if [ -z "${OPENBAO_ADDR:-}" ] || [ -z "${OPENBAO_ROLE:-}" ]; then
+            echo "OPENBAO_ADDR and OPENBAO_ROLE must be configured (OpenBao OIDC is required; GitHub secret fallback is retired)." >&2
+            exit 1
+          fi
           ROOT="$PWD"
           mkdir -p .artifacts/internal-build
           echo '[]' > .artifacts/internal-build/platforms.json
@@ -313,9 +316,12 @@ jobs:
         env:
           PLATFORM: ${{ matrix.platform }}
           FINGERPRINT: ${{ matrix.fingerprint }}
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           set -euo pipefail
+          if [ -z "${OPENBAO_ADDR:-}" ] || [ -z "${OPENBAO_ROLE:-}" ]; then
+            echo "OPENBAO_ADDR and OPENBAO_ROLE must be configured (OpenBao OIDC is required; GitHub secret fallback is retired)." >&2
+            exit 1
+          fi
           ROOT="$PWD"
           mkdir -p .artifacts/internal-build
           (
