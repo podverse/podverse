@@ -8,10 +8,10 @@ import { fileURLToPath } from 'node:url';
 
 import {
   ALLOWED_REPO_PERMISSIONS,
-  authorizePrE2E,
-  evaluatePrE2EInvocation,
+  authorizeOnDemandE2E,
+  evaluateOnDemandE2EInvocation,
   helpText,
-  parsePrE2eComment,
+  parseOnDemandE2EComment,
 } from './on-demand-e2e-command.mjs';
 
 const SCRIPT_PATH = path.join(
@@ -20,13 +20,13 @@ const SCRIPT_PATH = path.join(
 );
 
 test('parses whole trimmed plan and auto commands', () => {
-  assert.deepEqual(parsePrE2eComment('  /e2e plan  '), {
+  assert.deepEqual(parseOnDemandE2EComment('  /e2e plan  '), {
     ok: true,
     command: 'plan',
     explicit: null,
     explicitTokens: null,
   });
-  assert.deepEqual(parsePrE2eComment('/e2e   auto'), {
+  assert.deepEqual(parseOnDemandE2EComment('/e2e   auto'), {
     ok: true,
     command: 'auto',
     explicit: null,
@@ -35,7 +35,7 @@ test('parses whole trimmed plan and auto commands', () => {
 });
 
 test('parses narrow explicit web, management-web, and mobile selectors', () => {
-  assert.deepEqual(parsePrE2eComment('/e2e web apps/web/e2e/smoke.spec.ts'), {
+  assert.deepEqual(parseOnDemandE2EComment('/e2e web apps/web/e2e/smoke.spec.ts'), {
     ok: true,
     command: 'explicit',
     explicit: {
@@ -47,7 +47,7 @@ test('parses narrow explicit web, management-web, and mobile selectors', () => {
   });
 
   assert.deepEqual(
-    parsePrE2eComment(
+    parseOnDemandE2EComment(
       '/e2e management-web apps/management-web/e2e/smoke.spec.ts apps/management-web/e2e/admins-list.spec.ts'
     ).explicit,
     {
@@ -60,17 +60,20 @@ test('parses narrow explicit web, management-web, and mobile selectors', () => {
     }
   );
 
-  assert.deepEqual(parsePrE2eComment('/e2e mobile ios hello-world api-health').explicit, {
+  assert.deepEqual(parseOnDemandE2EComment('/e2e mobile ios hello-world api-health').explicit, {
     suite: 'mobile',
     platform: 'ios',
     selectors: ['hello-world', 'api-health'],
   });
 
-  assert.deepEqual(parsePrE2eComment('/e2e mobile android hello-world hello-world').explicit, {
-    suite: 'mobile',
-    platform: 'android',
-    selectors: ['hello-world'],
-  });
+  assert.deepEqual(
+    parseOnDemandE2EComment('/e2e mobile android hello-world hello-world').explicit,
+    {
+      suite: 'mobile',
+      platform: 'android',
+      selectors: ['hello-world'],
+    }
+  );
 });
 
 test('rejects unknown, malformed, extra, and unsafe comment forms', () => {
@@ -102,40 +105,43 @@ test('rejects unknown, malformed, extra, and unsafe comment forms', () => {
     [`/e2e plan ${Array.from({ length: 15 }, () => 'extra').join(' ')}`, 'too-many-tokens'],
   ];
   for (const [comment, reason] of cases) {
-    const result = parsePrE2eComment(comment);
+    const result = parseOnDemandE2EComment(comment);
     assert.equal(result.ok, false, `expected rejection: ${JSON.stringify(comment)}`);
     assert.equal(result.reason, reason, `comment: ${JSON.stringify(comment)}`);
   }
-  assert.equal(parsePrE2eComment(null).reason, 'invalid-input');
+  assert.equal(parseOnDemandE2EComment(null).reason, 'invalid-input');
 });
 
 test('authorizes only same-repo active org members with admin, maintain, or write permission', () => {
   for (const permission of ALLOWED_REPO_PERMISSIONS) {
-    const result = authorizePrE2E({ sameRepo: true, orgTeamActive: true, permission });
+    const result = authorizeOnDemandE2E({ sameRepo: true, orgTeamActive: true, permission });
     assert.equal(result.allowed, true);
     assert.equal(result.reason, 'authorized');
   }
 
-  assert.deepEqual(authorizePrE2E({ sameRepo: false, orgTeamActive: true, permission: 'write' }), {
-    allowed: false,
-    reason: 'fork-pr',
-    message: 'On-demand /e2e runs require a same-repo PR branch.',
-  });
+  assert.deepEqual(
+    authorizeOnDemandE2E({ sameRepo: false, orgTeamActive: true, permission: 'write' }),
+    {
+      allowed: false,
+      reason: 'fork-pr',
+      message: 'On-demand /e2e runs require a same-repo PR branch.',
+    }
+  );
   assert.equal(
-    authorizePrE2E({ sameRepo: true, orgTeamActive: false, permission: 'admin' }).reason,
+    authorizeOnDemandE2E({ sameRepo: true, orgTeamActive: false, permission: 'admin' }).reason,
     'org-team-membership'
   );
   for (const permission of ['read', 'none', 'triage', undefined]) {
     assert.equal(
-      authorizePrE2E({ sameRepo: true, orgTeamActive: true, permission }).reason,
+      authorizeOnDemandE2E({ sameRepo: true, orgTeamActive: true, permission }).reason,
       'repo-permission'
     );
   }
-  assert.equal(authorizePrE2E().reason, 'fork-pr');
+  assert.equal(authorizeOnDemandE2E().reason, 'fork-pr');
 });
 
-test('evaluatePrE2EInvocation separates grammar rejection from authorization rejection', () => {
-  const invalid = evaluatePrE2EInvocation({
+test('evaluateOnDemandE2EInvocation separates grammar rejection from authorization rejection', () => {
+  const invalid = evaluateOnDemandE2EInvocation({
     commentBody: '/e2e full',
     sameRepo: true,
     orgTeamActive: true,
@@ -146,7 +152,7 @@ test('evaluatePrE2EInvocation separates grammar rejection from authorization rej
   assert.equal(invalid.parsed.reason, 'unknown-command');
   assert.equal(invalid.auth, null);
 
-  const unauthorized = evaluatePrE2EInvocation({
+  const unauthorized = evaluateOnDemandE2EInvocation({
     commentBody: '/e2e plan',
     sameRepo: false,
     orgTeamActive: true,
@@ -156,7 +162,7 @@ test('evaluatePrE2EInvocation separates grammar rejection from authorization rej
   assert.equal(unauthorized.stage, 'authorize');
   assert.equal(unauthorized.auth.reason, 'fork-pr');
 
-  const allowed = evaluatePrE2EInvocation({
+  const allowed = evaluateOnDemandE2EInvocation({
     commentBody: '/e2e plan',
     sameRepo: true,
     orgTeamActive: true,

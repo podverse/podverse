@@ -47,7 +47,7 @@ function validateSpecPath(suite, spec) {
   return null;
 }
 
-export function parsePrE2eComment(rawComment) {
+export function parseOnDemandE2EComment(rawComment) {
   if (typeof rawComment !== 'string') {
     return rejected('invalid-input', 'Comment body must be a string.');
   }
@@ -137,7 +137,7 @@ export function parsePrE2eComment(rawComment) {
   );
 }
 
-export function authorizePrE2E({ sameRepo, orgTeamActive, permission } = {}) {
+export function authorizeOnDemandE2E({ sameRepo, orgTeamActive, permission } = {}) {
   if (sameRepo !== true) {
     return {
       allowed: false,
@@ -166,12 +166,17 @@ export function authorizePrE2E({ sameRepo, orgTeamActive, permission } = {}) {
   };
 }
 
-export function evaluatePrE2EInvocation({ commentBody, sameRepo, orgTeamActive, permission } = {}) {
-  const parsed = parsePrE2eComment(commentBody);
+export function evaluateOnDemandE2EInvocation({
+  commentBody,
+  sameRepo,
+  orgTeamActive,
+  permission,
+} = {}) {
+  const parsed = parseOnDemandE2EComment(commentBody);
   if (!parsed.ok) {
     return { run: false, stage: 'parse', parsed, auth: null };
   }
-  const auth = authorizePrE2E({ sameRepo, orgTeamActive, permission });
+  const auth = authorizeOnDemandE2E({ sameRepo, orgTeamActive, permission });
   if (!auth.allowed) {
     return { run: false, stage: 'authorize', parsed, auth };
   }
@@ -248,7 +253,7 @@ export function runCli(argv) {
         throw new Error(`Unknown argument: ${arg}`);
       }
     }
-    const result = parsePrE2eComment(readCommentSource(comment, commentFile));
+    const result = parseOnDemandE2EComment(readCommentSource(comment, commentFile));
     return {
       exitCode: result.ok ? 0 : 1,
       output: `${JSON.stringify(result, null, 2)}\n`,
@@ -274,7 +279,7 @@ export function runCli(argv) {
         throw new Error(`Unknown argument: ${arg}`);
       }
     }
-    const result = authorizePrE2E({ sameRepo, orgTeamActive, permission });
+    const result = authorizeOnDemandE2E({ sameRepo, orgTeamActive, permission });
     const output = actor ? { ...result, actor } : result;
     return {
       exitCode: result.allowed ? 0 : 1,

@@ -3,8 +3,8 @@ import { test } from 'node:test';
 
 import {
   buildCommentBody,
+  OnDemandE2ECommentError,
   postStickyComment,
-  PrE2ECommentError,
   STICKY_MARKER,
 } from './on-demand-e2e-comment.mjs';
 
@@ -367,7 +367,7 @@ test('detects a moved PR head and marks the posted comment stale', async () => {
 test('validates sticky comment inputs and surfaces safe API errors', async () => {
   await assert.rejects(
     () => postStickyComment({ repo: 'bad', prNumber: 1, token: TOKEN, result: makeResult() }),
-    PrE2ECommentError
+    OnDemandE2ECommentError
   );
   await assert.rejects(
     () => postStickyComment({ repo: REPO, prNumber: 0, token: TOKEN, result: makeResult() }),

@@ -292,7 +292,7 @@ start cloud runs for unchanged, docs-only, or pure local iteration.
   week of stable cloud mobile smoke runs. Until then `/test` and publish/promotion gates stay
   on the Linux smoke suite unchanged; a cloud outage is an infra handoff, not a product bug.
 - Plan 08b's on-demand E2E chooses the same `device-cloud.mjs` interface and manifest
-  targets; manual PR runs never replace scheduled nightly or the deploy smoke gate.
+  targets; manual On-demand E2E runs never replace scheduled nightly or the deploy smoke gate.
 - After a manual dispatch, download and inspect the normalized summary:
 
 ```bash
