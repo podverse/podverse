@@ -109,8 +109,9 @@ OpenBao does not satisfy completion. Never commit or print secret values.
 - Signature: dedicated test keystore, v2 + v3, v1 false; public signer SHA-256 in the job summary.
 - Dependency scan: forbidden none; noted `com.android.installreferrer:installreferrer:2.2`;
   prebuilt Expo Maven repos 20.
-- Staging enablement result: pending operator confirmation that about 12 minutes per alpha is
-  acceptable and second-run EAS check; `FOSS_ANDROID_TEST_APK_ENABLED` is currently on.
+- Staging enablement update (2026-12-25): the automatic staging FOSS job and
+  `FOSS_ANDROID_TEST_APK_ENABLED` were retired; the manual internal workflow is the only
+  pre-public APK cut.
 - Operator verified on 2026-12-25: installed `podverse-foss-arm64-v8a.apk` from release
   `5.6.0-staging.44` on an Android device and smoke tests passed.
 - Manual internal workflow verified on 2026-12-25: run `51854490665` on `develop` succeeded;
@@ -132,12 +133,56 @@ OpenBao does not satisfy completion. Never commit or print secret values.
 - [ ] Delete GitHub Actions secrets `FOSS_ANDROID_TEST_KEYSTORE_BASE64`,
   `FOSS_ANDROID_TEST_KEYSTORE_PASSWORD`, and `FOSS_ANDROID_TEST_KEY_PASSWORD`, and variable
   `FOSS_ANDROID_TEST_KEY_ALIAS` (after internal testing ends).
-- [ ] Discard the local test keystore files under `~/.config/podverse/foss-android-test/`.
+- [ ] Discard the local test keystore files under `~/.config/podverse/foss-android-test/`
+  (`keystore.jks`, `keystore.b64`, `storepass.txt`, `keypass.txt`, `fingerprint-sha256.txt`).
 - [ ] Delete the dedicated `foss-internal` test prerelease (or any test release tags) and confirm
   no test-key-signed APK is treated as a release artifact; public release uses the release key
   and OpenBao path.
-- [ ] Remove or repurpose the manual internal test workflow once the public FOSS build flow
-  exists.
+- [ ] Remove or repurpose the manual internal test workflow
+  `.github/workflows/publish-foss-apk.yml` once the public FOSS build flow exists, and update
+  `apps/mobile/fdroid/README.md` ("Manual Internal GitHub Build (Test-Only)") and
+  `.cursor/rules/mobile-store-builds-on-demand.mdc` ("Free-software APK exception") so they no
+  longer document test-only secrets/variables or the test prerelease.
+
+### Pre-public cleanup dry run (2026-12-25, read-only; no destructive actions run)
+
+Observed on 2026-12-25:
+
+- Present: repo secrets `FOSS_ANDROID_TEST_KEYSTORE_BASE64`,
+  `FOSS_ANDROID_TEST_KEYSTORE_PASSWORD`, and `FOSS_ANDROID_TEST_KEY_PASSWORD`; repo variable
+  `FOSS_ANDROID_TEST_KEY_ALIAS`; repo variables `FOSS_ANDROID_API_BASE_URL` and
+  `FOSS_ANDROID_WEB_BASE_URL` (still needed for internal manual builds); local files under
+  `~/.config/podverse/foss-android-test/`; prerelease `foss-internal` with asset
+  `podverse-foss-arm64-v8a.apk`; workflow `.github/workflows/publish-foss-apk.yml` on `develop`
+  only (absent on `main`; last run `51854490665` succeeded).
+- Already clear: `FOSS_ANDROID_TEST_APK_ENABLED` is absent; no GitHub environments exist;
+  releases `5.6.0-staging.44`, `.45`, and `.46` carry no test APK assets; no other release
+  carries `podverse-foss-arm64-v8a.apk`.
+
+Read-only check commands:
+
+```bash
+gh secret list --repo podverse/podverse --json name --jq '.[].name | select(startswith("FOSS_ANDROID_TEST_"))'
+gh variable list --repo podverse/podverse --json name --jq '.[].name | select(startswith("FOSS_ANDROID"))'
+gh api repos/podverse/podverse/environments --jq '[.environments[].name] | join(", ")'
+gh release view foss-internal --repo podverse/podverse --json tagName,name,isPrerelease,targetCommitish,url,assets --jq '{tagName,name,isPrerelease,targetCommitish,url,assets:[.assets[].name]}'
+gh run list --repo podverse/podverse --workflow publish-foss-apk.yml --limit 5 --json databaseId,headBranch,event,status,conclusion,createdAt
+gh api "repos/podverse/podverse/contents/.github/workflows/publish-foss-apk.yml?ref=develop" --jq '.name'
+for tag in 5.6.0-staging.44 5.6.0-staging.45 5.6.0-staging.46; do gh release view "$tag" --repo podverse/podverse --json tagName,assets --jq '{tagName,assets:[.assets[].name]}'; done
+find "$HOME/.config/podverse/foss-android-test" -maxdepth 1 -type f -print
+```
+
+Operator-only cleanup commands — **not run; do not run until internal testing ends and the
+public FOSS flow supersedes the test workflow**:
+
+```bash
+gh secret delete FOSS_ANDROID_TEST_KEYSTORE_BASE64 --repo podverse/podverse
+gh secret delete FOSS_ANDROID_TEST_KEYSTORE_PASSWORD --repo podverse/podverse
+gh secret delete FOSS_ANDROID_TEST_KEY_PASSWORD --repo podverse/podverse
+gh variable delete FOSS_ANDROID_TEST_KEY_ALIAS --repo podverse/podverse
+rm -rf "$HOME/.config/podverse/foss-android-test"
+gh release delete foss-internal --repo podverse/podverse --cleanup-tag --yes
+```
 
 ## Handoff
 
@@ -150,16 +195,17 @@ OpenBao does not satisfy completion. Never commit or print secret values.
   2026-12-25 internal/public build-target distinction, manual-only FOSS workflow
   (`.github/workflows/publish-foss-apk.yml`, PR #1076), and pre-public cleanup checklist
   recorded. Manual internal workflow verified 2026-12-25 (run `51854490665`): artifact and
-  `foss-internal` release asset both produced.
+  `foss-internal` release asset both produced. Pre-public cleanup dry run recorded 2026-12-25
+  (names only; no destructive actions run).
 - **Next agent work:** None while deferred; internal manual workflow is working. Public/F-Droid/
   main-release work stays deferred until the public gate opens.
 - **Operator decisions:** none now; decide later when public FOSS build configuration is ready to
   enable the `public` target.
 - **Operator actions:** Complete the remaining pre-public cleanup checklist before public release
   (test secrets, test key alias, local test keystore, `foss-internal` prerelease, internal test
-  workflow). Public release still requires the stable iOS and Google Play beta gate, a clean
-  recipe/drift scan, the release keystore and OpenBao KV verification, wall-time measurement,
-  and post-release device verification.
+  workflow, and docs/rule updates). Public release still requires the stable iOS and Google Play
+  beta gate, a clean recipe/drift scan, the release keystore and OpenBao KV verification,
+  wall-time measurement, and post-release device verification.
 - **Open questions and blockers:** Public start gate (stable iOS and Google Play beta exists)
   remains closed; public FOSS target/config pending; OpenBao is not verified live/available/
   functional through the signing path; release signing key does not exist yet; recipe/scan

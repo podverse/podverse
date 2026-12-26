@@ -101,12 +101,12 @@ an open operator decision in `foss-apk-release-deferred`.
   keystore created outside git and test secrets/variables set. First pre-public workflow
   succeeded 2026-12-25 on release `5.6.0-staging.44`; operator installed the APK on an Android
   device and smoke tests passed.
-- **Next agent work:** None in this key plan until the operator confirms the second staging run
-  and staging enablement; release key creation waits for a public lane.
-- **Operator decisions:** Decide whether to keep `FOSS_ANDROID_TEST_APK_ENABLED` on for every
-  staging alpha (~12m job) or disable it until needed.
-- **Operator actions:** Confirm a second staging run does not start EAS. Remove test artifacts and
-  disable/clean up test secrets before public release. For public/F-Droid release, retain the
+- **Next agent work:** None in this key plan until a public lane exists; release key creation
+  waits for a public lane. Pre-public cleanup uses the checklist in `foss-apk-release-deferred`.
+- **Operator decisions:** none now; decide later when public FOSS build configuration is ready
+  for the release key/public lane.
+- **Operator actions:** Complete the remaining pre-public cleanup checklist in
+  `foss-apk-release-deferred` before public release. For public/F-Droid release, retain the
   prior steps: generate the release keystore and passwords; keep the primary and offline
   encrypted backup outside git; populate OpenBao KV (and transitional
   `FOSS_ANDROID_KEYSTORE_BASE64`, `FOSS_ANDROID_KEYSTORE_PASSWORD`, and
@@ -116,9 +116,9 @@ an open operator decision in `foss-apk-release-deferred`.
   fdroid/admin 665 adding our certificate; and make OpenBao live, available, and functional and
   verify the signing secret path loads through OpenBao with short-lived access.
 - **Open questions and blockers:** Public start gate (stable iOS and Google Play beta exists;
-  lane chosen); second-run EAS check and staging-enablement decision pending; release signing
-  key does not exist yet; OpenBao is not verified live/available/functional through the signing
-  path; plan-only draft PR #1036 stays draft and is never merged.
+  lane chosen); release signing key does not exist yet; OpenBao is not verified
+  live/available/functional through the signing path; plan-only draft PR #1036 stays draft and
+  is never merged.
 
 ## Sources
 
