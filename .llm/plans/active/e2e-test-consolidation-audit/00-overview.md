@@ -1,5 +1,11 @@
 # Plan: Audit and consolidate redundant web Playwright specs and mobile Maestro flows
 
+## **Expected Savings: ~20–40% faster mobile cloud (~30–60 min saved per platform from fewer cold starts) + ~15–30% faster web Playwright (less retry/duplication overhead)**
+
+## Implementation PR requirement
+
+When opening or summarizing the audit summary and any follow-up implementation PR(s), include a **large bold heading** (e.g., `## **Expected Savings: ...**`) near the top summarizing the concrete expected before/after savings (minutes saved, percentage/multiplier speedup, flows/specs consolidated) so the operator does not miss it.
+
 ## Gate
 
 **Unblocked (2026-12-26):** Ready for audit now. Nightly E2E [run 52018064551](https://github.com/podverse/podverse/actions/runs/52018064551) was cancelled so we can land these cleanup and efficiency improvements before the next full nightly run. Use the completed full baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304) (`nightly-web-api`, `nightly-mobile-ios`, `nightly-mobile-android`, `nightly-report`) for per-spec and per-flow duration, failure, retry, and skip data.
