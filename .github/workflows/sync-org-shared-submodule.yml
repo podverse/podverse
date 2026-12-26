@@ -30,7 +30,7 @@ jobs:
     uses: podverse/org-shared/.github/workflows/sync-org-shared-submodule.yml@main
     with:
       base_branch: develop
-      dry_run: ${{ inputs.dry_run == true }}
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
     secrets:
       app_id: ${{ secrets.APP_ID }}
       app_private_key: ${{ secrets.APP_PRIVATE_KEY }}
