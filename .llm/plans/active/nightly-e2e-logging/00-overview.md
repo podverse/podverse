@@ -17,6 +17,11 @@ File a GitHub issue before the first product edit and land the implementation on
 - **Silence bulky passing output** in the Actions console while preserving full logs in `.artifacts/nightly/.../logs/*.log`.
 - **Reliably surface failures** with concise `::error::` annotations and a short failure list at the end of each stage.
 
+## Settled decisions (2026-12-26)
+
+- **Passing suite verbosity:** Print a concise **1-line summary** per passing suite (`PASS | <suite> | <counts> | <duration>`) in the main Actions console (silence bulky passing output while keeping full raw logs in `.artifacts/nightly/.../logs/*.log`). On failure, emit `::error::` annotations and print the failure tail/summary.
+- **Device-cloud heartbeat:** Emit stage transitions + a 1-line heartbeat every 60–120s during `pollBuild()`, and replace the raw ~3,000-line JSON stdout dump with a compact summary + failed flow list.
+
 ## Scope and files
 
 - `scripts/ci/device-cloud.mjs`
