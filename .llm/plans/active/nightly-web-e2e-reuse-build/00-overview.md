@@ -1,5 +1,11 @@
 # Plan: Reuse single build across Playwright E2E variants
 
+## **Expected Savings: ~10–20 minutes saved per nightly run (~15–25% faster `web-api` / ~8–10x fewer redundant builds)**
+
+## Implementation PR requirement
+
+When opening or summarizing the implementation PR, include a **large bold heading** (e.g., `## **Expected Savings: ...**`) near the top summarizing the concrete expected before/after savings (minutes saved, percentage speedup, redundant builds eliminated) so the operator does not miss it.
+
 ## Gate
 
 **Unblocked (2026-12-26):** Ready for implementation now. Nightly E2E [run 52018064551](https://github.com/podverse/podverse/actions/runs/52018064551) was cancelled so we can land these efficiency improvements before the next full nightly run. Use completed full baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304) for timing comparison.
