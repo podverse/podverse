@@ -57,11 +57,39 @@ run_logged() {
   local name="$1"
   shift
   local log_file="$LOG_DIR/${name}.log"
-  echo "--- ${name}"
+  local started elapsed rc
+  started="$(date +%s)"
+  printf '[%s UTC] Starting %s\n' "$(date -u +%H:%M:%S)" "$name"
   ("$@") 2>&1 | tee "$log_file"
-  local rc=${PIPESTATUS[0]}
+  rc=${PIPESTATUS[0]}
+  elapsed=$(($(date +%s) - started))
   if [[ "$rc" -ne 0 ]]; then
+    printf 'FAIL | %s | %ss\n' "$name" "$elapsed" >&2
+    printf '::error title=%s::%s failed (exit %s); full log: %s\n' \
+      "$name" "$name" "$rc" "${log_file#"$REPO_ROOT"/}" >&2
     echo "--- ${name} failed (exit ${rc}); log: ${log_file#"$REPO_ROOT"/}" >&2
+  fi
+  return "$rc"
+}
+
+run_grouped() {
+  local name="$1"
+  shift
+  local log_file="$LOG_DIR/${name}.log"
+  local started elapsed rc
+  started="$(date +%s)"
+  printf '[%s UTC] Starting %s\n' "$(date -u +%H:%M:%S)" "$name"
+  printf '::group::%s\n' "$name"
+  ("$@") 2>&1 | tee "$log_file"
+  rc=${PIPESTATUS[0]}
+  printf '::endgroup::\n'
+  elapsed=$(($(date +%s) - started))
+  if [[ "$rc" -eq 0 ]]; then
+    printf 'PASS | %s | setup | %ss\n' "$name" "$elapsed"
+  else
+    printf 'FAIL | %s | setup | %ss\n' "$name" "$elapsed" >&2
+    printf '::error title=%s::%s failed (exit %s); full log: %s\n' \
+      "$name" "$name" "$rc" "${log_file#"$REPO_ROOT"/}" >&2
   fi
   return "$rc"
 }
@@ -172,10 +200,10 @@ wait_for_metro() {
 }
 
 start_services() {
-  run_logged "deps" make mobile_e2e_deps || return 1
-  run_logged "seed" make mobile_e2e_seed || return 1
-  run_logged "mobile-api" npm run mobile:e2e:api:bg || return 1
-  run_logged "mobile-test-assets" npm run mobile:e2e:test-assets:bg || return 1
+  run_grouped "deps" make mobile_e2e_deps || return 1
+  run_grouped "seed" make mobile_e2e_seed || return 1
+  run_grouped "mobile-api" npm run mobile:e2e:api:bg || return 1
+  run_grouped "mobile-test-assets" npm run mobile:e2e:test-assets:bg || return 1
 
   echo "--- mobile-metro"
   nohup env EXPO_NO_METRO_LAZY=1 \
@@ -291,6 +319,7 @@ run_device_cloud() {
     --tunnel-binary "$BROWSERSTACK_LOCAL_BINARY" --project "$PROJECT" \
     --timeout "TIMEOUT_SLOWEST=${TIMEOUT_SLOWEST}" \
     --output-dir "$ARTIFACT_DIR" --poll-interval-ms "${DEVICE_CLOUD_POLL_INTERVAL_MS:-15000}" \
+    --heartbeat-interval-ms "${DEVICE_CLOUD_HEARTBEAT_INTERVAL_MS:-60000}" \
     --timeout-ms "${DEVICE_CLOUD_RUN_TIMEOUT_MS:-14400000}" || rc=$?
   if [[ "$rc" -ne 0 ]]; then
     OVERALL_RC=1
