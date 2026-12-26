@@ -8,6 +8,9 @@ documented in [SMOKE-GATE.md](/docs/testing/SMOKE-GATE.md).
 - Workflow: `.github/workflows/nightly-e2e.yml`
 - Change gate: `scripts/ci/nightly-change-gate.mjs` (fixture tests:
   `scripts/ci/nightly-change-gate.test.mjs`)
+- Device-cloud adapter: `scripts/ci/device-cloud.mjs`,
+  `scripts/ci/providers/browserstack.mjs`, and `scripts/ci/device-cloud-manifest.json`
+  (tests: `scripts/ci/device-cloud.test.mjs`, `scripts/ci/providers/browserstack.test.mjs`)
 - Report contract: [TEST-REPORT-SCHEMA.md](/org-shared/docs/testing/TEST-REPORT-SCHEMA.md) and
   [TEST-REPORTING.md](/org-shared/docs/testing/TEST-REPORTING.md)
 
@@ -75,15 +78,33 @@ Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
      writes a `playwright.json` sidecar for the normalizer;
    - logs, HTML/JSON reports, and the fragment manifest under
      `.artifacts/nightly/web-api`.
-3. **`mobile`** matrix (`mobile-ios`, `mobile-android`, one at a time) — runs on the self-hosted
-   macOS runner label `podverse-mobile-e2e`. `scripts/ci/run-nightly-mobile.sh` starts the
-   mobile E2E API, test-assets, and Metro E2E services, waits for health checks, ensures the
-   simulator/emulator and E2E build, runs
-   `npm run mobile:e2e:test:all -- --platform <platform>`, copies the HTML report and
-   failures, and always tears down via `scripts/ci/cleanup-nightly-services.sh` (processes and
-   test containers). The phone suites are the nightly default; tablet and credential-dependent
-   opt-in flows are not included.
-4. **`report`** — downloads all `nightly-*` artifacts (normalizing a single flattened artifact
+3. **`mobile`** matrix (`mobile-ios`, `mobile-android`, one at a time) — the self-hosted
+   fallback when the cloud runner is not enabled. It runs on the self-hosted macOS runner label
+   `podverse-mobile-e2e`. `scripts/ci/run-nightly-mobile.sh` starts the mobile E2E API,
+   test-assets, and Metro E2E services, waits for health checks, ensures the simulator/emulator
+   and E2E build, runs `npm run mobile:e2e:test:all -- --platform <platform>`, copies the HTML
+   report and failures, and always tears down via
+   `scripts/ci/cleanup-nightly-services.sh` (processes and test containers). The phone suites
+   are the nightly default; tablet and credential-dependent opt-in flows are not included.
+4. **`cloud-gate`** — runs before any cloud stack or provider call when the cloud runner is
+   selected. It uses the GitHub Actions API to check for an active `nightly-e2e.yml` or
+   `pr-e2e.yml` run, guarded by a repository-wide concurrency group so simultaneous triggers
+   cannot both pass. If another CI cloud run is active, the job writes `cloud-busy` to the job
+   summary and skips the cloud mobile matrix with zero BrowserStack calls. A busy check failure
+   fails closed rather than starting the provider.
+5. **`mobile-cloud`** matrix (`mobile-cloud-ios`, `mobile-cloud-android`, one at a time) — runs
+   on GitHub-hosted `ubuntu-latest` in the `nightly-e2e` environment when
+   `PODVERSE_MOBILE_E2E_CLOUD_ENABLED == 'true'` and the mobile change gate says mobile-relevant
+   paths changed since the last mobile run. `scripts/ci/run-nightly-mobile-cloud.sh` resolves the
+   native fingerprint and cached internal EAS binary, uploads the existing Maestro suite and
+   phone flows through the provider-neutral adapter, starts a disposable Postgres/API/
+   test-assets/Metro stack and a per-run `BrowserStackLocal` tunnel (`bs-local.com`), downloads
+   screenshots/video/logs, always tears services/containers/tunnel down, and uploads the same
+   `nightly-mobile-<platform>` artifact and `manifest.json` fragment layout as the fallback.
+   Metro runs with `EXPO_NO_METRO_LAZY=1`, API base URLs use
+   `http://bs-local.com:4230/api/v2`, and BrowserStack Maestro `TIMEOUT_SLOWEST` is raised to
+   `120000` through `setEnvVariables`.
+6. **`report`** — downloads all `nightly-*` artifacts (normalizing a single flattened artifact
    back into its named directory when only web/API ran), runs
    `org-shared/scripts/testing/test-report/normalize.mjs` with `--tier full` and the collected
    Playwright, Vitest, and mobile-failures adapters, writes `test-run-summary.json` and
@@ -91,6 +112,7 @@ Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
    `nightly-report` artifact with the normalized summary and `manifest.json` listing artifact
    names, paths, and fragment paths. The report job fails only when report generation itself
    fails; test failures show up as a red suite job/workflow and in the normalized summary.
+   `cloud-busy` skips the mobile fallback so it does not create a false product failure.
 
 GitHub Actions is canonical: raw reports, screenshots, and logs are artifact attachments (30-day
 retention), never committed to git. Report content is fixture-only public data; the normalizer
@@ -99,19 +121,22 @@ redacts secrets/tokens and bounds messages/stacks. Hermes triage (plan 06) reads
 
 Artifacts:
 
-| Artifact                 | Contents                                                         | Retention |
-| ------------------------ | ---------------------------------------------------------------- | --------- |
-| `nightly-web-api`        | Playwright HTML + `playwright.json`, Vitest JSON, logs, manifest | 30 days   |
-| `nightly-mobile-ios`     | Mobile HTML report, `failures.json`, logs, manifest              | 30 days   |
-| `nightly-mobile-android` | Mobile HTML report, `failures.json`, logs, manifest              | 30 days   |
-| `nightly-report`         | `test-run-summary.json`, `test-run-summary.md`, `manifest.json`  | 30 days   |
+| Artifact                 | Contents                                                                                   | Retention |
+| ------------------------ | ------------------------------------------------------------------------------------------ | --------- |
+| `nightly-web-api`        | Playwright HTML + `playwright.json`, Vitest JSON, logs, manifest                           | 30 days   |
+| `nightly-mobile-ios`     | Mobile HTML report, `failures.json`, logs, manifest (self-hosted or cloud + raw artifacts) | 30 days   |
+| `nightly-mobile-android` | Mobile HTML report, `failures.json`, logs, manifest (self-hosted or cloud + raw artifacts) | 30 days   |
+| `nightly-report`         | `test-run-summary.json`, `test-run-summary.md`, `manifest.json`                            | 30 days   |
 
 ## Local reproduction
 
 Run from the Podverse root. These mirror the nightly jobs without any workflow-only state.
 
 ```bash
-node --test scripts/ci/nightly-change-gate.test.mjs
+node --test \
+  scripts/ci/nightly-change-gate.test.mjs \
+  scripts/ci/device-cloud.test.mjs \
+  scripts/ci/providers/browserstack.test.mjs
 
 npm run test:unit
 npm --prefix apps/mobile run test
@@ -145,16 +170,107 @@ npm run mobile:e2e:test:all -- --platform android
 bash scripts/ci/cleanup-nightly-services.sh --scope mobile
 ```
 
+## Device-cloud mobile runs
+
+The cloud path is provider-neutral: workflows and report policy speak in suites, platforms,
+devices, flows, builds, sessions, artifacts, and summary fragments. Only
+`scripts/ci/providers/browserstack.mjs` knows BrowserStack env names, API payloads, statuses,
+plan shapes, artifact fields, and tunnel flags. `scripts/ci/device-cloud.mjs` exposes `plan`,
+`run`, `cancel`, `fetch`, `normalize`, and `check-busy`; `normalize` converts fixture responses
+to the shared report contract without a network call.
+
+### Selecting the cloud runner
+
+- Set repository variable `PODVERSE_MOBILE_E2E_CLOUD_ENABLED=true` to select the cloud mobile
+  matrix. `PODVERSE_MOBILE_E2E_ENABLED=true` remains the self-hosted fallback; cloud takes
+  precedence when both are set. With neither set, the guard skips mobile as
+  `mobile-runner-disabled` and web/API still runs.
+- Provider credentials load through the shared OpenBao wrapper
+  (`org-shared/scripts/testing/openbao-provider-wrapper.mjs`) from
+  `secret/ci/podverse/providers/browserstack` (`username` → `BROWSERSTACK_USERNAME`,
+  `access_key` → `BROWSERSTACK_ACCESS_KEY`). EAS uses `secret/ci/podverse/providers/expo` key
+  `token` → `EXPO_TOKEN`.
+- Set repository variables `OPENBAO_ADDR` and `OPENBAO_ROLE` (optional `OPENBAO_AUDIENCE`) for
+  GitHub OIDC loading. When `OPENBAO_ADDR` is unset, the wrapper uses the existing environment
+  as the transitional GitHub environment-secret fallback (`nightly-e2e` environment secrets
+  `BROWSERSTACK_USERNAME`, `BROWSERSTACK_ACCESS_KEY`, `EXPO_TOKEN`). Fallback-only operation
+  does not satisfy plan completion; OpenBao must be live, available, and functional with
+  real/staging OIDC verification.
+
+### Native fingerprint and app cache
+
+`mobile-cloud` computes the platform fingerprint with
+`eas fingerprint:generate --platform <platform> --build-profile internal --json
+--non-interactive` and reuses an internal dev-client binary only when its native fingerprint
+matches exactly. It first checks the cached BrowserStack app reference in
+`.artifacts/device-cloud/app-cache/<platform>.json` (restored/saved with `actions/cache`); a
+valid cache skips EAS download and BrowserStack upload until the upload expiry passes. On a
+cache miss it selects the newest finished `internal` EAS build with an exact fingerprint match
+and artifact, downloads it, and uploads it through `device-cloud run`; the returned app
+reference/expiry is cached for the next run. A missing or mismatched fingerprint fails with an
+explicit message telling the operator to run `mobile-internal-build.yml`; nightly never starts
+an EAS build and never silently tests stale native code.
+
+### Concurrency and cost
+
+- At most one active CI cloud E2E run across `nightly-e2e.yml` and `pr-e2e.yml`; `cloud-gate`
+  fails fast as `cloud-busy` (nightly) or updates the sticky PR comment (plan 08b) without
+  starting a stack or calling BrowserStack. The repository-wide `podverse-ci-device-cloud`
+  concurrency group closes the simultaneous-trigger race.
+- One platform at a time (`max-parallel: 1`) uses at most one BrowserStack parallel, reserving
+  slots for local opt-in runs. Local `device-cloud.mjs run --local-opt-in` checks the provider
+  plan before uploading and waits/retries up to 150 seconds before failing clearly if parallels
+  are busy.
+- Scheduled runs call BrowserStack only after the plan 04 mobile change gate selects mobile;
+  unchanged, docs-only, and web-only nights make zero provider calls. Manual dispatch remains
+  the explicit override and may target any ref.
+- Cloud outage/provider/start failures are classified as `infra` failures in the normalized
+  result (`errorType: infra`) instead of product test failures, so triage produces an infra
+  handoff.
+- A cloud render takes the same artifact layout and 30-day nightly retention; screenshots,
+  video, logs, and command logs are under `raw/flows/` in the `nightly-mobile-<platform>`
+  artifact. The adapter strips URL fragments and never logs credentials or raw provider bodies.
+
+## Internal dev-client build workflow
+
+`.github/workflows/mobile-internal-build.yml` maintains the cached `internal` `.next`
+dev-client binaries without making store builds automatic:
+
+- Triggers: weekly Monday 09:00 UTC schedule plus manual `workflow_dispatch` with `platform`
+  (`both`, `ios`, `android`) and `force` (boolean, default false).
+- `EXPO_TOKEN` is loaded from OpenBao `secret/ci/podverse/providers/expo` key `token` through
+  the shared wrapper; `${{ secrets.EXPO_TOKEN }}` is a transitional fallback only.
+- Guards, in order: (1) compute the native fingerprint and skip with zero EAS builds when the
+  newest finished `internal` build matches it; (2) run pre-build static checks — `npm run lint`,
+  `npm run type-check`, mobile unit tests, and `node scripts/mobile/check-eas-mobile-packages.mjs`;
+  (3) start at most one EAS build per platform (`max-parallel: 1`, single concurrency group, no
+  retries); (4) enforce a 7-day per-platform cooldown via finished `internal` builds unless the
+  manual `force=true` input is passed. `force` bypasses only the cooldown, never a fingerprint
+  match.
+- `beta` and `production` store builds remain 100% manual through `scripts/mobile/eas-store.sh`;
+  the workflow never submits to a store and never enables EAS Update.
+
+## Local debug default
+
+Local development and coding agents default to iOS Simulator and Android emulator with the
+existing local stack in [HOW-TO-RUN.md](/apps/mobile/e2e/HOW-TO-RUN.md); local Maestro is the
+fast iteration path and no cloud provider is required. Local BrowserStack is an explicit opt-in
+against a local ephemeral test stack, invoked through `scripts/ci/device-cloud.mjs run
+--local-opt-in` (or `plan` first) with credentials loaded through the OpenBao wrapper. Do not
+start cloud runs for unchanged, docs-only, or pure local iteration.
+
 ## Runner and operator notes
 
 - The self-hosted runner label `podverse-mobile-e2e` must exist on the operator Mac with Xcode,
   Android SDK/AVDs, Maestro, Docker, and a prepared checkout per
   [HOW-TO-RUN.md](/apps/mobile/e2e/HOW-TO-RUN.md). Set the repo variable
-  `PODVERSE_MOBILE_E2E_ENABLED=true` to enable mobile nightly jobs; leave it unset to run only
-  web/API nightly while still recording the mobile skip reason.
-- Plan 05 can later replace the self-hosted runner with the provider-neutral device-cloud
-  adapter while keeping the same report contract and change gate. Do not call BrowserStack (or
-  any vendor) for unchanged, docs-only, or mobile-irrelevant scheduled runs.
+  `PODVERSE_MOBILE_E2E_ENABLED=true` to enable the self-hosted fallback; leave it unset and set
+  `PODVERSE_MOBILE_E2E_CLOUD_ENABLED=true` for cloud mobile.
+- Mobile smoke joins the deploy gate through its own cloud workflow only after at least one
+  week of stable cloud mobile smoke runs. Until then `/test` and publish/promotion gates stay
+  on the Linux smoke suite unchanged; a cloud outage is an infra handoff, not a product bug.
+- Plan 08b's manual-dispatch PR E2E chooses the same `device-cloud.mjs` interface and manifest
+  targets; manual PR runs never replace scheduled nightly or the deploy smoke gate.
 - After a manual dispatch, download and inspect the normalized summary:
 
 ```bash

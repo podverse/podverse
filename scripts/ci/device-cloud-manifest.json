@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "providers": {
+    "browserstack": {
+      "adapter": "./providers/browserstack.mjs",
+      "factory": "createBrowserStackProvider",
+      "secretPath": "secret/ci/podverse/providers/browserstack",
+      "credentials": {
+        "username": "BROWSERSTACK_USERNAME",
+        "access_key": "BROWSERSTACK_ACCESS_KEY"
+      },
+      "tunnelHost": "bs-local.com",
+      "capabilities": {
+        "mobile": {
+          "framework": "maestro",
+          "maestroVersions": ["2.12.0"],
+          "platforms": ["ios", "android"],
+          "localTunnel": true,
+          "artifacts": [
+            "commandsLog",
+            "maestroCommands",
+            "deviceLog",
+            "maestroLog",
+            "screenshots",
+            "video"
+          ]
+        },
+        "web": {
+          "sessionType": "automate",
+          "browsers": ["chromium-desktop"]
+        }
+      }
+    },
+    "expo": {
+      "secretPath": "secret/ci/podverse/providers/expo",
+      "credentials": {
+        "token": "EXPO_TOKEN"
+      }
+    }
+  },
+  "devices": {
+    "ios-standard": {
+      "provider": "browserstack",
+      "platform": "ios",
+      "device": "iPhone 17 Pro-26"
+    },
+    "android-standard": {
+      "provider": "browserstack",
+      "platform": "android",
+      "device": "Google Pixel 10 Pro-16.0"
+    }
+  },
+  "browsers": {
+    "chromium-desktop": {
+      "provider": "browserstack",
+      "browser": "chromium",
+      "label": "Chromium Desktop"
+    }
+  },
+  "suites": {
+    "mobile": {
+      "flowRoot": "apps/mobile/e2e",
+      "platforms": {
+        "ios": {
+          "deviceRef": "ios-standard"
+        },
+        "android": {
+          "deviceRef": "android-standard"
+        }
+      },
+      "excludeFlows": ["tablet", "perf-chip-switch", "perf-scroll", "perf-browse-chip-switch"]
+    },
+    "web": {
+      "specRoot": "apps/web/e2e",
+      "specSuffix": ".spec.ts",
+      "defaultBrowserRef": "chromium-desktop"
+    },
+    "management-web": {
+      "specRoot": "apps/management-web/e2e",
+      "specSuffix": ".spec.ts",
+      "defaultBrowserRef": "chromium-desktop"
+    }
+  },
+  "caps": {
+    "webSpecs": 6,
+    "managementWebSpecs": 4,
+    "mobileFlowsPerPlatform": 4,
+    "totalSelectors": 12
+  }
+}

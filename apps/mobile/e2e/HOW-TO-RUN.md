@@ -887,7 +887,17 @@ contract: [TEST-ENV.md](./TEST-ENV.md).
 ## Cloud BrowserStack runs
 
 Use this checklist for a BrowserStack device-cloud spike or CI run; full details live in the
-org-shared device-cloud plan/docs and `.agents/skills/mobile-cloud-device/SKILL.md`.
+org-shared device-cloud plan/docs, [NIGHTLY-E2E.md](/docs/testing/NIGHTLY-E2E.md), and
+`.agents/skills/mobile-cloud-device/SKILL.md`.
+
+- **Local default vs cloud opt-in:** day-to-day development and coding agents run on local
+  simulators/emulators above; no BrowserStack call is needed. Local BrowserStack is an explicit
+  opt-in against a local ephemeral test stack via `scripts/ci/device-cloud.mjs` (manifest
+  `scripts/ci/device-cloud-manifest.json`) with credentials loaded through the OpenBao wrapper.
+  CI cloud mobile runs use the same adapter from `nightly-e2e.yml` and
+  `scripts/ci/run-nightly-mobile-cloud.sh`; the weekly
+  `.github/workflows/mobile-internal-build.yml` workflow maintains fingerprint-gated internal
+  dev-client binaries while beta/production store builds stay manual-only.
 
 - **Internal iOS build prerequisites:** EAS `.next` `internal` needs existing distribution
   certificate + internal/ad-hoc provisioning profiles for `PodverseNext` and `ImageNotification`
