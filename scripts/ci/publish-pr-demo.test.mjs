@@ -166,6 +166,14 @@ test('derives run, plan, no-tests, needs-explicit, rejected, busy, and failed ou
     }).kind,
     'failed'
   );
+  assert.notEqual(
+    deriveOutcome({
+      selection: baseSelection(),
+      gateResult: 'skipped',
+      runResult: 'success',
+    }).reason,
+    'busy-check-failed'
+  );
   const failedRun = deriveOutcome({
     selection: baseSelection(),
     gateResult: 'success',
