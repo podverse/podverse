@@ -37,3 +37,10 @@ Host dev listens on port 3010 and starts with `npm run dev:mcp`, `npm run dev:al
 
 The npm package name is `@podverse/mcp`. The MCP server name in `createMcpServer` is
 `podverse-mcp-bridge`.
+
+## Alpha exposure
+
+`mcp-alpha.podcastdj.com` follows the Podverse alpha web/API exposure: it is intentional public
+via the `podcastdj` Cloudflare Tunnel while alpha web/API are public. `POST /mcp` requires
+`Authorization: Bearer` with `MCP_AUTH_TOKEN`; `GET /health` is public. If alpha web/API move to
+Tailscale-only, move MCP with them. See the canonical [network exposure record](https://github.com/mitchdowney/k.podcastdj.com/blob/main/docs/k8s/NETWORK-EXPOSURE.md).
