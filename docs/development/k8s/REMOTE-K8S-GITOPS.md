@@ -61,12 +61,19 @@ That session is the application check. It does not hide the host.
 
 Beta and production publish the management web and the management API only on a VPN, or on an
 equivalent private network. The public API and the public website stay on the public internet.
-Alpha currently publishes its management hostnames on the public internet. Beta and production
-do not copy that.
+Alpha also keeps its management hostnames Tailscale-only (DNS-only `A` records to the tailnet
+address; no Cloudflare Tunnel hostname). Do not copy a public management hostname pattern.
 
 A public management hostname lets anyone open the admin origin. Routes still reject an anonymous
-request, and the docs page runs in that origin, so the VPN is what keeps the admin host off the
-internet.
+request, and the docs page runs in that origin, so the VPN/Tailscale is what keeps the admin host
+off the internet.
+
+Public Podverse alpha web/API and `mcp-alpha` are intentional Cloudflare Tunnel hosts. MCP follows
+alpha web/API exposure: public while alpha web/API are public, Tailscale-only if they move.
+Admin, OpenBao, Argo CD, Grafana, Forgejo, and S3 hosts must never be added to a public tunnel.
+The canonical homelab hostname matrix, Tailscale ACL baseline, LAN policy, and billing-local tunnel
+decision live in the `k.podcastdj.com` [network exposure record](https://github.com/mitchdowney/k.podcastdj.com/blob/main/docs/k8s/NETWORK-EXPOSURE.md);
+update that record when exposure changes.
 
 ## Encrypted secrets (GitOps repository)
 
