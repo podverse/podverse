@@ -2,7 +2,7 @@
 
 ## Gate
 
-**Do not start implementation or mark ready until Nightly E2E [run 52018064551](https://github.com/podverse/podverse/actions/runs/52018064551) completes** so we have a completed baseline run and timing breakdown to measure against.
+**Unblocked (2026-12-26):** Ready for implementation now. Nightly E2E [run 52018064551](https://github.com/podverse/podverse/actions/runs/52018064551) was cancelled so we can land these efficiency improvements before the next full nightly run. Use completed full baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304) for timing comparison.
 
 File a GitHub issue before the first product edit and land the implementation on a `chore/nightly-web-e2e-reuse-build` branch. This `llm/nightly-web-e2e-reuse-build` PR is plan-only and stays draft.
 
