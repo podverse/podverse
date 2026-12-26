@@ -253,6 +253,26 @@ test('builds a validated provider-neutral Maestro start request', () => {
   );
 });
 
+test('omits an overlong execute array so BrowserStack runs the packed selected suite', () => {
+  const flows = Array.from(
+    { length: 80 },
+    (_, index) => `fixture-flow-${String(index).padStart(3, '0')}.yaml`
+  );
+  const request = buildMaestroStartRequest({
+    platform: 'android',
+    appUrl: APP_UPLOAD_FIXTURE.app_url,
+    testSuiteUrl: SUITE_UPLOAD_FIXTURE.test_suite_url,
+    device: 'Google Pixel 10 Pro-16.0',
+    local: true,
+    localIdentifier: 'podverse-ci-123',
+    execute: flows,
+  });
+  assert.equal(JSON.stringify(flows).length >= 1000, true);
+  assert.equal('execute' in request.body, false);
+  assert.deepEqual(request.body.devices, ['Google Pixel 10 Pro-16.0']);
+  assert.equal(request.body.maestroVersion, '2.12.0');
+});
+
 test('normalizes build and session fixtures into provider-neutral flows and artifact links', () => {
   const build = normalizeBuild(PASSED_BUILD_FIXTURE);
   assert.equal(build.status, 'passed');
