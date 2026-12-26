@@ -21,9 +21,10 @@ tests. The Linux smoke job currently runs:
 - `management-web` — `apps/management-web/e2e/smoke.spec.ts`
 
 The manifest also lists the mobile smoke flows (`hello-world`, `api-health`,
-`locale-switch-home-smoke`) under the `mobile` job. No mobile workflow is created here; the
-device-cloud plan wires the separate mobile smoke job once a reliable runner exists. Mobile
-smoke keeps its own budget and is not part of the Linux deploy gate yet.
+`locale-switch-home-smoke`) under the `mobile` job. No mobile deploy-gate workflow is created
+here; the device-cloud adapter is wired for nightly first. Mobile smoke joins the deploy gate
+only after at least one week of stable cloud runs; until then it stays out of the Linux deploy
+gate and `/test`/promotion checks stay unchanged.
 
 Budget target: 10–15 minutes on a Linux runner after dependencies and build. The workflows
 reuse the job's existing build, cache Playwright Chromium, and skip rebuilding packages inside

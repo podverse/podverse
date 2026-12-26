@@ -1,0 +1,171 @@
+name: Mobile Internal Build
+
+on:
+  schedule:
+    # Weekly Monday 08:00 UTC; guard still skips unchanged fingerprints and active cooldowns.
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Bypass the 7-day per-platform cooldown (a matching fingerprint still skips)"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: mobile-internal-build
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: internal-${{ matrix.platform }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        platform: [ios, android]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+          cache: "npm"
+
+      - name: Pin npm version
+        run: npm install -g npm@11.13.0
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if npm ci; then
+              break
+            fi
+            echo "npm ci failed (attempt $attempt/5); retrying in 15s..." >&2
+            sleep 15
+            if [[ "$attempt" -eq 5 ]]; then
+              exit 1
+            fi
+          done
+
+      - name: Install mobile dependencies
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if npm ci --prefix apps/mobile; then
+              break
+            fi
+            echo "npm ci --prefix apps/mobile failed (attempt $attempt/5); retrying in 15s..." >&2
+            sleep 15
+            if [[ "$attempt" -eq 5 ]]; then
+              exit 1
+            fi
+          done
+
+      - name: Build packages
+        run: npm run build:packages
+
+      - name: Static checks before spending an EAS build
+        run: |
+          set -euo pipefail
+          npm run lint
+          npm run type-check
+          npm --prefix apps/mobile run test
+          node scripts/mobile/check-eas-mobile-packages.mjs
+
+      - name: Resolve native fingerprint
+        id: fingerprint
+        run: |
+          set -euo pipefail
+          fingerprint="$(cd apps/mobile && EXPO_NO_DOTENV=1 ./node_modules/.bin/fingerprint fingerprint:generate 2>/dev/null | jq -r '.hash // empty')"
+          test -n "$fingerprint"
+          echo "hash=$fingerprint" >> "$GITHUB_OUTPUT"
+          echo "Native fingerprint: \`$fingerprint\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: List matching internal builds
+        env:
+          OPENBAO_ADDR: ${{ vars.OPENBAO_ADDR }}
+          OPENBAO_ROLE: ${{ vars.OPENBAO_ROLE }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p .artifacts/mobile-internal
+          node org-shared/scripts/testing/openbao-provider-wrapper.mjs \
+            --manifest scripts/ci/device-cloud-manifest.json \
+            --provider expo -- \
+            bash -c 'cd "$1" && EXPO_NO_DOTENV=1 npx --yes eas-cli@latest build:list --platform "$2" --status finished --build-profile internal --fingerprint-hash "$3" --limit 1 --json --non-interactive' \
+            _ "$PWD/apps/mobile" "${{ matrix.platform }}" "${{ steps.fingerprint.outputs.hash }}" \
+            > .artifacts/mobile-internal/matching-builds.json
+
+      - name: List recent internal builds
+        env:
+          OPENBAO_ADDR: ${{ vars.OPENBAO_ADDR }}
+          OPENBAO_ROLE: ${{ vars.OPENBAO_ROLE }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p .artifacts/mobile-internal
+          node org-shared/scripts/testing/openbao-provider-wrapper.mjs \
+            --manifest scripts/ci/device-cloud-manifest.json \
+            --provider expo -- \
+            bash -c 'cd "$1" && EXPO_NO_DOTENV=1 npx --yes eas-cli@latest build:list --platform "$2" --status finished --build-profile internal --limit 5 --json --non-interactive' \
+            _ "$PWD/apps/mobile" "${{ matrix.platform }}" \
+            > .artifacts/mobile-internal/recent-builds.json
+
+      - name: Evaluate internal build guard
+        id: gate
+        env:
+          FORCE_BYPASS: ${{ inputs.force || 'false' }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/mobile-internal-build.mjs evaluate \
+            --platform "${{ matrix.platform }}" \
+            --fingerprint "${{ steps.fingerprint.outputs.hash }}" \
+            --matching-builds-file .artifacts/mobile-internal/matching-builds.json \
+            --recent-builds-file .artifacts/mobile-internal/recent-builds.json \
+            --force "$FORCE_BYPASS" \
+            --output-file .artifacts/mobile-internal/gate.json \
+            > .artifacts/mobile-internal/gate.stdout.json
+          echo "should_build=$(jq -r '.shouldBuild' .artifacts/mobile-internal/gate.json)" >> "$GITHUB_OUTPUT"
+          echo "reason=$(jq -r '.reason' .artifacts/mobile-internal/gate.json)" >> "$GITHUB_OUTPUT"
+          echo "message=$(jq -r '.message' .artifacts/mobile-internal/gate.json)" >> "$GITHUB_OUTPUT"
+          {
+            echo ""
+            echo "### Internal EAS build ${{ matrix.platform }}"
+            echo ""
+            echo "- $(jq -r '.message' .artifacts/mobile-internal/gate.json)"
+            echo "- Reason: \`$(jq -r '.reason' .artifacts/mobile-internal/gate.json)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Single attempt only: no retry step, no matrix duplication, and a shared concurrency group.
+      - name: Build internal EAS dev client
+        if: steps.gate.outputs.should_build == 'true'
+        timeout-minutes: 90
+        env:
+          OPENBAO_ADDR: ${{ vars.OPENBAO_ADDR }}
+          OPENBAO_ROLE: ${{ vars.OPENBAO_ROLE }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          node org-shared/scripts/testing/openbao-provider-wrapper.mjs \
+            --manifest scripts/ci/device-cloud-manifest.json \
+            --provider expo -- \
+            bash -c 'cd "$1" && EXPO_NO_DOTENV=1 npx --yes eas-cli@latest build --platform "$2" --profile internal --non-interactive --wait' \
+            _ "$PWD/apps/mobile" "${{ matrix.platform }}"
+
+      - name: Record skipped guard
+        if: steps.gate.outputs.should_build != 'true'
+        run: |
+          set -euo pipefail
+          echo "Skipped EAS build for ${{ matrix.platform }}: ${{ steps.gate.outputs.message }}"
