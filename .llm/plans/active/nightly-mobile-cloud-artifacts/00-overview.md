@@ -12,6 +12,10 @@ When opening or summarizing the implementation PR, include a **large bold headin
 
 File a GitHub issue before the first product edit and land the implementation on a `chore/nightly-mobile-cloud-artifacts` branch. This `llm/nightly-mobile-cloud-artifacts` PR is plan-only and stays draft.
 
+## Issue
+
+[#1145](https://github.com/podverse/podverse/issues/1145) — Mobile: Trim and parallelize device-cloud artifact downloads
+
 ## Problem
 
 1. **10.7 GB artifact per platform**: In [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304), `mobile-cloud-ios` uploaded **10,705,903,404 bytes (~10.7 GB)** for `nightly-mobile-ios` alone. `downloadFlowArtifacts()` in `scripts/ci/device-cloud.mjs` downloads `video.mp4`, `screenshots.zip`, `device.log`, `maestro.log`, `network-log.json`, and `maestro-commands.json` **for every single flow** (all 99 flows, including 35 passed and 35 skipped flows).
@@ -61,3 +65,11 @@ File a GitHub issue before the first product edit and land the implementation on
 
 - Do not drop artifacts for failed flows.
 - Do not exhaust all BrowserStack parallels if the plan only has 1–2 total slots.
+
+## Handoff
+
+- **Done:** Implemented the `--artifact-mode failures-only|all` policy, bounded-concurrency artifact downloads, nightly harness default `failures-only` (with `DEVICE_CLOUD_ARTIFACT_MODE=all` override), and unit tests in [PR #1148](https://github.com/podverse/podverse/pull/1148) on `chore/nightly-mobile-cloud-artifacts`.
+- **Next agent work:** None in this plan draft; follow-up lives in PR #1148. After the next nightly run, compare artifact size and runtime with baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304).
+- **Operator decisions:** Whether to raise `mobile-cloud.strategy.max-parallel` from 1 to 2 based on verified BrowserStack capacity.
+- **Operator actions:** Check `teamMaxAllowed` from `provider.getPlan()` / `/app-automate/plan.json` with BrowserStack credentials. If `>= 3`, raise `mobile-cloud.strategy.max-parallel` to `2` in `.github/workflows/nightly-e2e.yml`, keeping at least one parallel free for local opt-in runs. Then confirm the next nightly artifact size and transfer time.
+- **Open questions and blockers:** Implementation [PR #1148](https://github.com/podverse/podverse/pull/1148) is open. Workflow parallelization is blocked only on live BrowserStack plan verification; this plan-only draft PR stays draft and is never merged.
