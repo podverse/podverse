@@ -95,15 +95,34 @@ wider requirement, including stores and direct downloads, as the direction for 2
 Re-read on 2026-12-01: the guide (updated 2026-11-30) names certified devices worldwide in
 2027, and ADB installs are unchanged.
 
-We are already Play developers, so the account exists. Before the free-software APK is offered
-to the public, register `com.podverse.fdroid` in that console. F-Droid holds that package's
-signing key, so the registration follows fdroid/admin 665. Add our own certificate as an
-additional key only if we publish our own APK under that id. The registration properties file
-Google asks apps to embed is added by the operator
-at build time. Do not commit it until we know it is not a credential. The public-repo rule
-wins over a convenient default.
+This applies to every install path on certified devices, including GitHub Release/Obtainium
+direct APKs and browser downloads, not only a Play listing; no free-software channel bypasses
+it. ADB installs remain unchanged. We are already Play developers, so the account exists.
+Before the free-software APK is offered to the public, register `com.podverse.fdroid` in that
+console. F-Droid holds that package's signing key, so the registration follows
+fdroid/admin 665. Add our own certificate as an additional key only if we publish our own APK
+under that id. The registration properties file Google asks apps to embed is added by the
+operator at build time. Do not commit it until we know it is not a credential. The public-repo
+rule wins over a convenient default.
 
 Re-read the verification guide in the listing plan. The dates moved during 2026.
+
+## OpenBao completion gate
+
+The signing secret path is a credential step where OpenBao is useful. This plan is not complete
+until OpenBao is live, available, and functional and the free-software signing secrets load
+through OpenBao with short-lived access. GitHub Actions secrets and operator-local files are
+transition/fallback only; a mock, sealed, local-only, or deferred OpenBao does not satisfy
+completion. Never commit or print secret values; document names only.
+
+## Pre-public setup (2026-12-24 override)
+
+Pre-public test-only APK CI builds may start before the stable iOS and Google Play beta exists.
+They are `internal` builds (alpha API/data/config) and do not reach F-Droid, are not a public
+listing, and will be removed later; this does not satisfy the F-Droid start gate or
+developer-verification registration. The app id stays `com.podverse.fdroid`; test installs must
+not be expected to update over F-Droid builds. Future public FOSS builds use the `public`
+target matching beta/production; beta and production differ only in promotion/distribution.
 
 ## Later detailed-plan steps
 

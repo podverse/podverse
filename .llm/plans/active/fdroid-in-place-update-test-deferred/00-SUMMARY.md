@@ -48,6 +48,8 @@ Three levels, each catching something the previous cannot:
 - Level 3 needs F-Droid to publish an unstable NextGen build, which waits for the stable iOS and
   Google Play beta.
 - The operator chose to defer the local F-Droid copy for now. Nothing in #502 depends on it.
+- Pre-public test-only APKs under 2026-12-24 do not satisfy level 3 or substitute for the real
+  F-Droid signature; the F-Droid beta still waits for the stable iOS and Google Play beta.
 
 ## What has to be true before it starts
 

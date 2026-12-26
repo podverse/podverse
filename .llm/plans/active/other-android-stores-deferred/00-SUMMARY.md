@@ -18,7 +18,9 @@ device-maker stores. Several are larger than F-Droid. They are not free-software
   would fail the free-software scan, so it would need yet another build configuration.
 - The listing would be a Play-flavor build, not the free-software APK, which makes it a new plan
   set rather than an extension of the F-Droid work.
-- Nothing ships to anyone before a stable iOS and Google Play beta exists.
+- Nothing public ships to anyone before a stable iOS and Google Play beta exists.
+  Pre-public test-only APK work under 2026-12-24 does not request an OEM store or change
+  decision 13.
 
 ## What has to be true before it starts
 
