@@ -481,7 +481,7 @@ jobs:
           set -euo pipefail
           mkdir -p ".artifacts/nightly/mobile-${NIGHTLY_PLATFORM}/logs"
           if ! node org-shared/scripts/testing/openbao-provider-wrapper.mjs \
-            --manifest scripts/ci/device-cloud-manifest.json --provider expo --quiet -- \
+            --manifest scripts/ci/device-cloud-manifest.json --provider expo -- \
             bash -c 'cd apps/mobile && EXPO_NO_DOTENV=1 npx --yes eas-cli@latest fingerprint:generate --platform "$NIGHTLY_PLATFORM" --build-profile internal --json --non-interactive' \
             > ".artifacts/nightly/mobile-${NIGHTLY_PLATFORM}/fingerprint.json" \
             2> ".artifacts/nightly/mobile-${NIGHTLY_PLATFORM}/logs/fingerprint.log"; then

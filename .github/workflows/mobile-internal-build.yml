@@ -103,7 +103,7 @@ jobs:
             (
               cd "$ROOT/apps/mobile" &&
                 EXPO_NO_DOTENV=1 node "$ROOT/org-shared/scripts/testing/openbao-provider-wrapper.mjs" \
-                  --manifest "$ROOT/scripts/ci/device-cloud-manifest.json" --provider expo --quiet -- \
+                  --manifest "$ROOT/scripts/ci/device-cloud-manifest.json" --provider expo -- \
                   bash -c 'exec npx --yes "eas-cli@$EAS_CLI_VERSION" "$@"' _ "$@"
             )
           }
@@ -302,7 +302,7 @@ jobs:
           (
             cd "$ROOT/apps/mobile" &&
               EXPO_NO_DOTENV=1 node "$ROOT/org-shared/scripts/testing/openbao-provider-wrapper.mjs" \
-                --manifest "$ROOT/scripts/ci/device-cloud-manifest.json" --provider expo --quiet -- \
+                --manifest "$ROOT/scripts/ci/device-cloud-manifest.json" --provider expo -- \
                 bash -c 'exec npx --yes "eas-cli@$EAS_CLI_VERSION" build --platform "$PLATFORM" --profile internal --non-interactive --wait --json' \
                 > "$ROOT/.artifacts/internal-build/eas-build-${PLATFORM}.json"
           )

@@ -70,7 +70,7 @@ run_eas() {
   (
     cd "$MOBILE_DIR" \
       && EXPO_NO_DOTENV=1 node "$REPO_ROOT/$WRAPPER" \
-        --manifest "$REPO_ROOT/$MANIFEST" --provider expo --quiet -- \
+        --manifest "$REPO_ROOT/$MANIFEST" --provider expo -- \
         bash -c 'exec npx --yes "eas-cli@$EAS_CLI_VERSION" "$@"' _ "$@"
   )
 }
@@ -283,7 +283,7 @@ run_device_cloud() {
 
   local rc=0
   run_logged "device-cloud" node "$REPO_ROOT/$WRAPPER" --manifest "$REPO_ROOT/$MANIFEST" \
-    --provider browserstack --quiet -- \
+    --provider browserstack -- \
     node "$REPO_ROOT/scripts/ci/device-cloud.mjs" run \
     --manifest "$MANIFEST" --suite mobile --platform "$PLATFORM" \
     "${app_args[@]}" "${flow_args[@]}" \
