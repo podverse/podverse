@@ -104,7 +104,9 @@ test.describe('Search page', () => {
     await expect(searchField).not.toBeFocused();
 
     await sidebar.getByRole('link', { name: 'Browse' }).click();
+    await expect(page).toHaveURL(/\/browse\/?$/);
     await sidebar.getByRole('link', { name: 'Search' }).click();
+    await expect(page).toHaveURL(/\/search\/?$/);
     await expect(searchField).toBeFocused();
   });
 });
