@@ -267,7 +267,13 @@ test('prepares a filtered cloud suite copy with tunnel-host dev-client URLs', (t
   fs.writeFileSync(path.join(flowRoot, 'README.md'), 'docs only\n');
   fs.writeFileSync(
     path.join(flowRoot, 'shared', 'connect-dev-client-launcher.yaml'),
-    'ios: http://localhost:8081\nandroid: http://10.0.2.2:8081\n'
+    [
+      'ios: http://localhost:8081',
+      'android: http://10.0.2.2:8081',
+      'iosDeepLink: podverse-next://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081',
+      'androidDeepLink: podverse-next://expo-development-client/?url=http%3A%2F%2F10.0.2.2%3A8081',
+      '',
+    ].join('\n')
   );
   fs.writeFileSync(path.join(flowRoot, 'shared', 'timeouts.env'), 'TIMEOUT_FAST=5000\n');
   fs.writeFileSync(path.join(flowRoot, 'scripts', 'helper.js'), 'console.log("fixture")\n');
@@ -300,9 +306,10 @@ test('prepares a filtered cloud suite copy with tunnel-host dev-client URLs', (t
     path.join(result.suiteDir, 'shared', 'connect-dev-client-launcher.yaml'),
     'utf8'
   );
-  assert.equal(rewritten.includes('localhost:8081'), false);
-  assert.equal(rewritten.includes('10.0.2.2:8081'), false);
+  assert.equal(rewritten.includes('localhost'), false);
+  assert.equal(rewritten.includes('10.0.2.2'), false);
   assert.equal(rewritten.match(/http:\/\/bs-local\.com:8081/g).length, 2);
+  assert.equal(rewritten.match(/http%3A%2F%2Fbs-local\.com%3A8081/g).length, 2);
 });
 
 test('evaluates cloud busy from active workflow runs and ignores the current run', () => {
