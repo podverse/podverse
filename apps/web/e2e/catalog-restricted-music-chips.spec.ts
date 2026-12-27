@@ -9,7 +9,7 @@ const chipButton = (page: Page, name: string) =>
   chipRow(page).getByRole('button', { name, exact: true });
 
 test.describe('Music off media list chips', () => {
-  test('When Music is off, Home offers Podcasts, Episodes, Clips, and Livestreams.', async ({
+  test('When Music is off, Home offers Podcasts, Episodes, Clips, Livestreams, Playlists, Users, and People.', async ({
     page,
   }, testInfo) => {
     await page.goto('/subscribed');
@@ -22,6 +22,9 @@ test.describe('Music off media list chips', () => {
       'Episodes',
       'Clips',
       'Livestreams',
+      'Playlists',
+      'Users',
+      'People',
     ]);
     await expect(chipButton(page, 'Artists')).toHaveCount(0);
     await expect(chipButton(page, 'Albums')).toHaveCount(0);
@@ -30,7 +33,7 @@ test.describe('Music off media list chips', () => {
     await capturePageLoad(
       page,
       testInfo,
-      'Home offers Podcasts, Episodes, Clips, and Livestreams when Music is off.',
+      'Home offers Podcasts, Episodes, Clips, Livestreams, Playlists, Users, and People when Music is off.',
       row
     );
   });
@@ -54,7 +57,7 @@ test.describe('Music off media list chips', () => {
     );
   });
 
-  test('When Music is off, Browse keeps Playlists and Users and drops the music chips.', async ({
+  test('When Music is off, Browse keeps Playlists, Users, and People and drops the music chips.', async ({
     page,
   }, testInfo) => {
     await page.goto('/browse');
@@ -69,6 +72,7 @@ test.describe('Music off media list chips', () => {
       'Livestreams',
       'Playlists',
       'Users',
+      'People',
     ]);
     await expect(chipButton(page, 'Artists')).toHaveCount(0);
     await expect(chipButton(page, 'Albums')).toHaveCount(0);
@@ -77,26 +81,29 @@ test.describe('Music off media list chips', () => {
     await capturePageLoad(
       page,
       testInfo,
-      'Browse keeps Playlists and Users and drops the music chips when Music is off.',
+      'Browse keeps Playlists, Users, and People and drops the music chips when Music is off.',
       row
     );
   });
 
-  test('When Music is off, Recommendations offers Podcasts only.', async ({ page }, testInfo) => {
+  test('When Music is off, Recommendations offers Podcasts and People.', async ({
+    page,
+  }, testInfo) => {
     await page.goto('/recommendations');
     await expect(page).toHaveURL('/recommendations');
 
     const row = chipRow(page);
     await expect(row).toBeVisible();
-    await expect(row.getByRole('button')).toHaveText(['Podcasts']);
+    await expect(row.getByRole('button')).toHaveText(['Podcasts', 'People']);
     await expect(chipButton(page, 'Albums')).toHaveCount(0);
     await expect(chipButton(page, 'Artists')).toHaveCount(0);
+    await expect(chipButton(page, 'Tracks')).toHaveCount(0);
     await expect(page.getByText('Log in to use this feature.')).toBeVisible();
 
     await capturePageLoad(
       page,
       testInfo,
-      'Recommendations offers Podcasts only when Music is off.',
+      'Recommendations offers Podcasts and People when Music is off.',
       row
     );
   });
