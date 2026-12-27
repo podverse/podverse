@@ -253,8 +253,7 @@ function isMobileJob(job) {
   return (
     name === 'mobile-ios' ||
     name === 'mobile-android' ||
-    name === 'mobile-cloud-ios' ||
-    name === 'mobile-cloud-android' ||
+    name.startsWith('mobile-cloud-') ||
     /^mobile \(/.test(name) ||
     /^mobile-cloud \(/.test(name)
   );
