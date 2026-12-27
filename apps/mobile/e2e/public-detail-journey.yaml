@@ -1,0 +1,61 @@
+appId: com.podverse.app.next
+name: Public Person & Playlist Detail Journey
+---
+# Consolidated Tier 1 anonymous public-detail journey:
+# 1. Seeded host Person detail (formerly person.yaml)
+# 2. Public playlist tags on detail card (formerly playlist-detail-tags.yaml)
+# Needs Mobile E2E API (:4230).
+
+- runFlow: shared/launch-and-connect.yaml
+
+# --- Segment 1: Person Detail ---
+- openLink: podverse-next://person/e2ePersHost1
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: person-detail-screen
+    timeout: ${TIMEOUT_SLOWEST}
+- assertVisible:
+    id: person-detail-subscribe
+- assertVisible:
+    id: person-detail-sort-button
+- assertVisible: "E2E Channel Host"
+# The host row exposes its title and role as one accessibility label on iOS; target the row.
+- scrollUntilVisible:
+    element:
+      id: person-detail-row-e2ePodChnl001
+    direction: DOWN
+    timeout: ${TIMEOUT_SLOWER}
+- assertVisible:
+    id: person-detail-row-e2ePodChnl001
+- takeScreenshot: person-detail-seeded-host
+
+# --- Segment 2: Playlist Detail Tags ---
+- openLink: podverse-next://playlist/e2eEmbPlList01
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: library-playlist-detail-screen
+    timeout: ${TIMEOUT_SLOWEST}
+- assertVisible: "Playlist (audio)"
+- assertVisible:
+    id: library-playlist-detail-tags
+- assertVisible:
+    id: library-playlist-detail-tags-tag-0
+- assertVisible: "adam curry"
+- assertVisible:
+    id: library-playlist-detail-tags-tag-1
+- assertVisible: "podcasting"
+- assertNotVisible:
+    id: library-playlist-detail-tags-tag-0-remove
+- takeScreenshot: playlist-detail-tags
+
+- openLink: podverse-next://playlist/e2eEmbPlMix01
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      text: "Playlist (mixed)"
+    timeout: ${TIMEOUT_SLOW}
+- assertNotVisible:
+    id: library-playlist-detail-tags
+- takeScreenshot: playlist-detail-no-tags

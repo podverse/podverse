@@ -1,0 +1,121 @@
+appId: com.podverse.app.next
+name: Search Journey
+---
+# Consolidated Tier 1 signed-in Search journey:
+# 1. Search chips, clear, query results, result detail (formerly search.yaml)
+# 2. Unparsed Podcast Index feed preview & image viewer (formerly search-unparsed.yaml)
+# Needs Mobile E2E API (:4230).
+
+- runFlow: shared/launch-and-connect.yaml
+- runFlow: shared/login-seeded-user.yaml
+
+# --- Segment 1: Search Query & Detail ---
+- tapOn:
+    id: home-search
+- assertVisible:
+    id: search-screen
+- assertVisible:
+    id: search-input
+- assertNotVisible:
+    id: search-input-clear
+- assertVisible:
+    id: search-medium-all
+- assertVisible:
+    id: search-medium-music
+- assertNotVisible:
+    id: search-empty-query
+- takeScreenshot: search-screen-initial
+
+- tapOn:
+    id: search-medium-music
+- takeScreenshot: search-screen-music-chip
+
+- tapOn:
+    id: search-medium-all
+
+- tapOn:
+    id: search-input
+- inputText: podcast
+- assertVisible:
+    id: search-input-clear
+- assertVisible:
+    id: search-result-row-0
+- takeScreenshot: search-screen-results
+
+- tapOn:
+    id: search-input-clear
+- assertNotVisible:
+    id: search-input-clear
+- extendedWaitUntil:
+    notVisible:
+      id: search-result-row-0
+    timeout: ${TIMEOUT_FASTEST}
+# The X leaves search-input focused, so the next text does not tap the field first.
+- inputText: podcast
+- assertVisible:
+    id: search-input-clear
+- assertVisible:
+    id: search-result-row-0
+
+- tapOn:
+    id: search-result-row-0
+- assertVisible:
+    id: podcast-detail-screen
+- takeScreenshot: search-screen-result-detail
+
+# --- Segment 2: Unparsed Feed Preview ---
+# A parsed search result closes the Search card and opens the channel on Browse/Home. Return to
+# the tab root, then reopen Search for the unparsed-feed query.
+- runFlow: shared/stack-back.yaml
+- tapOn:
+    id: tab-home
+- tapOn:
+    id: home-search
+- assertVisible:
+    id: search-screen
+# Segment 1 left "podcast" in the shared search field; clear it so this query is exact.
+- assertVisible:
+    id: search-input-clear
+- tapOn:
+    id: search-input-clear
+- assertNotVisible:
+    id: search-input-clear
+- takeScreenshot: search-unparsed-screen-initial
+
+- tapOn:
+    id: search-input
+- inputText: unparsedfixture
+- assertVisible:
+    id: search-result-row-0
+- takeScreenshot: search-unparsed-results
+
+- tapOn:
+    id: search-result-row-0
+- assertVisible:
+    id: pi-feed-preview-screen
+- assertVisible:
+    id: pi-feed-preview-helper
+- assertVisible:
+    id: pi-feed-add-button
+- assertNotVisible:
+    id: search-error
+- takeScreenshot: search-unparsed-preview
+
+- tapOn:
+    id: pi-feed-preview-image
+- assertVisible:
+    id: image-viewer
+- takeScreenshot: search-unparsed-image-viewer
+- tapOn:
+    id: image-viewer-more
+- assertVisible:
+    id: image-viewer-menu-download
+- assertVisible:
+    id: image-viewer-menu-cancel
+- takeScreenshot: search-unparsed-image-viewer-more
+- tapOn:
+    id: image-viewer-menu-cancel
+- tapOn:
+    id: image-viewer-back
+- assertVisible:
+    id: pi-feed-preview-screen

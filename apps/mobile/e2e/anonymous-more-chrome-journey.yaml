@@ -1,0 +1,161 @@
+appId: com.podverse.app.next
+name: Anonymous More & Chrome Journey
+---
+# Consolidated Tier 1 anonymous journey:
+# 1. Tab root header buttons (formerly tab-root-header.yaml)
+# 2. More -> About managed copy (formerly about.yaml)
+# 3. More -> Contact descriptions (formerly contact.yaml)
+# 4. More -> E2E -> Smoke API health (formerly api-health.yaml)
+# Needs flow_needs_e2e_api (GET /managed-copy/about and API health).
+
+- runFlow: shared/launch-and-connect.yaml
+
+# --- Segment 1: Tab Root Header ---
+- tapOn:
+    id: tab-home
+- assertVisible:
+    id: home-search
+- assertVisible:
+    id: home-notifications-bell
+
+- tapOn:
+    id: tab-browse
+- assertVisible:
+    id: browse-search
+- assertNotVisible:
+    id: home-search
+- assertNotVisible:
+    id: home-notifications-bell
+
+- tapOn:
+    id: tab-recommendations
+- assertNotVisible:
+    id: home-search
+- assertNotVisible:
+    id: browse-search
+- assertNotVisible:
+    id: home-notifications-bell
+
+- tapOn:
+    id: tab-my-library
+- assertNotVisible:
+    id: home-search
+- assertNotVisible:
+    id: browse-search
+- assertNotVisible:
+    id: home-notifications-bell
+
+- tapOn:
+    id: tab-more
+- assertNotVisible:
+    id: home-search
+- assertNotVisible:
+    id: browse-search
+- assertNotVisible:
+    id: home-notifications-bell
+
+- tapOn:
+    id: more-settings
+- assertNotVisible:
+    id: home-search
+- assertNotVisible:
+    id: browse-search
+- assertNotVisible:
+    id: home-notifications-bell
+- assertVisible:
+    id: stack-header-back
+
+- runFlow: shared/stack-back.yaml
+- assertVisible:
+    id: more-screen
+
+# --- Segment 2: More About ---
+# About sits on the second page of More. A tap at the row's bottom edge hits the tab bar.
+- scrollUntilVisible:
+    element:
+      id: more-nav-about
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    centerElement: true
+- tapOn:
+    id: more-nav-about
+- assertVisible:
+    id: more-about-screen
+- extendedWaitUntil:
+    notVisible:
+      id: more-about-loading
+    timeout: ${TIMEOUT_SLOWER}
+- assertVisible:
+    text: ".*FOSS podcast manager.*"
+- assertNotVisible:
+    id: more-membership-feature-table
+- assertNotVisible:
+    text: "Trial Limitations"
+- assertNotVisible:
+    text: "Download on the App Store"
+- assertNotVisible:
+    text: "GET IT ON Google Play"
+- assertNotVisible:
+    text: "GET IT ON F-Droid"
+- scrollUntilVisible:
+    element:
+      id: more-about-social-github
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    centerElement: true
+- assertVisible:
+    id: more-about-social-discord
+- assertVisible:
+    id: more-about-social-mastodon
+- assertVisible:
+    id: more-about-social-x
+- assertVisible:
+    id: more-about-social-matrix
+- takeScreenshot: more-about-screen
+
+- runFlow: shared/stack-back.yaml
+- assertVisible:
+    id: more-screen
+
+# --- Segment 3: More Contact ---
+- scrollUntilVisible:
+    element:
+      id: more-nav-contact
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    centerElement: true
+- tapOn:
+    id: more-nav-contact
+- assertVisible:
+    id: more-contact-screen
+- assertVisible:
+    id: more-contact-message
+# The nested email link has no testID in the iOS hierarchy; assert its visible address.
+- assertVisible:
+    text: ".*@.*"
+- assertVisible:
+    id: more-contact-discord
+- assertVisible:
+    text: "Ask a question or talk with other listeners."
+- assertVisible:
+    id: more-contact-matrix
+- assertVisible:
+    text: "An open room for the same conversation, without a Discord account."
+- takeScreenshot: more-contact-screen
+
+- runFlow: shared/stack-back.yaml
+- assertVisible:
+    id: more-screen
+
+# --- Segment 4: API Health Smoke ---
+- runFlow: shared/open-more-smoke.yaml
+- assertVisible:
+    id: hello-world-screen
+- extendedWaitUntil:
+    visible: "API health: ok"
+    timeout: ${TIMEOUT_SLOWER}
+- assertVisible:
+    id: hello-world-api-base-url
+- assertVisible:
+    id: hello-world-api-health-status
+- takeScreenshot: api-health-ok

@@ -1,0 +1,183 @@
+appId: com.podverse.app.next
+name: Queue Journey
+---
+# Consolidated Tier 1 signed-in Queue journey:
+# 1. Add episode to server queue via More menu (formerly queue-add.yaml)
+# 2. Library -> Queue rows, medium chips, swipe remove, empty state (formerly queue-screen.yaml)
+# Needs Mobile E2E API (:4230) only (no media playback / test-assets).
+
+- runFlow: shared/launch-and-connect.yaml
+- runFlow: shared/login-seeded-user.yaml
+
+# --- Segment 1: Queue Add ---
+- tapOn:
+    id: home-search
+- assertVisible:
+    id: search-screen
+- tapOn:
+    id: search-input
+- inputText: podcast
+- assertVisible:
+    id: search-result-row-0
+- tapOn:
+    id: search-result-row-0
+- assertVisible:
+    id: podcast-detail-screen
+- assertVisible:
+    id: podcast-episode-row-0
+- tapOn:
+    id: podcast-episode-row-0
+- assertVisible:
+    id: episode-detail-screen
+
+# Queue actions live in the shared MediaRowActions More menu.
+- tapOn:
+    id: "home-row-more-.*"
+- assertVisible:
+    id: "media-row-menu-.*"
+- takeScreenshot: queue-add-more-sheet
+- tapOn:
+    id: "media-row-action-queue-last-.*"
+- takeScreenshot: queue-add-after-queue-tap
+
+# --- Segment 2: Queue Screen ---
+# Library -> Queue load with rows. Search covers the tab bar until the card is dismissed.
+- runFlow: shared/dismiss-search-drill.yaml
+- tapOn:
+    id: tab-my-library
+- assertVisible:
+    id: library-hub-screen
+- tapOn:
+    id: library-nav-queue
+- assertVisible:
+    id: library-queue-screen
+# Another flow may have made the music queue active; select Podcasts explicitly.
+- tapOn:
+    id: library-queue-medium-av
+# Each queue row wraps in SwipeActionRow keyed by queueResourceId (dynamic); match by regex.
+- extendedWaitUntil:
+    visible:
+      id: "queue-row-.*-swipe"
+    timeout: ${TIMEOUT_SLOW}
+- takeScreenshot: queue-add-library-queue-row
+- assertVisible:
+    id: "queue-row-.*-reorder"
+- takeScreenshot: queue-screen-loaded
+
+# Medium chips render and switching them reloads queue data. The seeded music queue has tracks.
+- assertVisible:
+    id: library-queue-medium-av
+- assertVisible:
+    id: library-queue-medium-music
+- tapOn:
+    id: library-queue-medium-music
+- extendedWaitUntil:
+    visible:
+      text: "E2E Music Track (One|Two)"
+    timeout: ${TIMEOUT_SLOW}
+- takeScreenshot: queue-screen-music-medium
+- tapOn:
+    id: library-queue-medium-av
+- extendedWaitUntil:
+    visible:
+      id: "queue-row-.*-swipe"
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: "queue-row-.*-reorder"
+- takeScreenshot: queue-screen-av-medium
+
+# Swipe remove path.
+- swipe:
+    from:
+      id: "queue-row-.*-swipe"
+    direction: LEFT
+- extendedWaitUntil:
+    visible:
+      id: "queue-row-.*-swipe-remove"
+    timeout: ${TIMEOUT_FAST}
+- takeScreenshot: queue-screen-swipe-remove
+- tapOn:
+    id: "queue-row-.*-swipe-remove"
+# The seeded podcast queue has more than the row this flow added. Clear the rest, then the
+# empty state is the one this screen shows for the podcast medium.
+- repeat:
+    times: 8
+    while:
+      visible:
+        id: "queue-row-.*-swipe"
+    commands:
+      - swipe:
+          from:
+            id: "queue-row-.*-swipe"
+          direction: LEFT
+      - extendedWaitUntil:
+          visible:
+            id: "queue-row-.*-swipe-remove"
+          timeout: ${TIMEOUT_FAST}
+      - tapOn:
+          id: "queue-row-.*-swipe-remove"
+      # Wait for the async removal to settle before the loop checks the next row. Android exposes
+      # every row's off-screen swipe action in the hierarchy, so the regex only clears once the
+      # whole list is gone; its optimistic removal already settles before the tap command returns.
+      - runFlow:
+          when:
+            platform: iOS
+          commands:
+            - extendedWaitUntil:
+                notVisible:
+                  id: "queue-row-.*-swipe-remove"
+                timeout: ${TIMEOUT_SLOW}
+# The seeded standard account keeps an adopted now-playing row in the podcast queue that its
+# swipe action cannot remove (the now-playing resource is outside the upcoming list ref). Clear
+# upcoming rows in both queues, then assert the empty state on whichever chip differs from the
+# adopted player medium (the matching chip also shows a player-only Now Playing row).
+- tapOn:
+    id: library-queue-medium-music
+- runFlow:
+    when:
+      visible:
+        id: "queue-row-.*-swipe"
+    commands:
+      - repeat:
+          times: 4
+          while:
+            visible:
+              id: "queue-row-.*-swipe"
+          commands:
+            - swipe:
+                from:
+                  id: "queue-row-.*-swipe"
+                direction: LEFT
+            - extendedWaitUntil:
+                visible:
+                  id: "queue-row-.*-swipe-remove"
+                timeout: ${TIMEOUT_FAST}
+            - tapOn:
+                id: "queue-row-.*-swipe-remove"
+            - runFlow:
+                when:
+                  platform: iOS
+                commands:
+                  - extendedWaitUntil:
+                      notVisible:
+                        id: "queue-row-.*-swipe-remove"
+                      timeout: ${TIMEOUT_SLOW}
+- extendedWaitUntil:
+    visible:
+      id: library-queue-empty
+    timeout: ${TIMEOUT_SLOWER}
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: library-queue-empty
+    commands:
+      - tapOn:
+          id: library-queue-medium-av
+- extendedWaitUntil:
+    visible:
+      id: library-queue-empty
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    text: "Nothing in Your .* Queue Yet"
+- takeScreenshot: queue-screen-empty

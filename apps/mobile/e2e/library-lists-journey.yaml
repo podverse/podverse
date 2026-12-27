@@ -1,16 +1,15 @@
 appId: com.podverse.app.next
-name: Library Playlists Authoring
+name: Library Playlists & History Journey
 ---
-# Authenticated playlist authoring smoke + back navigation.
-# Path: Library -> Playlists -> create -> detail -> edit -> save/goBack -> detail.
-# Needs Mobile E2E API (:4230) only (no media playback / test-assets). Reorder and add-to-playlist
-# from Home rows depend on seeded playlist/feed content and are verified manually on device — see
-# apps/mobile/e2e/HOW-TO-RUN.md.
+# Consolidated Tier 1 signed-in My Library journey:
+# 1. Library -> Playlists authoring CRUD (formerly library-playlists.yaml)
+# 2. Library -> History medium chips (formerly history-screen.yaml)
+# Needs Mobile E2E API (:4230) only (no media playback / test-assets).
 
 - runFlow: shared/launch-and-connect.yaml
 - runFlow: shared/login-seeded-user.yaml
 
-# Library hub -> playlists list.
+# --- Segment 1: Library Playlists Authoring ---
 - tapOn:
     id: tab-my-library
 - assertVisible:
@@ -58,6 +57,9 @@ name: Library Playlists Authoring
 - tapOn:
     id: playlist-form-title
 - inputText: "E2E Playlist"
+# Dismiss the title keyboard before scrolling to Tags; otherwise the tap can land on the title.
+- tapOn:
+    text: "Tags"
 - tapOn:
     id: playlist-form-sharable-unlisted
 - scrollUntilVisible:
@@ -73,7 +75,8 @@ name: Library Playlists Authoring
     id: playlist-form-tags-tag-0
 - assertVisible:
     text: "Morning Set"
-- hideKeyboard
+- tapOn:
+    text: "Tags"
 - scrollUntilVisible:
     element:
       id: playlist-form-submit
@@ -90,8 +93,6 @@ name: Library Playlists Authoring
 - takeScreenshot: library-playlists-created-detail
 
 # Created playlists have no description; the row still shows features.playlist.item_count.
-# The row label is the title plus that count ("E2E Playlist. Items: 0"). Maestro matches the
-# whole label, so the selector is a prefix. Seeded embed playlists use other titles.
 - runFlow:
     file: shared/stack-back.yaml
 - extendedWaitUntil:
@@ -107,8 +108,7 @@ name: Library Playlists Authoring
       id: library-playlist-detail-screen
     timeout: ${TIMEOUT_SLOW}
 
-# Edit (owner-only edit button) + back: save calls navigation.goBack() -> detail again,
-# proving the pushed edit screen is not a dead-end.
+# Edit (owner-only edit button) + back: save calls navigation.goBack() -> detail again.
 - tapOn:
     id: library-playlist-detail-edit
 - assertVisible:
@@ -125,7 +125,18 @@ name: Library Playlists Authoring
 - tapOn:
     id: playlist-form-tags-input
 - inputText: "morn"
-- hideKeyboard
+# Android keeps the IME up when the Tags label is tapped, hiding the suggestion list.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Tags"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - extendedWaitUntil:
     visible:
       id: playlist-form-tags-suggestion-0
@@ -170,5 +181,33 @@ name: Library Playlists Authoring
       id: library-playlists-screen
     timeout: ${TIMEOUT_SLOW}
 - takeScreenshot: library-playlists-deleted-back-to-list
-# Drag-reorder assertion intentionally omitted: long-press drag arbitration is a device-level
-# gesture check and flakes in Maestro. Covered by manual validation with queue-style drag handles.
+
+# --- Segment 2: History Screen ---
+# Delete navigates to the Playlists list without popping the tab stack; a second press on the
+# active My Library tab pops the stack back to the hub.
+- tapOn:
+    id: tab-my-library
+- assertVisible:
+    id: library-hub-screen
+- tapOn:
+    id: library-nav-history
+- assertVisible:
+    id: library-history-screen
+- extendedWaitUntil:
+    visible:
+      id: library-history-medium-chips
+    timeout: ${TIMEOUT_SLOW}
+- takeScreenshot: history-screen-loaded
+
+# Medium chips render and switching them reloads history for that queue.
+- assertVisible:
+    id: library-history-medium-av
+- assertVisible:
+    id: library-history-medium-music
+- tapOn:
+    id: library-history-medium-music
+- extendedWaitUntil:
+    visible:
+      id: library-history-medium-music
+    timeout: ${TIMEOUT_SLOW}
+- takeScreenshot: history-screen-music-medium

@@ -1,0 +1,114 @@
+appId: com.podverse.app.next
+name: Removed Content Journey
+---
+# Consolidated Tier 1 signed-in Removed Content journey:
+# 1. Owner clips and playlist entries whose episode was removed (formerly removed-content.yaml)
+# 2. More -> Advanced -> Removed Content log (formerly removed-content-log.yaml)
+# Needs Mobile E2E API (:4230).
+
+- runFlow: shared/launch-and-connect.yaml
+- runFlow: shared/login-seeded-user.yaml
+
+# --- Segment 1: Removed Clips & Playlist Entries ---
+- tapOn:
+    id: tab-my-library
+- assertVisible:
+    id: library-hub-screen
+- tapOn:
+    id: library-nav-my-clips
+- extendedWaitUntil:
+    visible:
+      id: library-my-clips-screen
+    timeout: ${TIMEOUT_SLOWEST}
+- scrollUntilVisible:
+    element:
+      text: "E2E Removed Clip"
+    direction: DOWN
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    text: "Content Removed"
+- takeScreenshot: removed-content-my-clips
+
+- tapOn:
+    text: "E2E Removed Clip"
+- extendedWaitUntil:
+    visible:
+      id: clip-detail-screen
+    timeout: ${TIMEOUT_SLOWEST}
+- assertVisible:
+    text: "The episode for this clip was removed from PodverseTest."
+- assertNotVisible:
+    id: clip-detail-bounded-play
+- takeScreenshot: removed-content-clip-detail
+
+- runFlow: shared/stack-back.yaml
+- runFlow: shared/stack-back.yaml
+- extendedWaitUntil:
+    visible:
+      id: library-hub-screen
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: library-nav-playlists
+- extendedWaitUntil:
+    visible:
+      id: library-playlists-screen
+    timeout: ${TIMEOUT_SLOW}
+- scrollUntilVisible:
+    element:
+      id: library-playlist-row-e2eRemPlay01
+    direction: DOWN
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: library-playlist-row-e2eRemPlay01
+- extendedWaitUntil:
+    visible:
+      id: library-playlist-detail-screen
+    timeout: ${TIMEOUT_SLOWEST}
+- assertVisible:
+    text: "Content Removed"
+- takeScreenshot: removed-content-playlist
+
+# --- Segment 2: More -> Advanced -> Removed Content Log ---
+- tapOn:
+    id: tab-more
+- assertVisible:
+    id: more-screen
+# Advanced sits on the bottom edge. A tap there hits the mini player when one is showing.
+- scrollUntilVisible:
+    element:
+      id: more-nav-advanced
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    centerElement: true
+- tapOn:
+    id: more-nav-advanced
+- assertVisible:
+    id: more-advanced-screen
+- scrollUntilVisible:
+    element:
+      id: more-advanced-unified-push
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: more-advanced-unified-push
+- scrollUntilVisible:
+    element:
+      id: more-advanced-removed-content
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    centerElement: true
+- tapOn:
+    id: more-advanced-removed-content
+- assertVisible:
+    id: removed-content-screen
+- assertVisible:
+    id: removed-content-explanation
+    text: "This lists shows removed on the server. Unsubscribing, or deleting your own clips and playlists, does not appear here."
+- extendedWaitUntil:
+    visible:
+      id: removed-content-row
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: removed-content-row
+    text: "E2E Archived Show is no longer in the directory. Your follow ended."
+- takeScreenshot: removed-content-row

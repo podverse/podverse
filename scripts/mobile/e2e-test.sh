@@ -39,15 +39,14 @@ TIMEOUTS_ENV="$E2E_DIR/shared/timeouts.env"
 # API-backed apps/mobile/e2e/<area>.yaml — full suite (`all`) always requires the API.
 flow_needs_e2e_api() {
   case "$1" in
-  add-by-rss | add-by-rss-credentials | add-by-rss-episode-sections | add-by-rss-remote-items | add-by-rss-track | add-by-rss-artist | add-by-rss-livestream | add-by-rss-anonymous | add-by-rss-directory-match-anonymous | add-by-rss-directory-match-signed-in | add-by-rss-anonymous-artist | add-by-rss-anonymous-sections | add-by-rss-anonymous-podroll | add-by-rss-sign-in | add-by-rss-device-credentials | signup-add-by-rss-limit | about | album | api-health | archived-clip | artist | artist-unsubscribe | auth-change-password | auth-login | auth-logout | auth-sessions | auto-queue-advance | banner-notification | browse | custom-api | deep-link | \
-  detail-sort-prefs | download-format | engine-audio-spike | hls-playback | home | history-screen | identity-remap | library-downloads | library-playlists | playlist-detail-tags | \
+  add-by-rss | add-by-rss-credentials | add-by-rss-episode-sections | add-by-rss-remote-items | add-by-rss-track | add-by-rss-artist | add-by-rss-livestream | add-by-rss-anonymous | add-by-rss-directory-match-anonymous | add-by-rss-directory-match-signed-in | add-by-rss-anonymous-artist | add-by-rss-anonymous-sections | add-by-rss-anonymous-podroll | add-by-rss-sign-in | add-by-rss-device-credentials | signup-add-by-rss-limit | anonymous-more-chrome-journey | archived-clip | artist-journey | auth-change-password | auth-login | auth-logout | auth-sessions | auto-queue-advance | banner-notification | browse | custom-api | deep-link-journey | \
+  detail-sort-prefs | download-format | engine-audio-spike | hls-playback | home | identity-remap | library-downloads | library-lists-journey | \
   livestream-player-controls | \
-  make-clip | membership-checkout | membership-gate | notifications-inbox | offline-mode | opml | opml-signed-out | perf-chip-switch | \
+  make-clip | membership-checkout | membership-expired-journey | membership-gate | music-detail-journey | notifications-inbox | offline-mode | opml | opml-signed-out | perf-chip-switch | \
   perf-scroll | play-mini-player | \
   playback-cross-device | playback-ended-livestream-restore | playback-multi-device-handoff | playback-offline-reconciliation | playback-resume-on-relaunch | \
-  player-screen | podcast-episode | removed-content | removed-content-log | show-notes | track | \
-  push | queue-add | queue-screen | search | search-unparsed | settings-developer | settings-downloads | \
-  subscriptions-anonymous | tab-switch-playback | tablet | taste-profile | taste-profile-consent | terms-account-access | terms-taste-profile-consent | v4-carryover-anonymous | v4-download-carryover | v4v-nwc-connect | v4v-providers | boost-messages | boost-entry | boost-send | \
+  player-screen | podcast-episode | public-detail-journey | queue-journey | removed-content-journey | search-journey | settings-developer | settings-downloads | show-notes | \
+  subscriptions-anonymous | tab-switch-playback | tablet | taste-profile-consent | taste-profile-journey | terms-account-access | terms-taste-profile-consent | v4-carryover-anonymous | v4-download-carryover | v4v-nwc-connect | v4v-providers | boost-messages | boost-entry | boost-send | \
   video-transition)
     return 0
     ;;
@@ -85,7 +84,7 @@ flow_is_perf() {
 flow_needs_test_assets() {
   case "$1" in
   add-by-rss | add-by-rss-credentials | add-by-rss-episode-sections | add-by-rss-track | add-by-rss-artist | add-by-rss-livestream | add-by-rss-anonymous | add-by-rss-directory-match-anonymous | add-by-rss-directory-match-signed-in | add-by-rss-anonymous-artist | add-by-rss-anonymous-sections | add-by-rss-anonymous-podroll | add-by-rss-sign-in | add-by-rss-device-credentials | signup-add-by-rss-limit | auto-queue-advance | banner-notification | download-format | engine-audio-spike | hls-playback | library-downloads | livestream-player-controls | make-clip | \
-  membership-gate | play-mini-player | playback-cross-device | playback-offline-reconciliation | playback-resume-on-relaunch | player-screen | \
+  membership-gate | music-detail-journey | play-mini-player | playback-cross-device | playback-offline-reconciliation | playback-resume-on-relaunch | player-screen | \
   show-notes | tab-switch-playback | tablet | v4-download-carryover | video-transition)
     return 0
     ;;

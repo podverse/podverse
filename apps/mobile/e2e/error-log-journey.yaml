@@ -1,9 +1,9 @@
 appId: com.podverse.app.next
-name: Debug Trace
+name: Error Log & Debug Trace Journey
 ---
-# More › Advanced › Error Log. Turn the trace on, open it, see the session line, then
-# cancel the share warning. The native share sheet must not open. UI-only: local SQLite,
-# no API. Does not wait out the five-minute clock.
+# Consolidated Tier 1 anonymous journey:
+# 1. More -> Advanced -> Error Log empty state (formerly error-log.yaml)
+# 2. Debug Trace toggle, session screen, share dialog (formerly debug-trace.yaml)
 
 - runFlow: shared/launch-and-connect.yaml
 - tapOn:
@@ -19,10 +19,16 @@ name: Debug Trace
     id: more-nav-advanced
 - assertVisible:
     id: more-advanced-screen
+- takeScreenshot: more-advanced
 - tapOn:
     id: more-advanced-error-log
 - assertVisible:
     id: error-log-screen
+- assertVisible:
+    id: error-log-empty
+- takeScreenshot: error-log-empty
+
+# --- Debug Trace ---
 - assertVisible:
     id: debug-trace-description
 - tapOn:
@@ -31,16 +37,26 @@ name: Debug Trace
     visible:
       id: debug-trace-remaining
     timeout: ${TIMEOUT_FAST}
+# The header rerenders once a second while the recording timer ticks.
 - tapOn:
     id: debug-trace-open
+- extendedWaitUntil:
+    visible:
+      id: debug-trace-screen
+    timeout: ${TIMEOUT_SLOW}
 - assertVisible:
     id: debug-trace-screen
 - extendedWaitUntil:
     visible:
       id: debug-trace-session-started
     timeout: ${TIMEOUT_FAST}
+# The trace list refreshes every second; the share button lives in the stable list header.
 - tapOn:
     id: debug-trace-share
+- extendedWaitUntil:
+    visible:
+      id: debug-trace-share-dialog
+    timeout: ${TIMEOUT_SLOW}
 - assertVisible:
     id: debug-trace-share-dialog
 - tapOn:

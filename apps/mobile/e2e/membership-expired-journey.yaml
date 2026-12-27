@@ -1,8 +1,10 @@
 appId: com.podverse.app.next
-name: Membership Expiry Dismissal
+name: Membership Expired Journey
 ---
-# Dismissing the expired strip writes the device pref. A relaunch that keeps state
-# leaves the strip hidden. The week-later return is the helper test.
+# Consolidated Tier 1 expired-account journey:
+# 1. Expired banner -> More info -> lapsed comparison table (formerly membership-lapsed-comparison.yaml)
+# 2. Dismiss expired banner & verify hidden across relaunch (formerly membership-expiry-dismissal.yaml)
+# Needs Mobile E2E API (:4230).
 
 - runFlow: shared/launch-and-connect.yaml
 
@@ -40,6 +42,29 @@ name: Membership Expiry Dismissal
       id: tab-home
     timeout: ${TIMEOUT_SLOW}
 
+# --- Segment 1: Lapsed Comparison ---
+- extendedWaitUntil:
+    visible:
+      id: membership-expired-banner
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: membership-expired-banner-more-info
+- takeScreenshot: membership-lapsed-comparison-banner
+- tapOn:
+    id: membership-expired-banner-more-info
+- extendedWaitUntil:
+    visible:
+      id: lapsed-comparison-screen
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: lapsed-comparison-table
+- assertVisible: "Expired membership"
+- assertVisible: "Active membership"
+- assertVisible: "Subscribe to Podcasts"
+- takeScreenshot: membership-lapsed-comparison-table
+
+# --- Segment 2: Expiry Dismissal & Relaunch Persistence ---
+- runFlow: shared/stack-back.yaml
 - extendedWaitUntil:
     visible:
       id: membership-expired-banner
