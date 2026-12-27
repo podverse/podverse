@@ -430,6 +430,7 @@ test('polls a build to a terminal state and times out or cancels on signal', asy
     timeoutMs: 1000,
     sleep: async () => {},
     now: () => 0,
+    log: () => {},
   });
   assert.equal(build.status, 'passed');
   assert.equal(call, 3);
@@ -449,6 +450,7 @@ test('polls a build to a terminal state and times out or cancels on signal', asy
           return () => (value += 10);
         })(),
         sleep: async () => {},
+        log: () => {},
       }),
     /Timed out/
   );
@@ -466,8 +468,82 @@ test('polls a build to a terminal state and times out or cancels on signal', asy
         signal: controller.signal,
         now: () => 0,
         sleep: async () => {},
+        log: () => {},
       }),
     /cancelled/
+  );
+});
+
+test('pollBuild emits heartbeats on status changes and intervals with progress counts', async () => {
+  let now = 0;
+  let call = 0;
+  const lines = [];
+  const updates = [
+    {
+      status: 'running',
+      sessions: [{ status: 'running' }, { status: 'running' }],
+    },
+    {
+      status: 'running',
+      sessions: [{ status: 'running' }, { status: 'running' }],
+    },
+    {
+      status: 'queued',
+      sessions: [{ status: 'running' }, { status: 'running' }],
+    },
+    {
+      status: 'queued',
+      sessions: [{ status: 'running' }, { status: 'passed' }],
+      flows: [{ status: 'passed' }, { status: 'running' }],
+    },
+    {
+      status: 'queued',
+      sessions: [{ status: 'running' }, { status: 'passed' }],
+      flows: [{ status: 'passed' }, { status: 'running' }],
+    },
+    {
+      status: 'passed',
+      sessions: [{ status: 'passed' }, { status: 'passed' }],
+      flows: [{ status: 'passed' }, { status: 'passed' }],
+    },
+  ];
+  const sleepTimes = [100, 200, 500, 1200, 1500];
+  let sleepIndex = 0;
+  const provider = {
+    async getBuild() {
+      const update = updates[Math.min(call, updates.length - 1)];
+      call += 1;
+      return { id: 'b1', ...update };
+    },
+  };
+  const build = await pollBuild({
+    provider,
+    buildId: 'b1',
+    intervalMs: 100,
+    timeoutMs: 10000,
+    heartbeatIntervalMs: 1000,
+    now: () => now,
+    sleep: async () => {
+      now = sleepTimes[sleepIndex];
+      sleepIndex += 1;
+    },
+    log: (line) => lines.push(line),
+  });
+  assert.equal(build.status, 'passed');
+  assert.equal(lines.length, 4);
+  assert.match(
+    lines[0],
+    /^\[\d{2}:\d{2}:\d{2} UTC\] HEARTBEAT elapsed=0s buildId=b1 status=running/
+  );
+  assert.match(lines[1], /elapsed=200ms|elapsed=0s/);
+  assert.match(lines[1], /status=queued/);
+  assert.match(lines[2], /elapsed=1s/);
+  assert.match(lines[2], /sessions=1\/2 flows=1\/2/);
+  assert.match(lines[3], /status=passed/);
+  assert.match(lines[3], /sessions=2\/2 flows=2\/2/);
+  assert.equal(
+    lines.some((line) => /password|access.?key|secret/i.test(line)),
+    false
   );
 });
 
@@ -629,6 +705,7 @@ test('runs provider-neutral orchestration, downloads artifacts, and always stops
   fs.writeFileSync(appFile, 'app');
   fs.writeFileSync(suiteZip, 'suite');
   const calls = [];
+  const logs = [];
   let getBuildCalls = 0;
   let tunnelStopped = 0;
   const provider = {
@@ -713,6 +790,7 @@ test('runs provider-neutral orchestration, downloads artifacts, and always stops
     artifactMode: 'all',
     sleep: async () => {},
     now: () => 1000,
+    log: (line) => logs.push(line),
   });
   assert.equal(outcome.exitCode, 0);
   assert.equal(outcome.result.status, 'passed');
@@ -725,6 +803,27 @@ test('runs provider-neutral orchestration, downloads artifacts, and always stops
     'getSession',
     'downloadArtifact',
   ]);
+  assert.ok(logs.every((line) => /^\[\d{2}:\d{2}:\d{2} UTC\] /.test(line)));
+  assert.ok(logs.some((line) => /APP upload start: file=app\.apk/.test(line)));
+  assert.ok(
+    logs.some((line) => /APP upload ready: id=app-fixture url=bs:\/\/app-fixture/.test(line))
+  );
+  assert.ok(logs.some((line) => /SUITE upload start: file=suite\.zip/.test(line)));
+  assert.ok(logs.some((line) => /SUITE upload ready: id=suite-fixture/.test(line)));
+  assert.ok(logs.some((line) => /TUNNEL ready: identifier=ci-test-1/.test(line)));
+  assert.ok(
+    logs.some((line) =>
+      /BUILD start: buildId=build-1 platform=android device=Google Pixel 10 Pro-16\.0 flows=1/.test(
+        line
+      )
+    )
+  );
+  assert.ok(logs.some((line) => /HEARTBEAT .*status=passed/.test(line)));
+  assert.ok(logs.some((line) => /FLOWS collected: sessions=1 flows=1/.test(line)));
+  assert.ok(logs.some((line) => /ARTIFACTS download start: flows=1/.test(line)));
+  assert.ok(
+    logs.some((line) => /ARTIFACTS download done: flows=1 files=1 mb=0\.00 errors=0/.test(line))
+  );
   assert.ok(fs.existsSync(path.join(outDir, 'raw/flows/00-hello-world/video.mp4')));
   const saved = JSON.parse(fs.readFileSync(path.join(outDir, 'device-cloud-result.json'), 'utf8'));
   assert.equal(saved.app.url, 'bs://app-fixture');
@@ -778,6 +877,7 @@ test('cancels an in-flight build and writes an infra report on provider failure'
       let value = 0;
       return () => (value += 10);
     })(),
+    log: () => {},
   });
   assert.equal(outcome.exitCode, 1);
   assert.equal(cancelled, 1);
@@ -812,6 +912,7 @@ test('preserves exposed provider error messages in normalized infra results', as
     flows: ['hello-world.yaml'],
     local: false,
     outputDir: outDir,
+    log: () => {},
   });
   assert.equal(outcome.exitCode, 1);
   assert.match(outcome.result.error, /HTTP 422/);
@@ -1263,6 +1364,149 @@ test('CLI normalize converts a BrowserStack fixture without network calls', asyn
   assert.equal(parsed.platform, 'ios');
   assert.equal(parsed.device, 'iPhone 17 Pro');
   assert.ok(fs.existsSync(path.join(outDir, 'reports/mobile/failures.json')));
+});
+
+test('CLI run prints a compact credential-free summary and keeps full JSON in the artifact', async (t) => {
+  const dir = tempDir(t);
+  const outDir = path.join(dir, 'out');
+  const adapterPath = path.join(dir, 'fixture-provider.mjs');
+  fs.writeFileSync(
+    adapterPath,
+    `
+export function createFixtureProvider({ env }) {
+  if (!env.FIXTURE_ACCESS_KEY) throw new Error('missing fixture credential');
+  let polls = 0;
+  return {
+    name: 'fixture',
+    async startBuild() {
+      return 'build-cli-1';
+    },
+    async getBuild() {
+      polls += 1;
+      if (polls === 1) return { id: 'build-cli-1', status: 'running', sessions: [] };
+      return {
+        id: 'build-cli-1',
+        status: 'failed',
+        durationSeconds: 75,
+        sessions: [{ id: 'session-1', status: 'passed' }],
+      };
+    },
+    async getSession() {
+      return {
+        id: 'session-1',
+        status: 'passed',
+        flows: [
+          {
+            id: 'flow-1',
+            name: 'hello-world',
+            status: 'passed',
+            rawStatus: 'passed',
+            durationSeconds: 10,
+            artifacts: {},
+          },
+          {
+            id: 'flow-2',
+            name: 'api-health',
+            status: 'failed',
+            rawStatus: 'failed',
+            durationSeconds: 5,
+            artifacts: {},
+          },
+        ],
+      };
+    },
+    async cancelBuild() {},
+  };
+}
+`
+  );
+  const manifest = cloneManifest();
+  manifest.providers.browserstack.adapter = './fixture-provider.mjs';
+  manifest.providers.browserstack.factory = 'createFixtureProvider';
+  manifest.providers.browserstack.credentials = {
+    username: 'FIXTURE_USERNAME',
+    access_key: 'FIXTURE_ACCESS_KEY',
+  };
+  const manifestPath = path.join(dir, 'manifest.json');
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+
+  const secret = 'fixture-credential-secret-9911';
+  const previousUser = process.env.FIXTURE_USERNAME;
+  const previousKey = process.env.FIXTURE_ACCESS_KEY;
+  process.env.FIXTURE_USERNAME = 'fixture-user';
+  process.env.FIXTURE_ACCESS_KEY = secret;
+  t.after(() => {
+    if (previousUser === undefined) delete process.env.FIXTURE_USERNAME;
+    else process.env.FIXTURE_USERNAME = previousUser;
+    if (previousKey === undefined) delete process.env.FIXTURE_ACCESS_KEY;
+    else process.env.FIXTURE_ACCESS_KEY = previousKey;
+  });
+
+  const stderrChunks = [];
+  const originalStderrWrite = process.stderr.write;
+  process.stderr.write = (chunk) => {
+    stderrChunks.push(String(chunk));
+    return true;
+  };
+  let result;
+  try {
+    result = await runCli([
+      'run',
+      '--manifest',
+      manifestPath,
+      '--platform',
+      'ios',
+      '--flow',
+      'hello-world',
+      '--app-url',
+      'bs://app-fixture',
+      '--suite-url',
+      'bs://suite-fixture',
+      '--local',
+      'false',
+      '--root',
+      REPO_ROOT,
+      '--output-dir',
+      outDir,
+      '--poll-interval-ms',
+      '1',
+      '--heartbeat-interval-ms',
+      '10',
+      '--timeout-ms',
+      '1000',
+      '--skip-artifacts',
+    ]);
+  } finally {
+    process.stderr.write = originalStderrWrite;
+  }
+
+  assert.equal(result.exitCode, 1);
+  assert.match(
+    result.output,
+    /^DEVICE-CLOUD \| status=failed \| provider=browserstack \| platform=ios \| device=iPhone 17 Pro-26 \| build=build-cli-1 \| duration=75s/m
+  );
+  assert.match(result.output, /COUNTS \| total=2 passed=1 failed=1 skipped=0/);
+  assert.match(result.output, /FAILED FLOWS \| api-health/);
+  assert.equal(result.output.includes(secret), false);
+  assert.equal(result.output.includes('"flows"'), false);
+  assert.ok(result.output.length < 500);
+  assert.throws(() => JSON.parse(result.output));
+
+  const stderrText = stderrChunks.join('');
+  assert.ok(stderrText.includes('APP cache hit'));
+  assert.ok(stderrText.includes('SUITE reuse'));
+  assert.ok(
+    stderrText.includes(
+      'BUILD start: buildId=build-cli-1 platform=ios device=iPhone 17 Pro-26 flows=1'
+    )
+  );
+  assert.equal(stderrText.includes(secret), false);
+
+  const savedText = fs.readFileSync(path.join(outDir, 'device-cloud-result.json'), 'utf8');
+  const saved = JSON.parse(savedText);
+  assert.equal(saved.flows.length, 2);
+  assert.equal(saved.failures[0].flow, 'api-health');
+  assert.equal(savedText.includes(secret), false);
 });
 
 test('fingerprint matching requires exact finished internal builds with artifacts', () => {
