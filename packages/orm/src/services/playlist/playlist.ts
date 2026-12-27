@@ -1,3 +1,4 @@
+import { getDataSourceReadWrite } from '@orm/context.js';
 import { Playlist } from '@orm/entities/playlist/playlist.js';
 import { PlaylistResource } from '@orm/entities/playlist/playlistResource.js';
 import { PlaylistTag, PlaylistTagAssignment } from '@orm/entities/playlist/playlistTag.js';
@@ -214,8 +215,39 @@ export class PlaylistService extends BaseManyService<Playlist, 'account'> {
     }
 
     const playlist = await this._get(account, { id_text: playlist_id_text });
-    const wasIndexed = playlist !== null && playlistIsDirectoryDocument(playlist);
-    await this._delete(account, { id_text: playlist_id_text });
+    if (playlist === null) {
+      return;
+    }
+    const wasIndexed = playlistIsDirectoryDocument(playlist);
+    // Remove the playlist and any catalog tags it alone references in one commit.
+    await getDataSourceReadWrite().transaction(async (manager) => {
+      const tagRows = await manager.query(
+        `SELECT DISTINCT playlist_tag_id
+         FROM playlist_tag_assignment
+         WHERE playlist_id = $1`,
+        [playlist.id]
+      );
+      const tagIds = Array.isArray(tagRows)
+        ? tagRows
+            .filter(isRecord)
+            .map((row) => playlistRawIntegerId(row.playlist_tag_id))
+            .filter((id): id is number => id !== null)
+        : [];
+      await manager.query(`DELETE FROM playlist WHERE id = $1`, [playlist.id]);
+      if (tagIds.length === 0) {
+        return;
+      }
+      await manager.query(
+        `DELETE FROM playlist_tag
+         WHERE id = ANY($1::int[])
+           AND NOT EXISTS (
+             SELECT 1
+             FROM playlist_tag_assignment
+             WHERE playlist_tag_assignment.playlist_tag_id = playlist_tag.id
+           )`,
+        [tagIds]
+      );
+    });
     if (!wasIndexed) {
       return;
     }
