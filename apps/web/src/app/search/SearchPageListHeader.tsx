@@ -10,7 +10,9 @@ import { ChipRow, SearchInput } from '@podverse/ui';
 import { useConfig } from '../../contexts/Config';
 import {
   checkBackNavFlag,
+  checkLinkNavFlag,
   clearBackNavFlag,
+  clearLinkNavFlag,
   hasLeftInitialDocument,
 } from '../../contexts/Navigation';
 import type { SearchInputArrival } from './searchInputFocus';
@@ -64,7 +66,11 @@ export function SearchPageListHeader() {
   const tMisc = useTranslations('misc');
   const arrivalRef = useRef<SearchInputArrival | null>(null);
   if (arrivalRef.current === null && typeof window !== 'undefined') {
-    arrivalRef.current = readSearchInputArrival(checkBackNavFlag(), hasLeftInitialDocument());
+    arrivalRef.current = readSearchInputArrival(
+      checkBackNavFlag(),
+      hasLeftInitialDocument(),
+      checkLinkNavFlag()
+    );
   }
 
   useLayoutEffect(() => {
@@ -75,6 +81,9 @@ export function SearchPageListHeader() {
     }
     if (arrival.backNavFlag) {
       clearBackNavFlag();
+    }
+    if (arrival.linkNavigation === true) {
+      clearLinkNavFlag();
     }
     if (!shouldFocusSearchInput(arrival)) {
       input.blur();

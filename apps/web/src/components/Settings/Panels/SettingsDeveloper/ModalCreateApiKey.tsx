@@ -134,6 +134,7 @@ export function ModalCreateApiKey({
   existingKeyCount,
 }: ModalCreateApiKeyProps) {
   const t = useTranslations('settings.developer');
+  const tRoot = useTranslations();
   const tMisc = useTranslations('misc');
   const tFeatures = useTranslations('features');
   const locale = useLocale();
@@ -317,7 +318,7 @@ export function ModalCreateApiKey({
               <div className={styles.resources}>
                 {API_KEY_RESOURCES.map((resource) => {
                   const helpId = `api-key-help-${resource}`;
-                  const resourceLabel = t(apiKeyResourceLabelKey(resource));
+                  const resourceLabel = tRoot(apiKeyResourceLabelKey(resource));
                   return (
                     <fieldset key={resource} className={styles.resource} aria-describedby={helpId}>
                       <legend>{resourceLabel}</legend>
@@ -326,7 +327,7 @@ export function ModalCreateApiKey({
                       </p>
                       <div className={styles.actions}>
                         {CRUD_ACTIONS.map((action) => {
-                          const actionLabel = t(apiKeyActionLabelKey(action));
+                          const actionLabel = tRoot(apiKeyActionLabelKey(action));
                           if (apiKeyPermissionCellKind(resource, action) === 'unsupported') {
                             const unavailableLabel = t('action_unavailable', {
                               resource: resourceLabel,

@@ -9,7 +9,7 @@
  * [MEDIA-PLAYER-DECISION-MATRIX.md](../../components/MediaPlayer/MEDIA-PLAYER-DECISION-MATRIX.md)
  * § "Saved position".
  */
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -27,7 +27,10 @@ import { crossDevicePlaybackStore } from '../../lib/crossDevicePlayback/crossDev
 import type { PlaybackLoadRequest } from '../../lib/playback';
 import { playbackTargetFromStandardLoad, resolvePlaybackLoadDecision } from '../../lib/playback';
 import type { MediaPlayerPlaybackLoadInput } from '../useMediaPlayerResourceUpdate';
-import { useMediaPlayerResourceUpdate } from '../useMediaPlayerResourceUpdate';
+import {
+  hasDeferredExplicitPlay,
+  useMediaPlayerResourceUpdate,
+} from '../useMediaPlayerResourceUpdate';
 import { makeChannel, makeClip, makeItem, makeSoundbite } from './hookDtoFixtures';
 
 const hoisted = vi.hoisted(() => ({
@@ -436,5 +439,137 @@ describe('useMediaPlayerResourceUpdate near-end clamp (matrix § 6)', () => {
     expect(crossDevicePlaybackStore.getSnapshot().displayState).toBe(
       crossDevicePlaybackStore.getSnapshot().state
     );
+  });
+
+  it('does not replay a previously active episode after another device takes over and leaves', async () => {
+    crossDevicePlaybackStore.reset({ accountId: 1, enabled: true });
+    crossDevicePlaybackStore.applyPresenceResponse(
+      { session_id_text: 'session-this', devices: { revision: 1, devices: [] }, state: null },
+      Date.now()
+    );
+    hoisted.abridgedRef.current = {
+      items: { 10: { p: '0', d: '60' } },
+      clips: {},
+      item_soundbites: {},
+      add_by_rss_resource_datas: {},
+    };
+    const loadInput: UpdateArgs = {
+      target: playbackTargetFromStandardLoad({
+        channel: channel(MediumEnum.Podcast),
+        clip: null,
+        item: item(10),
+        itemChapter: null,
+        itemSoundbite: null,
+        musicIntent: 'explicit_play',
+      }),
+      itemChapterShouldSeek: false,
+      enclosureSelectedParams: defaultEnclosureParams,
+      skipMoveNowPlayingToHistory: false,
+      newAutoQueueConfig: {
+        playlist_id_text: null,
+        disabled: false,
+        random: false,
+        repeat: false,
+        nextPage: 1,
+        shuffleHash: '',
+      },
+      autoQueueShouldClear: false,
+    };
+    function OneShotProbe() {
+      const update = useMediaPlayerResourceUpdate();
+      useEffect(() => {
+        update(loadInput);
+      }, []);
+      return null;
+    }
+    render(<OneShotProbe />);
+    expect(hoisted.updateNowPlaying).toHaveBeenCalledTimes(1);
+
+    // This tab becomes active, then another device takes over, then that device leaves.
+    act(() => {
+      crossDevicePlaybackStore.beginClaim();
+      crossDevicePlaybackStore.applyOwnPublish(
+        {
+          claim: true,
+          resource: {
+            ref: { kind: 'item', item_id_text: 'item-10' },
+            medium: MediumEnum.Podcast,
+            title: 'Item 10',
+            channel_title: 'Channel',
+            image_url: null,
+          },
+          status: 'playing',
+          is_live: false,
+          position_seconds: 0,
+          duration_seconds: 60,
+          rate: 1,
+        },
+        { revision: 1, active_session_id_text: 'session-this' }
+      );
+      crossDevicePlaybackStore.confirmClaim();
+    });
+    expect(crossDevicePlaybackStore.getSnapshot().role).toBe('active');
+
+    hoisted.updateNowPlaying.mockClear();
+    act(() => {
+      crossDevicePlaybackStore.releaseAudio();
+      crossDevicePlaybackStore.applyStreamEvent(
+        {
+          type: ACCOUNT_PLAYBACK_STREAM_EVENT.state,
+          data: {
+            revision: 2,
+            active_session_id_text: 'session-other',
+            resource: {
+              ref: { kind: 'item', item_id_text: 'item-20' },
+              medium: MediumEnum.Podcast,
+              title: 'Other item',
+              channel_title: 'Other channel',
+              image_url: null,
+            },
+            status: 'playing',
+            is_live: false,
+            position_seconds: 10,
+            duration_seconds: 600,
+            rate: 1,
+            updated_at_ms: 0,
+            sent_at_ms: 0,
+          },
+        },
+        Date.now()
+      );
+    });
+    expect(crossDevicePlaybackStore.getSnapshot().role).toBe('remote');
+    expect(hasDeferredExplicitPlay()).toBe(false);
+
+    act(() => {
+      crossDevicePlaybackStore.applyStreamEvent(
+        {
+          type: ACCOUNT_PLAYBACK_STREAM_EVENT.state,
+          data: {
+            revision: 3,
+            active_session_id_text: null,
+            resource: {
+              ref: { kind: 'item', item_id_text: 'item-20' },
+              medium: MediumEnum.Podcast,
+              title: 'Other item',
+              channel_title: 'Other channel',
+              image_url: null,
+            },
+            status: 'paused',
+            is_live: false,
+            position_seconds: 30,
+            duration_seconds: 600,
+            rate: 1,
+            updated_at_ms: 0,
+            sent_at_ms: 0,
+          },
+        },
+        Date.now()
+      );
+    });
+    await Promise.resolve();
+
+    expect(crossDevicePlaybackStore.getSnapshot().role).toBe('idle');
+    expect(hoisted.updateNowPlaying).not.toHaveBeenCalled();
   });
 });

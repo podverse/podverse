@@ -43,6 +43,9 @@ export const QueueResourcesVisibleRefresh: React.FC = () => {
     roleRef.current = role;
     if (previousRole === 'remote' && role !== 'remote') {
       void loadAbridgedRef.current();
+      if (role === 'idle' && !hasDeferredExplicitPlay() && !isOptimisticQueueHeadPending()) {
+        void loadActiveRef.current(undefined, undefined, { advanceAutoQueue: false });
+      }
     }
   }, [role]);
 

@@ -13,6 +13,7 @@ import {
   replaceCookieInHeader,
 } from './lib/auth/webSessionRenewal';
 import { CLIP_REMOVED_REQUEST_HEADER } from './lib/clip/removedClip';
+import { isEmbedPathname } from './lib/embed/isEmbedPathname';
 import {
   buildContentSecurityPolicy,
   contentSecurityPolicyHeaderName,
@@ -216,6 +217,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
           NEXT_PUBLIC_API_HOST: process.env.NEXT_PUBLIC_API_HOST,
           NEXT_PUBLIC_API_PORT: process.env.NEXT_PUBLIC_API_PORT,
         }),
+        frameAncestors: isEmbedPathname(request.nextUrl.pathname) ? '*' : "'none'",
       })
     );
     return response;

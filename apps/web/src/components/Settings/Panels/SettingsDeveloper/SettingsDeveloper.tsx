@@ -48,7 +48,10 @@ type RevokeTarget = {
 };
 
 type DeveloperLabelKey =
-  ApiKeyPresetLabelKey | ApiKeyResourceLabelKey | ApiKeyActionLabelKey | 'preset_custom';
+  | ApiKeyPresetLabelKey
+  | ApiKeyResourceLabelKey
+  | ApiKeyActionLabelKey
+  | 'settings.developer.preset_custom';
 
 function withCreatedKey(rows: DTOAccountApiKey[], created: DTOAccountApiKey): DTOAccountApiKey[] {
   if (rows.some((row) => row.id_text === created.id_text)) {
@@ -65,7 +68,7 @@ function permissionSummaryText(
     return translate(apiKeyPresetLabelKey(summary.presetId));
   }
   if (summary.lines.length === 0) {
-    return translate('preset_custom');
+    return translate('settings.developer.preset_custom');
   }
   return summary.lines
     .map((line) => {
@@ -79,6 +82,7 @@ function permissionSummaryText(
 
 export function SettingsDeveloper() {
   const t = useTranslations('settings.developer');
+  const tRoot = useTranslations();
   const tAuth = useTranslations('authentication');
   const tMisc = useTranslations('misc');
   const locale = useLocale();
@@ -166,7 +170,7 @@ export function SettingsDeveloper() {
     }
   };
 
-  const translate = (key: DeveloperLabelKey) => t(key);
+  const translate = (key: DeveloperLabelKey) => tRoot(key);
 
   const handleCreated = (createdKey: DTOAccountApiKey) => {
     const current = stateRef.current;
