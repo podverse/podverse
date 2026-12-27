@@ -17,6 +17,7 @@ import {
   PLAYBACK_COMMAND_TTL_MS,
 } from '@podverse/helpers';
 
+import { shouldApplyExplicitPlayLocally } from './remotePlaybackRouting';
 import type { CrossDevicePlaybackAvailability } from './tabPlaybackRole';
 import { resolveTabPlaybackRole } from './tabPlaybackRole';
 
@@ -540,9 +541,19 @@ export function createCrossDevicePlaybackStore(options?: { now?: () => number; t
       emitSignal({ kind: 'local_play_blocked' });
     },
 
-    /** True unless this tab's role is `remote`. Save hooks call it synchronously. */
+    /**
+     * True when this tab may write playback state to the server. In the same session's audio-tab
+     * search window a remote role is only the wait for an answer, so an explicit play that runs
+     * locally can still save now-playing. Save hooks call it synchronously.
+     */
     isLocalPlaybackWriteAllowed(): boolean {
-      return snapshot.role !== 'remote';
+      return shouldApplyExplicitPlayLocally({
+        role: snapshot.role,
+        thisSessionIdText: snapshot.thisSessionIdText,
+        activeSessionIdText: snapshot.state?.active_session_id_text ?? null,
+        thisTabId: snapshot.tabId,
+        audioTabId: snapshot.audioTab?.tabId ?? null,
+      });
     },
   };
 }

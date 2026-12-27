@@ -281,13 +281,20 @@ describe('createCrossDevicePlaybackStore', () => {
     expect(store.getSnapshot().transferFailure).toBeNull();
   });
 
-  it('allows local playback writes exactly when the role is not remote', () => {
+  it('allows local playback writes for this session while the audio-tab search is open', () => {
     const { store } = readyStore();
     expect(store.getSnapshot().role).toBe('idle');
     expect(store.isLocalPlaybackWriteAllowed()).toBe(true);
 
-    applyState(store, state(5, { active_session_id_text: 'session-other' }));
+    applyState(store, state(5, { active_session_id_text: 'session-this' }));
     expect(store.getSnapshot().role).toBe('remote');
+    expect(store.isLocalPlaybackWriteAllowed()).toBe(true);
+
+    store.noteAudioTab('tab-other', 1_000_000);
+    store.settleAudioTabSearch();
+    expect(store.isLocalPlaybackWriteAllowed()).toBe(false);
+
+    applyState(store, state(6, { active_session_id_text: 'session-other' }));
     expect(store.isLocalPlaybackWriteAllowed()).toBe(false);
 
     store.beginClaim();
