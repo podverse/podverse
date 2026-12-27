@@ -60,7 +60,7 @@ test.describe('Boosts settings', () => {
   }, testInfo) => {
     await loginViaApi(page);
     const chrome = page.locator('[data-appearance="web"]');
-    const boosts = chrome.getByRole('link', { name: 'Boosts', exact: true });
+    const boosts = page.getByRole('menuitem', { name: 'Boosts', exact: true });
     await actionAndCapture(
       page,
       testInfo,

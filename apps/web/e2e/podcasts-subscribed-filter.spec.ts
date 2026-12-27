@@ -23,7 +23,7 @@ async function loginSeedUser(page: Page): Promise<void> {
   expect(loginResponse.ok(), await loginResponse.text()).toBeTruthy();
 }
 
-const filterInput = (page: Page) => page.getByLabel('Search', { exact: true });
+const filterInput = (page: Page) => page.getByRole('textbox', { name: 'Search', exact: true });
 
 const clearFilterButton = (page: Page) =>
   page.getByRole('button', { name: 'Clear Search', exact: true });

@@ -283,7 +283,7 @@ test.describe('Main layout navbar chrome', () => {
     await page.setViewportSize({ width: 1280, height: 720 });
     const chrome = page.locator('[data-appearance="web"]');
     const pages = [
-      { path: '/terms', title: 'Terms' },
+      { path: '/terms', title: 'Terms of Service' },
       { path: '/membership', title: 'Membership' },
       { path: '/sign-up', title: 'Sign Up' },
     ];

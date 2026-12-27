@@ -207,7 +207,7 @@ export const ModalPlaylistAddTo: React.FC = () => {
     };
   };
 
-  useSkipInitialEffect(() => {
+  React.useEffect(() => {
     const handleFetch = async () => {
       setIsLoading(true);
       try {

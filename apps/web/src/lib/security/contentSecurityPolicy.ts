@@ -83,8 +83,12 @@ export function publicClientApiOrigin(env: PublicApiEnv): string | null {
   return acceptedOrigin(origin);
 }
 
-export function buildContentSecurityPolicy(input: { apiOrigin: string | null }): string {
+export function buildContentSecurityPolicy(input: {
+  apiOrigin: string | null;
+  frameAncestors?: string;
+}): string {
   const apiOrigin = acceptedOrigin(input.apiOrigin);
+  const frameAncestors = input.frameAncestors === '*' ? '*' : "'none'";
   const connectSources = [
     "'self'",
     'https:',
@@ -96,7 +100,7 @@ export function buildContentSecurityPolicy(input: { apiOrigin: string | null }):
   return [
     directive('base-uri', ["'none'"]),
     directive('object-src', ["'none'"]),
-    directive('frame-ancestors', ["'none'"]),
+    directive('frame-ancestors', [frameAncestors]),
     directive('form-action', ["'self'", ...PAYPAL_DOCUMENT_ORIGINS]),
     directive('frame-src', ["'self'", ...PAYPAL_DOCUMENT_ORIGINS]),
     directive('style-src', ["'self'", "'unsafe-inline'", ...PAYPAL_DOCUMENT_ORIGINS]),

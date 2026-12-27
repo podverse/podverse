@@ -52,9 +52,7 @@ const PARSED_FEED = {
 
 // The section chip uses the same name. The header control carries it as aria-label.
 const headerBoostButton = (page: Page): Locator =>
-  page
-    .getByRole('button', { name: 'Boost', exact: true })
-    .and(page.locator('[aria-label="Boost"]'));
+  page.locator('header').getByRole('button', { name: 'Boost', exact: true });
 
 test.describe('Add by RSS episode boost', () => {
   test.afterEach(async ({ page }) => {

@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 type NavigationType = 'push' | 'pop' | null;
 
 const BACK_NAV_FLAG_KEY = 'pv-back-nav';
+const LINK_NAV_FLAG_KEY = 'pv-link-nav';
 
 interface NavigationContextType {
   navigationType: NavigationType;
@@ -42,6 +43,21 @@ export function clearBackNavFlag(): void {
   sessionStorage.removeItem(BACK_NAV_FLAG_KEY);
 }
 
+/** True when an explicit link click started the current client navigation. */
+export function checkLinkNavFlag(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  return sessionStorage.getItem(LINK_NAV_FLAG_KEY) === 'true';
+}
+
+export function clearLinkNavFlag(): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  sessionStorage.removeItem(LINK_NAV_FLAG_KEY);
+}
+
 let leftInitialDocument = false;
 
 /** True after a client navigation away from the URL that loaded this document. */
@@ -59,12 +75,18 @@ const clearBackFlagOnLinkClick = (event: MouseEvent): void => {
     return;
   }
   sessionStorage.removeItem(BACK_NAV_FLAG_KEY);
+  sessionStorage.setItem(LINK_NAV_FLAG_KEY, 'true');
+};
+
+const clearLinkFlagOnPopState = (): void => {
+  sessionStorage.removeItem(LINK_NAV_FLAG_KEY);
 };
 
 // Registered at load so the flag is set before a router render that runs inside the same popstate.
 // A link click is a new visit, so it clears a flag left by the previous Back before that page reads it.
 if (typeof window !== 'undefined') {
   window.addEventListener('popstate', rememberBackNavigation);
+  window.addEventListener('popstate', clearLinkFlagOnPopState);
   window.addEventListener('click', clearBackFlagOnLinkClick, true);
 }
 

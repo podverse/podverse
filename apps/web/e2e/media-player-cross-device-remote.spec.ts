@@ -723,6 +723,12 @@ test.describe('Media player across two signed-in browsers', () => {
           timeout: 20_000,
         })
         .toContain('Intro');
+      // Wait until the active browser has chapters before sending a chapter-aware next command.
+      await expect
+        .poll(async () => (await playerSegmentStripTitle(deviceA.page).textContent()) ?? '', {
+          timeout: 20_000,
+        })
+        .toContain('Intro');
 
       await playerButton(deviceB.page, 'Skip to Next').click();
       await expect
@@ -867,8 +873,16 @@ test.describe('Media player across two signed-in browsers', () => {
         playerButton(deviceB.page, JUMP_FORWARD_LABEL)
       );
 
+      const autoQueueLoaded = deviceA.page.waitForResponse(
+        (response) =>
+          response.ok() &&
+          response.request().method() === 'GET' &&
+          response.url().includes(`/item/queue/season/${E2E_MUSIC_TRACK_ONE_ID_TEXT}`)
+      );
       await openTrackAndPlay(deviceA.page, E2E_MUSIC_TRACK_ONE_ID_TEXT, TRACK_ONE_TITLE);
       await expectTrackLoaded(deviceA.page, E2E_MUSIC_TRACK_ONE_ID_TEXT, TRACK_ONE_TITLE);
+      await (await autoQueueLoaded).finished();
+      await deviceA.page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
       await expectMediaPlayerTitleVisible(deviceB.page, TRACK_ONE_TITLE, { timeout: 20_000 });
       await expect(playerButton(deviceB.page, JUMP_BACK_LABEL)).toBeVisible();
       await expect(playerButton(deviceB.page, JUMP_FORWARD_LABEL)).toBeVisible();
