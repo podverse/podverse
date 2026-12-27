@@ -268,6 +268,12 @@ export function useMediaPlayerResourceUpdate() {
   >(() => null);
 
   useEffect(() => {
+    if (role === 'active') {
+      // Once this tab holds active playback, its explicit play has succeeded and must not be
+      // replayed if another device later takes over and leaves.
+      lastExplicitPlayRef.current = null;
+      return;
+    }
     if (role === 'remote') {
       const lastExplicitPlay = lastExplicitPlayRef.current;
       if (
