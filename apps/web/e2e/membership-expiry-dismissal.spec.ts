@@ -7,6 +7,7 @@ import { AccountMembershipEnum } from '@podverse/helpers';
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { capturePageLoad } from './helpers/stepScreenshots';
+import { getAppTestDbConfig } from './helpers/testDbEnv';
 
 const LOGIN_EMAIL = 'e2e-user@example.com';
 const EXPIRED_LOGIN_EMAIL = 'e2e-api-keys-expired@example.com';
@@ -16,13 +17,7 @@ const EIGHT_DAYS_MS = 8 * 24 * 60 * 60 * 1000;
 const ONE_HOUR_MS = 60 * 60 * 1000;
 
 async function setMembershipExpiry(email: string, expiresAt: Date): Promise<void> {
-  const client = new Client({
-    host: process.env.DB_HOST ?? 'localhost',
-    port: Number(process.env.DB_PORT ?? '5732'),
-    user: process.env.SEED_DB_USER ?? 'podverse_app_read_write',
-    password: process.env.SEED_DB_PASSWORD ?? 'test',
-    database: process.env.DB_APP_NAME ?? 'podverse_app_test',
-  });
+  const client = new Client(getAppTestDbConfig());
   await client.connect();
   try {
     const account = await client.query<{ id: number }>(

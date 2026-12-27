@@ -6,10 +6,17 @@
 
 import net from 'net';
 
-const DB_HOST = process.env.DB_HOST ?? 'localhost';
-const DB_PORT = Number(process.env.DB_PORT ?? '5732', 10);
-const VALKEY_HOST = process.env.VALKEY_HOST ?? 'localhost';
-const VALKEY_PORT = Number(process.env.VALKEY_PORT ?? '6679', 10);
+const DB_HOST = process.env.TEST_DB_HOST ?? process.env.DB_HOST ?? 'localhost';
+const DB_PORT = Number(process.env.TEST_DB_PORT ?? process.env.DB_PORT ?? '5432', 10);
+const VALKEY_HOST =
+  process.env.TEST_KEYVALDB_HOST ??
+  process.env.KEYVALDB_HOST ??
+  process.env.VALKEY_HOST ??
+  'localhost';
+const VALKEY_PORT = Number(
+  process.env.TEST_KEYVALDB_PORT ?? process.env.KEYVALDB_PORT ?? process.env.VALKEY_PORT ?? '6379',
+  10
+);
 
 function checkPort(host, port) {
   return new Promise((resolve) => {

@@ -8,6 +8,7 @@ import { buildPodverseApiTestEnv } from '@podverse/helpers-config';
 
 import { withCookieWriteIntent } from './cookieWriteIntent';
 import { E2E_API_V2_BASE_URL } from './e2eUrls';
+import { getAppTestDbConfig } from './testDbEnv';
 
 /**
  * Account-session E2E helpers. The sessions account is dedicated to these specs so ending its
@@ -73,13 +74,7 @@ export async function newOtherDeviceRequest(
 }
 
 export async function withAppDb<T>(run: (client: Client) => Promise<T>): Promise<T> {
-  const client = new Client({
-    host: process.env.DB_HOST ?? 'localhost',
-    port: Number(process.env.DB_PORT ?? '5732'),
-    user: process.env.SEED_DB_USER ?? 'podverse_app_read_write',
-    password: process.env.SEED_DB_PASSWORD ?? 'test',
-    database: process.env.DB_APP_NAME ?? 'podverse_app_test',
-  });
+  const client = new Client(getAppTestDbConfig());
   await client.connect();
   try {
     return await run(client);

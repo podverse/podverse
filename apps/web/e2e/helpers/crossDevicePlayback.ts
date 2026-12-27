@@ -7,6 +7,7 @@ import { WEB_E2E_PLAYBACK_PRESENCE_LEAVE_GRACE_MS } from '@podverse/helpers-conf
 
 import { withAppDb } from './accountSessions';
 import { loginSeedUser } from './addByRSSCredentials';
+import { getTestValkeyConfig } from './testDbEnv';
 
 const execFileAsync = promisify(execFile);
 const E2E_USER_EMAIL = 'e2e-user@example.com';
@@ -29,17 +30,19 @@ export async function clearSharedE2ePlaybackPresence(): Promise<void> {
     return id;
   });
 
-  const password = process.env.KEYVALDB_PASSWORD ?? 'test';
+  const { container, password, db } = getTestValkeyConfig();
   const pattern = `podverse:playback:${accountId}:*`;
   const { stdout } = await execFileAsync(
     'docker',
     [
       'exec',
-      'podverse_test_valkey',
+      container,
       'valkey-cli',
       '-a',
       password,
       '--no-auth-warning',
+      '-n',
+      db,
       '--scan',
       '--pattern',
       pattern,
@@ -55,11 +58,13 @@ export async function clearSharedE2ePlaybackPresence(): Promise<void> {
     const batch = keys.slice(index, index + batchSize);
     await execFileAsync('docker', [
       'exec',
-      'podverse_test_valkey',
+      container,
       'valkey-cli',
       '-a',
       password,
       '--no-auth-warning',
+      '-n',
+      db,
       'DEL',
       ...batch,
     ]);

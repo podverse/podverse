@@ -3,7 +3,7 @@
  * Seed podverse_app_test with minimal deterministic E2E data for web tests.
  * Run via: make e2e_seed_web (after make test_deps)
  *
- * DB defaults: localhost:5732, user podverse_app_read_write, password test.
+ * DB defaults: localhost:5432, user podverse_app_read_write, password test.
  *
  * Schema: account (id SERIAL, id_text, verified, sharable_status_id)
  *         account_credentials (id SERIAL, account_id FK, email, password)
