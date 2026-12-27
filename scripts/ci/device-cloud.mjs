@@ -744,9 +744,13 @@ export function prepareMobileSuite({
     throw new DeviceCloudError('Cloud suite is missing shared/connect-dev-client-launcher.yaml.');
   }
   const original = fs.readFileSync(launcherPath, 'utf8');
+  const tunnelUrl = `http://${tunnelHost}:8081`;
+  const encodedTunnelUrl = encodeURIComponent(tunnelUrl);
   const rewritten = original
-    .replaceAll('http://localhost:8081', `http://${tunnelHost}:8081`)
-    .replaceAll('http://10.0.2.2:8081', `http://${tunnelHost}:8081`);
+    .replaceAll('http://localhost:8081', tunnelUrl)
+    .replaceAll('http://10.0.2.2:8081', tunnelUrl)
+    .replaceAll('http%3A%2F%2Flocalhost%3A8081', encodedTunnelUrl)
+    .replaceAll('http%3A%2F%2F10.0.2.2%3A8081', encodedTunnelUrl);
   if (rewritten === original) {
     throw new DeviceCloudError(
       'connect-dev-client-launcher.yaml had no local Metro URL to rewrite for the cloud tunnel.'
