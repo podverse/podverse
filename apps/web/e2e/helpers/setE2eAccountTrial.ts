@@ -2,6 +2,8 @@ import { Client } from 'pg';
 
 import { AccountMembershipEnum } from '@podverse/helpers';
 
+import { getAppTestDbConfig } from './testDbEnv';
+
 const E2E_USER_EMAIL = 'e2e-user@example.com';
 
 /**
@@ -9,13 +11,7 @@ const E2E_USER_EMAIL = 'e2e-user@example.com';
  * label; Premium uses Extend Membership. Specs that assert Buy Membership set Trial first.
  */
 export async function setE2eAccountTrial(email: string = E2E_USER_EMAIL): Promise<void> {
-  const client = new Client({
-    host: process.env.DB_HOST ?? 'localhost',
-    port: Number(process.env.DB_PORT ?? '5732'),
-    user: process.env.SEED_DB_USER ?? 'podverse_app_read_write',
-    password: process.env.SEED_DB_PASSWORD ?? 'test',
-    database: process.env.DB_APP_NAME ?? 'podverse_app_test',
-  });
+  const client = new Client(getAppTestDbConfig());
   await client.connect();
   try {
     const updated = await client.query(

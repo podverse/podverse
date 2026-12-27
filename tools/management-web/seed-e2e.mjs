@@ -3,7 +3,7 @@
  * Seed podverse_management_test with minimal deterministic E2E data for management-web tests.
  * Run via: make e2e_seed_management_web (after make test_deps)
  *
- * DB defaults: localhost:5732, user podverse_management_read_write, password test.
+ * DB defaults: localhost:5432, user podverse_management_read_write, password test.
  *
  * Schema: admin_account (id SERIAL, id_text, admin_account_role_id FK)
  *         admin_account_credentials (id SERIAL, admin_account_id FK, email, password)

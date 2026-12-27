@@ -1,16 +1,17 @@
 /**
  * Build webServers array for Podverse web E2E Playwright config.
  * Ports: API 4030, sidecar 4031, web 4032.
- * Depends on test stack running (make test_deps) on DB port 5732, Valkey port 6679.
+ * Depends on the shared test stack running (make test_deps): Postgres via TEST_DB_PORT
+ * (default 5432) and Valkey via TEST_KEYVALDB_PORT (default 6379).
  */
 
+import type { E2eWebSidecarEnvOptions } from './playwright.e2e-server-env';
 import {
   buildE2eWebApiEnvPrefix,
   buildE2eWebAppEnvPrefix,
   buildE2eWebSidecarEnvPrefix,
   getE2eWebPorts,
 } from './playwright.e2e-server-env';
-import type { E2eWebSidecarEnvOptions } from './playwright.e2e-server-env';
 
 export type BuildE2eWebServersOptions = E2eWebSidecarEnvOptions & {
   /** Start test-assets (2111) before sidecar/web so custom theme JSON is reachable at startup. */
