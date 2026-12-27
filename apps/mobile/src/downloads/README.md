@@ -134,13 +134,14 @@ downloads without SQLite. Byte progress cannot change that set, which is why it 
 
 ## E2E
 
-- `apps/mobile/e2e/library-downloads.yaml` — play while streaming, then download; completion
+- `apps/mobile/e2e/downloads-journey.yaml` — play while streaming, then download; completion
   switches the engine to the local file (`playback-source-e2e` `remote` → `local`) and the row
-  appears under Completed. Needs E2E API + test-assets.
-- `apps/mobile/e2e/settings-downloads.yaml` — Settings → Downloads meters, delete-all confirm, limit
-  picker. Needs E2E API.
+  appears under Completed; also the download-format picker and remembered-format settings. Needs
+  E2E API + test-assets.
+- `apps/mobile/e2e/settings-journey.yaml` — Settings → Downloads meters, delete-all confirm, limit
+  picker (plus Developer keys and Authenticator settings). Needs E2E API.
 
-Run: `npm run mobile:e2e:test -- library-downloads,settings-downloads` (see
+Run: `npm run mobile:e2e:test -- downloads-journey,settings-journey` (see
 [e2e/HOW-TO-RUN.md](/apps/mobile/e2e/HOW-TO-RUN.md)).
 
 ## Files

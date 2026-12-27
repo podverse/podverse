@@ -39,14 +39,14 @@ TIMEOUTS_ENV="$E2E_DIR/shared/timeouts.env"
 # API-backed apps/mobile/e2e/<area>.yaml — full suite (`all`) always requires the API.
 flow_needs_e2e_api() {
   case "$1" in
-  add-by-rss | add-by-rss-credentials | add-by-rss-episode-sections | add-by-rss-remote-items | add-by-rss-track | add-by-rss-artist | add-by-rss-livestream | add-by-rss-anonymous | add-by-rss-directory-match-anonymous | add-by-rss-directory-match-signed-in | add-by-rss-anonymous-artist | add-by-rss-anonymous-sections | add-by-rss-anonymous-podroll | add-by-rss-sign-in | add-by-rss-device-credentials | signup-add-by-rss-limit | anonymous-more-chrome-journey | archived-clip | artist-journey | auth-change-password | auth-login | auth-logout | auth-sessions | auto-queue-advance | banner-notification | browse | custom-api | deep-link-journey | \
-  detail-sort-prefs | download-format | engine-audio-spike | hls-playback | home | identity-remap | library-downloads | library-lists-journey | \
+  add-by-rss | add-by-rss-account-credentials-journey | add-by-rss-anonymous-journey | add-by-rss-credentials | add-by-rss-directory-match-journey | add-by-rss-music-journey | add-by-rss-remote-items | add-by-rss-sections-live-journey | signup-add-by-rss-limit | anonymous-more-chrome-journey | archived-clip | artist-journey | auth-account-journey | auth-change-password | auto-queue-advance | banner-notification | boost-journey | browse | custom-api | deep-link-journey | \
+  detail-sort-prefs | downloads-journey | engine-audio-spike | hls-playback | home | identity-remap | library-lists-journey | \
   livestream-player-controls | \
-  make-clip | membership-checkout | membership-expired-journey | membership-gate | music-detail-journey | notifications-inbox | offline-mode | opml | opml-signed-out | perf-chip-switch | \
-  perf-scroll | play-mini-player | \
+  make-clip | membership-checkout | membership-expired-journey | membership-gate | music-detail-journey | notifications-inbox | offline-mode | opml-journey | perf-chip-switch | \
+  perf-scroll | \
   playback-cross-device | playback-ended-livestream-restore | playback-multi-device-handoff | playback-offline-reconciliation | playback-resume-on-relaunch | \
-  player-screen | podcast-episode | public-detail-journey | queue-journey | removed-content-journey | search-journey | settings-developer | settings-downloads | show-notes | \
-  subscriptions-anonymous | tab-switch-playback | tablet | taste-profile-consent | taste-profile-journey | terms-account-access | terms-taste-profile-consent | v4-carryover-anonymous | v4-download-carryover | v4v-nwc-connect | v4v-providers | boost-messages | boost-entry | boost-send | \
+  player-journey | podcast-episode | public-detail-journey | queue-journey | removed-content-journey | search-journey | settings-journey | show-notes | \
+  subscriptions-anonymous | tablet | taste-profile-consent | taste-profile-journey | terms-account-access | terms-taste-profile-consent | v4-carryover-journey | v4v-providers-journey | \
   video-transition)
     return 0
     ;;
@@ -83,9 +83,9 @@ flow_is_perf() {
 # Basename list of flows that need tools/test-assets on :2111 (real media / play asserts).
 flow_needs_test_assets() {
   case "$1" in
-  add-by-rss | add-by-rss-credentials | add-by-rss-episode-sections | add-by-rss-track | add-by-rss-artist | add-by-rss-livestream | add-by-rss-anonymous | add-by-rss-directory-match-anonymous | add-by-rss-directory-match-signed-in | add-by-rss-anonymous-artist | add-by-rss-anonymous-sections | add-by-rss-anonymous-podroll | add-by-rss-sign-in | add-by-rss-device-credentials | signup-add-by-rss-limit | auto-queue-advance | banner-notification | download-format | engine-audio-spike | hls-playback | library-downloads | livestream-player-controls | make-clip | \
-  membership-gate | music-detail-journey | play-mini-player | playback-cross-device | playback-offline-reconciliation | playback-resume-on-relaunch | player-screen | \
-  show-notes | tab-switch-playback | tablet | v4-download-carryover | video-transition)
+  add-by-rss | add-by-rss-account-credentials-journey | add-by-rss-anonymous-journey | add-by-rss-credentials | add-by-rss-directory-match-journey | add-by-rss-music-journey | add-by-rss-sections-live-journey | signup-add-by-rss-limit | auto-queue-advance | banner-notification | downloads-journey | engine-audio-spike | hls-playback | livestream-player-controls | make-clip | \
+  membership-gate | music-detail-journey | player-journey | playback-cross-device | playback-offline-reconciliation | playback-resume-on-relaunch | \
+  show-notes | tablet | v4-carryover-journey | video-transition)
     return 0
     ;;
   *)

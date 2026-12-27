@@ -1,0 +1,247 @@
+appId: com.podverse.app.next
+name: Add By RSS Anonymous Journey
+---
+# Consolidated Tier 2 anonymous Add by RSS journey:
+# 1. Add feed-podcast-1 and check the signed-out list (formerly add-by-rss-anonymous.yaml)
+# 2. Chapters and transcript on the same stored feed (formerly add-by-rss-anonymous-sections.yaml)
+# 3. Artist feed and directory album match (formerly add-by-rss-anonymous-artist.yaml)
+# 4. Podroll section opens its directory album (formerly add-by-rss-anonymous-podroll.yaml)
+# Segment 2 reuses the feed added in Segment 1 instead of adding a duplicate.
+# Needs Mobile E2E API (:4230) + test-assets (:2111).
+
+- runFlow: shared/launch-and-connect.yaml
+
+# --- Segment 1: Signed-Out Feed Add & List ---
+# Signed out, Add by RSS fetches and parses the feed on this device: no gate, no account, and no
+# Podverse parse request. The feed is the test-assets feed on :2111; on Android the device fetch
+# reaches the host through the same E2E loopback rewrite media uses (resolveE2eMediaUrl).
+# Needs flow_needs_e2e_api + flow_needs_test_assets.
+
+- tapOn:
+    id: tab-my-library
+- assertVisible:
+    id: library-hub-screen
+- tapOn:
+    id: library-nav-add-by-rss
+- assertVisible:
+    id: rss-root-screen
+- assertVisible:
+    id: rss-feeds-empty
+# Add Feed is the action above the chips. The empty message does not repeat it.
+- assertNotVisible:
+    id: rss-feeds-empty-action
+- takeScreenshot: add-by-rss-anonymous-empty
+
+- tapOn:
+    id: rss-add-button
+- assertVisible:
+    id: rss-add-screen
+- assertNotVisible:
+    id: premium-gate-modal
+- tapOn:
+    id: rss-url-input
+- inputText: http://localhost:2111/feeds/feed-podcast-1.rss
+- assertVisible:
+    id: rss-add-submit
+    enabled: true
+- tapOn:
+    id: rss-add-submit
+
+# The form pops back to the library list once the device parse has stored the feed.
+- extendedWaitUntil:
+    visible:
+      id: rss-root-screen
+    timeout: ${TIMEOUT_SLOWER}
+- extendedWaitUntil:
+    notVisible:
+      id: rss-feeds-empty
+    timeout: ${TIMEOUT_SLOW}
+- takeScreenshot: add-by-rss-anonymous-feed-listed
+
+# The library does not state an Add by RSS limit.
+- assertNotVisible:
+    id: rss-feed-limit-help
+
+# Refresh Feeds refreshes on this device instead of asking a signed-out user to sign in.
+- assertVisible:
+    id: rss-check-updates
+    text: Refresh Feeds
+- tapOn:
+    id: rss-check-updates
+- assertVisible:
+    id: rss-root-screen
+- takeScreenshot: add-by-rss-anonymous-after-check
+
+# --- Segment 2: Episode Sections on the Stored Feed ---
+# Signed out, the device fetches the episode's chapters and transcript itself from the feed's
+# host, with no Podverse API request. Every item in the generated test-assets feeds on :2111
+# links a chapters file and transcripts; the generated text is not asserted.
+# Needs flow_needs_e2e_api + flow_needs_test_assets.
+
+- tapOn:
+    id: tab-my-library
+- tapOn:
+    id: library-nav-add-by-rss
+# Segment 1 already added feed-podcast-1.rss; open that stored feed instead of adding it again.
+- extendedWaitUntil:
+    visible:
+      id: rss-root-screen
+    timeout: ${TIMEOUT_SLOWER}
+- tapOn:
+    text: "Vitium amitto volup.*"
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-home-detail-screen
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: "home-feed-row-title-.*"
+    text: "Tamdiu deinde doloribus.*"
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-episode-detail-tab-chapters
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: add-by-rss-episode-detail-tab-transcript
+- tapOn:
+    id: add-by-rss-episode-detail-tab-chapters
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-episode-detail-chapter-row
+    timeout: ${TIMEOUT_SLOWER}
+- takeScreenshot: add-by-rss-anonymous-sections-chapters
+- tapOn:
+    id: add-by-rss-episode-detail-tab-transcript
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-episode-detail-tab-transcript-content
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: add-by-rss-episode-detail-transcript-search-input
+- assertVisible:
+    id: add-by-rss-episode-detail-transcript-autoscroll
+- takeScreenshot: add-by-rss-anonymous-sections-transcript
+
+# --- Segment 3: Anonymous Artist Feed ---
+# Signed out, the device parses the artist feed, matches the seeded directory album through the
+# public remote-item lookup, resolves the guid-only album through the public resolve route in
+# background sync, and fetches and parses the listed Add by RSS album itself. The feeds are static
+# test-assets fixtures on :2111.
+# Needs flow_needs_e2e_api + flow_needs_test_assets.
+
+- tapOn:
+    id: tab-my-library
+- tapOn:
+    id: library-nav-add-by-rss
+- tapOn:
+    id: rss-add-button
+- tapOn:
+    id: rss-url-input
+- inputText: http://localhost:2111/e2e/add-by-rss/artist.xml
+- tapOn:
+    id: rss-add-submit
+- extendedWaitUntil:
+    visible:
+      id: rss-root-screen
+    timeout: ${TIMEOUT_SLOWER}
+- runFlow:
+    file: shared/reveal-chip-row-trailing.yaml
+    env:
+      CHIP_ROW_ID: rss-media-type-selector
+      TRAILING_ID: rss-media-type-artists
+- tapOn:
+    id: rss-media-type-artists
+- extendedWaitUntil:
+    visible:
+      id: "home-feed-row-title-.*"
+      text: E2E Device Artist
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: "home-feed-row-title-.*"
+    text: E2E Device Artist
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-home-detail-screen
+    timeout: ${TIMEOUT_FAST}
+# Albums is the default section. The listed album appears once background sync has parsed it.
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-artist-album-row-0
+      text: E2E Device Album
+    timeout: ${TIMEOUT_SLOWER}
+- assertVisible:
+    id: add-by-rss-artist-album-row-1
+    text: E2E Music Album
+- takeScreenshot: add-by-rss-anonymous-artist-albums
+
+# --- Segment 4: Anonymous Podroll Section ---
+# Signed out, a podroll row with only a feed guid gets its title from the public remote-item
+# lookup and opens the directory album it names.
+#
+# Needs flow_needs_e2e_api + flow_needs_test_assets.
+
+- tapOn:
+    id: tab-my-library
+- tapOn:
+    id: library-nav-add-by-rss
+- tapOn:
+    id: rss-add-button
+- tapOn:
+    id: rss-url-input
+- inputText: http://localhost:2111/e2e/add-by-rss/podroll.xml
+- tapOn:
+    id: rss-add-submit
+- extendedWaitUntil:
+    visible:
+      id: rss-root-screen
+    timeout: ${TIMEOUT_SLOWER}
+- extendedWaitUntil:
+    visible:
+      text: "E2E Device Podroll Channel"
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    text: "E2E Device Podroll Channel"
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-home-detail-screen
+    timeout: ${TIMEOUT_SLOW}
+# Podroll sits after About. Off-screen chips stay out of the hierarchy until the row moves.
+- repeat:
+    times: 4
+    commands:
+      - runFlow:
+          file: shared/reveal-chip-row-trailing.yaml
+          env:
+            CHIP_ROW_ID: add-by-rss-home-sections
+            TRAILING_ID: add-by-rss-home-section-podroll
+      - runFlow:
+          when:
+            notVisible:
+              id: add-by-rss-home-section-podroll
+          commands:
+            - extendedWaitUntil:
+                visible:
+                  id: add-by-rss-home-section-podroll
+                timeout: ${TIMEOUT_FASTEST}
+                optional: true
+- swipe:
+    from:
+      id: add-by-rss-home-sections
+    direction: LEFT
+- tapOn:
+    id: add-by-rss-home-section-podroll
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-podroll-section
+    timeout: ${TIMEOUT_FAST}
+- extendedWaitUntil:
+    visible:
+      text: "E2E Music Album"
+    timeout: ${TIMEOUT_SLOW}
+- takeScreenshot: add-by-rss-anonymous-podroll
+- tapOn:
+    text: "E2E Music Album"
+- extendedWaitUntil:
+    visible:
+      id: album-detail-screen
+    timeout: ${TIMEOUT_SLOW}
+- takeScreenshot: add-by-rss-anonymous-podroll-album

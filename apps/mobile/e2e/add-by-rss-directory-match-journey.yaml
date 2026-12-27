@@ -1,0 +1,92 @@
+appId: com.podverse.app.next
+name: Add By RSS Directory Match Journey
+---
+# Consolidated Tier 2 anonymous -> signed-in Add by RSS directory-match journey:
+# 1. Signed-out Add by RSS URL resolves to the directory podcast (formerly add-by-rss-directory-match-anonymous.yaml)
+# 2. Signed-in repeat resolves and follows it on the account (formerly add-by-rss-directory-match-signed-in.yaml)
+# Anonymous runs first; sign in on the open podcast, then repeat the Library -> Add by RSS URL flow.
+# Needs Mobile E2E API (:4230) + test-assets (:2111).
+
+- runFlow: shared/launch-and-connect.yaml
+
+# --- Segment 1: Anonymous Directory Match ---
+# Signed out, an RSS URL Podverse has already parsed opens the directory podcast instead of
+# storing an Add by RSS feed. The URL is the e2e directory-match fixture.
+# Needs flow_needs_e2e_api + flow_needs_test_assets.
+
+- tapOn:
+    id: tab-my-library
+- assertVisible:
+    id: library-hub-screen
+- tapOn:
+    id: library-nav-add-by-rss
+- assertVisible:
+    id: rss-root-screen
+- assertVisible:
+    id: rss-feeds-empty
+- assertNotVisible:
+    id: rss-feeds-empty-action
+- takeScreenshot: add-by-rss-directory-match-anonymous-empty
+
+- tapOn:
+    id: rss-add-button
+- assertVisible:
+    id: rss-add-screen
+- assertNotVisible:
+    id: premium-gate-modal
+- tapOn:
+    id: rss-url-input
+- inputText: http://localhost:2111/feeds/directory-match-podcast.rss
+- assertVisible:
+    id: rss-add-submit
+    enabled: true
+- tapOn:
+    id: rss-add-submit
+
+- extendedWaitUntil:
+    visible:
+      id: podcast-detail-screen
+    timeout: ${TIMEOUT_SLOWER}
+- extendedWaitUntil:
+    visible:
+      text: "E2E Directory Match Podcast"
+    timeout: ${TIMEOUT_SLOWER}
+- takeScreenshot: add-by-rss-directory-match-anonymous-detail
+
+# --- Segment 2: Signed-In Directory Match ---
+# Sign in on the open podcast result, then repeat the directory-match add for the account.
+- runFlow: shared/login-seeded-user.yaml
+# Signed in, an RSS URL Podverse has already parsed opens the directory podcast and follows it
+# on the account. The URL is the e2e directory-match fixture.
+# Needs flow_needs_e2e_api + flow_needs_test_assets.
+
+- tapOn:
+    id: tab-my-library
+- assertVisible:
+    id: library-hub-screen
+- tapOn:
+    id: library-nav-add-by-rss
+- assertVisible:
+    id: rss-root-screen
+- tapOn:
+    id: rss-add-button
+- assertVisible:
+    id: rss-add-screen
+- tapOn:
+    id: rss-url-input
+- inputText: http://localhost:2111/feeds/directory-match-podcast.rss
+- assertVisible:
+    id: rss-add-submit
+    enabled: true
+- tapOn:
+    id: rss-add-submit
+
+- extendedWaitUntil:
+    visible:
+      id: podcast-detail-screen
+    timeout: ${TIMEOUT_SLOWER}
+- extendedWaitUntil:
+    visible:
+      text: "E2E Directory Match Podcast"
+    timeout: ${TIMEOUT_SLOWER}
+- takeScreenshot: add-by-rss-directory-match-signed-in-detail

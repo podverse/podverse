@@ -1,6 +1,54 @@
 appId: com.podverse.app.next
-name: V4 Download Carryover
+name: V4 Carryover Journey
 ---
+# Consolidated Tier 2 state-sensitive anonymous v4 carryover journey:
+# 1. Previous app subscriptions become local follows (formerly v4-carryover-anonymous.yaml)
+# 2. Previous app downloads, feed copy, local episode, and error-log counts (formerly v4-download-carryover.yaml)
+# Both plant v4 fixtures in the app document root. Segment 1's local follows stay for Segment 2;
+# the download fixture overwrites the download keys and clears its own read, then Segment 2 asserts
+# exact error-log counts and an empty document root. Needs Mobile E2E API (:4230) + test-assets (:2111).
+
+- runFlow: shared/launch-and-connect.yaml
+
+# --- Segment 1: V4 Subscription Carryover ---
+# A signed-out phone turns the previous app's subscriptions into local follows.
+# The save screen comes up first. Continue starts the copy.
+# Home lists directory follows and Add by RSS follows together.
+# Needs Mobile E2E API (:4230) for the legacy podcast lookup.
+
+- openLink: podverse-next://e2e/v4-fixture
+
+- runFlow: shared/confirm-ios-open-dialog.yaml
+
+- extendedWaitUntil:
+    visible: "Save Your Podcast List"
+    timeout: ${TIMEOUT_FAST}
+
+- tapOn:
+    id: v4-continue-migration-saved-copy
+
+- assertVisible:
+    id: v4-continue-migration-continue
+    enabled: true
+
+- tapOn:
+    id: v4-continue-migration-continue
+
+- tapOn:
+    id: tab-home
+
+# The directory title arrives after the background lookup.
+- extendedWaitUntil:
+    visible: "E2E Podcast Seed Channel"
+    timeout: ${TIMEOUT_SLOWER}
+
+- assertVisible: "E2E V4 Add by RSS"
+
+- assertNotVisible: "E2E V4 Blocked Show"
+
+- takeScreenshot: v4-carryover-anonymous-home
+
+# --- Segment 2: V4 Download Carryover ---
 # A signed-out phone carries the previous app's downloads of the Podcasting 2.0 feed.
 # The fixture link plants v4 download lists and files: two directory episodes, two episodes of an
 # Add by RSS copy of the feed (one the copy no longer lists), and three files that cannot migrate
@@ -11,8 +59,6 @@ name: V4 Download Carryover
 # is gone from the document root.
 # Needs Mobile E2E API (:4230) for the legacy episode lookup and test-assets (:2111) for the file
 # bytes and the feed copy (registered in scripts/mobile/e2e-test.sh).
-
-- runFlow: shared/launch-and-connect.yaml
 
 - openLink: podverse-next://e2e/v4-download-fixture
 

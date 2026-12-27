@@ -1,12 +1,72 @@
 appId: com.podverse.app.next
-name: OPML Export Signed Out
+name: OPML Journey
 ---
+# Consolidated Tier 2 signed-in -> signed-out OPML journey:
+# 1. Signed-in OPML export and 3-tier import results (formerly opml.yaml)
+# 2. Signed-out empty/exported/Offline-Mode export errors and local follow (formerly opml-signed-out.yaml)
+# Signed-in OPML runs first so the local follow added by the signed-out segment cannot disturb it;
+# sign out between segments. The signed-out segment turns Offline Mode back off at the end.
+# Needs Mobile E2E API (:4230).
+
+- runFlow: shared/launch-and-connect.yaml
+- runFlow: shared/login-seeded-user.yaml
+
+# --- Segment 1: Signed-In OPML Export & Import ---
+- tapOn:
+    id: tab-more
+- tapOn:
+    id: more-nav-opml
+- assertVisible:
+    id: more-opml-screen
+- assertVisible:
+    id: opml-export-button
+- assertVisible:
+    id: opml-import-button
+- takeScreenshot: opml-screen-initial
+
+# Native OS share sheet is out of Maestro scope; in mobile E2E env the app skips it and
+# still runs the export handler so we can assert the wiring.
+- tapOn:
+    id: opml-export-button
+- assertVisible:
+    id: opml-export-notice
+- takeScreenshot: opml-export-triggered
+
+# Native document picker is out of Maestro scope; in mobile E2E env Import uses an embedded
+# sample OPML and the fixtures sync path on Mobile E2E API.
+- tapOn:
+    id: opml-import-button
+- extendedWaitUntil:
+    visible:
+      id: opml-import-results
+    timeout: ${TIMEOUT_SLOWEST}
+- assertVisible:
+    id: opml-import-notice
+# The embedded sample OPML has a directory feed (resolves via the fixture Podcast Index
+# id -> enqueued_indexed) and an unknown feed (-> added_by_rss). Assert both real-backend
+# resolution outcomes rendered so the 3-tier import is verified end-to-end.
+- assertVisible:
+    id: opml-import-result-enqueued_indexed
+- assertVisible:
+    id: opml-import-result-added_by_rss
+- takeScreenshot: opml-import-results
+
+# --- Segment 2: Signed-Out OPML Export & Offline Mode ---
+# Segment 1 ends on the OPML screen; return to More's menu and sign out for the signed-out OPML checks.
+- tapOn:
+    id: tab-more
+- assertVisible:
+    id: more-screen
+- tapOn:
+    id: more-nav-logout
+- extendedWaitUntil:
+    visible:
+      id: anonymous-login-cta
+    timeout: ${TIMEOUT_FAST}
 # Signed out, Export OPML builds the file on the device from the local subscriptions and Add by
 # RSS feeds. Never runs shared/login-seeded-user.yaml — the whole point is the signed-out path.
 # Needs Mobile E2E API (:4230) for Search and the public channel route that returns feed URLs.
 # The native share sheet is skipped in the mobile E2E env; the notice proves the file was written.
-
-- runFlow: shared/launch-and-connect.yaml
 
 # A clean device has nothing to export, and says so instead of writing an empty file.
 - tapOn:
@@ -78,3 +138,7 @@ name: OPML Export Signed Out
 - runFlow: shared/stack-back.yaml
 - tapOn:
     id: more-offline-mode-switch
+
+# Offline Mode must be off again for the rest of the suite.
+- assertNotVisible:
+    id: more-offline-mode-description

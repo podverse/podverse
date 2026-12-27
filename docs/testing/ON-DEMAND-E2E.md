@@ -52,7 +52,7 @@ node org-shared/scripts/testing/e2e-select.mjs \
   explicit web apps/web/e2e/smoke.spec.ts
 node org-shared/scripts/testing/e2e-select.mjs \
   --manifest scripts/testing/e2e-manifest.json \
-  explicit mobile ios hello-world api-health
+  explicit mobile ios hello-world anonymous-more-chrome-journey
 ```
 
 Add `--format text` for a readable summary. Use `--changed-file <path>` (repeatable) instead of
@@ -78,7 +78,7 @@ From the Podverse root, run only the selected selectors through the existing tes
 ```bash
 make e2e_test_web_report_spec SPEC=apps/web/e2e/smoke.spec.ts
 make e2e_test_management_web_report_spec SPEC=apps/management-web/e2e/smoke.spec.ts
-bash scripts/mobile/e2e-test.sh --platform ios hello-world,api-health
+bash scripts/mobile/e2e-test.sh --platform ios hello-world,anonymous-more-chrome-journey
 ```
 
 Mobile local runs still need the setup and leave-running services in
@@ -92,11 +92,11 @@ runs do not open a browser unless `E2E_OPEN_REPORT=1` (mobile local: `--open-rep
 [.github/workflows/on-demand-e2e.yml](/.github/workflows/on-demand-e2e.yml) uses `workflow_dispatch` only and
 must be dispatched from the default branch (`develop`). It has three inputs:
 
-| Input      | Required | Behavior                                                                                                                                         |
-| ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pr`       | no       | Same-repo pull request number. The workflow resolves `HEAD` and the PR base from the GitHub API, not from caller-supplied SHA text.              |
-| `ref`      | no       | Same-repo branch name. Used when no PR number is supplied; tags, pull refs, and raw SHAs are rejected.                                           |
-| `selector` | yes      | `plan`, `auto`, or a narrow explicit selector in 08a CLI tokens such as `web apps/web/e2e/smoke.spec.ts` or `mobile ios hello-world api-health`. |
+| Input      | Required | Behavior                                                                                                                                                            |
+| ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pr`       | no       | Same-repo pull request number. The workflow resolves `HEAD` and the PR base from the GitHub API, not from caller-supplied SHA text.                                 |
+| `ref`      | no       | Same-repo branch name. Used when no PR number is supplied; tags, pull refs, and raw SHAs are rejected.                                                              |
+| `selector` | yes      | `plan`, `auto`, or a narrow explicit selector in 08a CLI tokens such as `web apps/web/e2e/smoke.spec.ts` or `mobile ios hello-world anonymous-more-chrome-journey`. |
 
 Supply exactly one of `pr` or `ref`. Dispatch examples:
 
@@ -111,7 +111,7 @@ gh workflow run on-demand-e2e.yml --ref develop -f pr=<number> -f selector=auto
 gh workflow run on-demand-e2e.yml --ref develop -f pr=<number> \
   -f selector="web apps/web/e2e/smoke.spec.ts"
 gh workflow run on-demand-e2e.yml --ref develop -f ref=feature/example \
-  -f selector="mobile ios hello-world api-health"
+  -f selector="mobile ios hello-world anonymous-more-chrome-journey"
 ```
 
 - **No `/e2e` PR-comment trigger.** There is no `issue_comment` event, comment parser, or

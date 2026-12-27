@@ -303,15 +303,13 @@ Usernames, passwords, `Authorization` headers, and envelopes never appear in API
 - **Fixtures:** `tools/test-assets` serves a gated feed, a gated feed with public media, a gated feed with media on another host, a cross-host redirect, and an `Authorization` probe. See [TOOLS-TEST-ASSETS.md § Credential fixtures](/tools/test-assets/TOOLS-TEST-ASSETS.md#credential-fixtures) and `tools/test-assets/scripts/verify-basic-auth.sh`.
 - **Web E2E:** `apps/web/e2e/add-by-rss-credentials-*.spec.ts` (add, partial row, rejected, media message). The web E2E stack has no broker, so parse outcomes are stubbed.
 - **Mobile E2E:** `apps/mobile/e2e/add-by-rss-credentials.yaml` (add with credentials, sign out,
-  partial row, re-enter, play). `apps/mobile/e2e/add-by-rss-episode-sections.yaml` (an item's
-  Chapters and Transcript on the episode page and in the full player).
-  `apps/mobile/e2e/add-by-rss-track.yaml` (a music feed's track page and Lyrics).
-  `apps/mobile/e2e/add-by-rss-anonymous.yaml`,
-  `apps/mobile/e2e/add-by-rss-device-credentials.yaml`,
-  `apps/mobile/e2e/add-by-rss-sign-in.yaml`,
-  `apps/mobile/e2e/add-by-rss-anonymous-artist.yaml`,
-  `apps/mobile/e2e/add-by-rss-anonymous-sections.yaml`,
-  `apps/mobile/e2e/add-by-rss-anonymous-podroll.yaml`,
-  `apps/mobile/e2e/signup-add-by-rss-limit.yaml`, and
-  `apps/mobile/e2e/opml-signed-out.yaml`.
+  partial row, re-enter, play). `apps/mobile/e2e/add-by-rss-sections-live-journey.yaml` (an item's
+  Chapters and Transcript on the episode page and in the full player, plus livestream rows and
+  pages). `apps/mobile/e2e/add-by-rss-music-journey.yaml` (a music feed's artist/album/track pages,
+  Lyrics, and playback). `apps/mobile/e2e/add-by-rss-anonymous-journey.yaml` (signed-out feed add,
+  sections, artist albums, podroll). `apps/mobile/e2e/add-by-rss-account-credentials-journey.yaml`
+  (device credentials, cross-host withholding, account/sign-out visibility).
+  `apps/mobile/e2e/add-by-rss-directory-match-journey.yaml` (anonymous and signed-in directory
+  match), `apps/mobile/e2e/signup-add-by-rss-limit.yaml`, and
+  `apps/mobile/e2e/opml-journey.yaml` (signed-in and signed-out OPML export).
 - **API:** `apps/api/src/test/add-by-rss-parse-credentials.test.ts`.

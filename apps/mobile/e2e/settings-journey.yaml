@@ -1,0 +1,341 @@
+appId: com.podverse.app.next
+name: Settings Journey
+---
+# Consolidated Tier 2 signed-in More -> Settings journey:
+# 1. Developer API key create, copy, revoke (formerly settings-developer.yaml)
+# 2. Downloads storage, Auto Download, auto-free, delete-all dialog, limit (formerly settings-downloads.yaml)
+# 3. Authenticator/two-factor explanation screen (formerly authenticator-settings.yaml)
+# Uses the real login form (shared/login-seeded-user-ui.yaml) as authenticator-settings did.
+# settings-developer and settings-downloads both failed on Android in the baseline audit.
+# Needs Mobile E2E API (:4230).
+
+- runFlow: shared/launch-and-connect.yaml
+- runFlow: shared/login-seeded-user-ui.yaml
+
+# --- Segment 1: Developer API Keys ---
+# More → Settings → Developer creates a key, shows the secret once, lists the key, and
+# revokes it. Each platform uses its own name so a parallel run stays on its own row.
+# The OpenAPI row copies a URL. The API Reference row is not tapped, because that leaves
+# the app. The seeded user has a membership, so neither membership dialog opens.
+
+- tapOn:
+    id: tab-more
+- tapOn:
+    id: more-settings
+# Developer sits below the first page of Settings. A tap at the row's bottom edge hits the tab bar.
+- scrollUntilVisible:
+    element:
+      id: more-settings-developer
+    direction: DOWN
+    timeout: ${TIMEOUT_SLOW}
+    centerElement: true
+- tapOn:
+    id: more-settings-developer
+- extendedWaitUntil:
+    visible:
+      id: more-settings-developer-screen
+    timeout: ${TIMEOUT_SLOW}
+- extendedWaitUntil:
+    visible:
+      id: more-settings-developer-docs
+    timeout: ${TIMEOUT_SLOW}
+- extendedWaitUntil:
+    visible:
+      id: more-settings-developer-docs-yaml
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: more-settings-developer-docs-yaml
+- extendedWaitUntil:
+    visible:
+      id: more-settings-developer-docs-yaml-copied
+      text: "Copied"
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: more-settings-developer-create
+- extendedWaitUntil:
+    visible:
+      id: more-settings-developer-create-screen
+    timeout: ${TIMEOUT_FAST}
+- assertNotVisible:
+    id: more-settings-developer-resource-account
+- tapOn:
+    id: more-settings-developer-preset-custom
+- extendedWaitUntil:
+    visible:
+      id: more-settings-developer-permission-account-create
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    text: "Account Create is not available."
+- assertVisible:
+    id: more-settings-developer-permission-account-read
+- tapOn:
+    id: more-settings-developer-preset-read-only
+- assertNotVisible:
+    id: more-settings-developer-resource-account
+
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: more-settings-developer-name
+      - inputText: "E2E Agent iOS"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: more-settings-developer-name
+      - inputText: "E2E Agent Android"
+      - hideKeyboard
+- tapOn:
+    id: more-settings-developer-submit
+- extendedWaitUntil:
+    visible:
+      id: more-settings-developer-token
+    timeout: ${TIMEOUT_SLOW}
+- takeScreenshot: settings-developer-token
+- tapOn:
+    id: more-settings-developer-copy
+- extendedWaitUntil:
+    visible:
+      id: more-settings-developer-copy
+      text: "Copied"
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: more-settings-developer-done
+- extendedWaitUntil:
+    visible:
+      id: more-settings-developer-screen
+    timeout: ${TIMEOUT_SLOW}
+
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          text: "E2E Agent iOS"
+      - assertVisible:
+          text: ".*Read Only.*"
+      - tapOn:
+          text: "Revoke E2E Agent iOS"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          text: "E2E Agent Android"
+      - assertVisible:
+          text: "Read Only"
+      - tapOn:
+          text: "Revoke E2E Agent Android"
+- extendedWaitUntil:
+    visible:
+      id: more-settings-developer-revoke-dialog
+    timeout: ${TIMEOUT_FAST}
+- takeScreenshot: settings-developer-revoke-dialog
+- tapOn:
+    id: more-settings-developer-revoke-confirm
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          notVisible:
+            text: "E2E Agent iOS"
+          timeout: ${TIMEOUT_SLOW}
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          notVisible:
+            text: "E2E Agent Android"
+          timeout: ${TIMEOUT_SLOW}
+- takeScreenshot: settings-developer-revoked
+
+# --- Segment 2: Downloads Settings & Storage ---
+# More → Settings → Downloads: storage sizes (track only when a cap exists; fill is the used
+# portion and can be zero-width), limit row, Auto Download and Automatically Free Space as
+# child screens, and danger Delete all with confirm. Storage management lives here rather than
+# on the Downloads list.
+#
+# Needs flow_needs_e2e_api (login + Settings hub).
+
+- tapOn:
+    id: tab-more
+- assertVisible:
+    id: more-screen
+- tapOn:
+    id: more-settings
+- assertVisible:
+    id: more-settings-screen
+- tapOn:
+    id: more-settings-downloads
+- assertVisible:
+    id: more-settings-downloads-screen
+# This device has no saved download folder, so the chosen-folder card is not on the screen.
+- assertNotVisible:
+    id: more-settings-downloads-chosen-folder
+- assertVisible:
+    id: settings-downloads-device
+- assertVisible:
+    id: settings-downloads-device-track
+- assertVisible:
+    id: settings-downloads-device-fill
+- assertVisible:
+    id: settings-downloads-media
+- assertVisible:
+    id: settings-downloads-media-track
+- assertNotVisible:
+    id: settings-downloads-media-fill
+- assertVisible:
+    id: settings-downloads-app-data
+- assertNotVisible:
+    id: settings-downloads-app-data-track
+- assertVisible:
+    id: settings-downloads-cache
+- assertNotVisible:
+    id: settings-downloads-cache-track
+- assertVisible:
+    id: more-settings-downloads-limit
+- assertVisible:
+    id: more-settings-downloads-auto-download
+- assertVisible:
+    id: more-settings-downloads-auto-free
+- takeScreenshot: settings-downloads-storage
+
+- tapOn:
+    id: more-settings-downloads-auto-download
+- assertVisible:
+    id: more-settings-auto-download-screen
+- assertVisible:
+    id: more-settings-downloads-auto-download-default
+- assertNotVisible:
+    id: more-settings-downloads-auto-download-format
+- takeScreenshot: settings-downloads-auto-download-off
+- tapOn:
+    id: more-settings-downloads-auto-download-default-switch
+- tapOn:
+    id: more-settings-downloads-inherit-continue
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: more-settings-downloads-auto-download-format
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    waitToSettleTimeoutMs: 1000
+- assertVisible:
+    id: more-settings-downloads-auto-download-format
+- scrollUntilVisible:
+    element:
+      id: more-settings-downloads-cellular-default
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    waitToSettleTimeoutMs: 1000
+- assertVisible:
+    id: more-settings-downloads-cellular-default
+- takeScreenshot: settings-downloads-auto-download-on
+- scrollUntilVisible:
+    element:
+      id: more-settings-downloads-catch-up-limit
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    waitToSettleTimeoutMs: 1000
+- tapOn:
+    id: more-settings-downloads-catch-up-limit
+- assertVisible:
+    id: more-settings-auto-download-catch-up-screen
+- assertVisible:
+    id: more-settings-auto-download-catch-up-20
+- takeScreenshot: settings-downloads-catch-up
+- runFlow: shared/stack-back.yaml
+- assertVisible:
+    id: more-settings-auto-download-screen
+- runFlow: shared/stack-back.yaml
+- assertVisible:
+    id: more-settings-downloads-screen
+
+- tapOn:
+    id: more-settings-downloads-auto-free
+- assertVisible:
+    id: more-settings-auto-free-space-screen
+- assertVisible:
+    id: more-settings-downloads-auto-limit
+- assertVisible:
+    id: more-settings-downloads-auto-device-low
+- takeScreenshot: settings-downloads-auto-free
+- runFlow: shared/stack-back.yaml
+- assertVisible:
+    id: more-settings-downloads-screen
+
+# Delete All is the last row, so the list cannot scroll it to the center. The sliver that
+# first appears sits under the mini player, and a tap there misses the button. A short swipe
+# moves it clear of that bar. The mini player clock never lets the screen go still, so this
+# scroll does not wait long to settle.
+- scrollUntilVisible:
+    element:
+      id: more-settings-downloads-delete-all
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    waitToSettleTimeoutMs: 400
+- swipe:
+    start: "50%,70%"
+    end: "50%,50%"
+    duration: 400
+- tapOn:
+    id: more-settings-downloads-delete-all
+- assertVisible:
+    id: more-settings-downloads-delete-all-dialog
+- tapOn:
+    id: more-settings-downloads-delete-all-cancel
+- assertNotVisible:
+    id: more-settings-downloads-delete-all-dialog
+- takeScreenshot: settings-downloads-delete-cancelled
+
+# The limit row is above this fold. The mini player clock never lets the screen go still, so a
+# scroll that waits to settle can give up while the row is already on screen.
+- repeat:
+    times: 4
+    commands:
+      - swipe:
+          direction: DOWN
+          waitToSettleTimeoutMs: 400
+- assertVisible:
+    id: more-settings-downloads-limit
+- tapOn:
+    id: more-settings-downloads-limit
+- assertVisible:
+    id: more-settings-download-limit-screen
+- assertVisible:
+    id: more-settings-download-limit-10gb
+- takeScreenshot: settings-downloads-limit
+- runFlow: shared/stack-back.yaml
+- assertVisible:
+    id: more-settings-downloads-screen
+
+# --- Segment 3: Authenticator Settings ---
+# Opens More settings and shows the two-factor authentication explanation.
+# Enrollment itself stays in the API tests; this checks the screen is reachable.
+
+- tapOn:
+    id: tab-more
+- tapOn:
+    id: more-settings
+- scrollUntilVisible:
+    element:
+      id: more-settings-second-factor
+    direction: DOWN
+    timeout: ${TIMEOUT_SLOW}
+    centerElement: true
+- tapOn:
+    id: more-settings-second-factor
+- assertVisible:
+    id: second-factor-settings
+- extendedWaitUntil:
+    visible:
+      id: second-factor-explanation
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: second-factor-enable
+- takeScreenshot: authenticator-settings

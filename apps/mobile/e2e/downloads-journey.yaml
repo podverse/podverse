@@ -1,6 +1,17 @@
 appId: com.podverse.app.next
-name: Library Downloads Offline Play
+name: Downloads Journey
 ---
+# Consolidated Tier 2 signed-in Cosmos Classroom downloads journey:
+# 1. Stream, download, local handoff, list filters, delete on Library/Home (formerly library-downloads.yaml)
+# 2. Download format picker, remembered format, settings remove, multi-source picker (formerly download-format.yaml)
+# Segment 1 deletes its downloaded file before Segment 2 opens the embed sample episode; Segment 2
+# removes its remembered format at the end. Both failed on Android in the baseline audit.
+# Needs Mobile E2E API (:4230) + test-assets (:2111).
+
+- runFlow: shared/launch-and-connect.yaml
+- runFlow: shared/login-seeded-user.yaml
+
+# --- Segment 1: Library Downloads & Local Handoff ---
 # Play a seeded progressive episode while it is still streaming, then download that same file.
 # When the download completes, playback switches to the local file and keeps playing.
 # Confirm the episode appears in My Library -> Downloads under the Completed section.
@@ -15,9 +26,6 @@ name: Library Downloads Offline Play
 # stream -> download complete -> local handoff (playback-source-e2e flips remote to local)
 # rather than literally cutting the network. True offline playback is verified manually.
 # Needs flow_needs_e2e_api + flow_needs_test_assets (registered in scripts/mobile/e2e-test.sh).
-
-- runFlow: shared/launch-and-connect.yaml
-- runFlow: shared/login-seeded-user.yaml
 
 # Navigate to a seeded podcast the account does not follow, so the completed file
 # lands on Home under Downloaded only (not on a subscribed row).
@@ -169,3 +177,66 @@ name: Library Downloads Offline Play
       id: home-unsubscribed-downloads
     timeout: ${TIMEOUT_FAST}
 - takeScreenshot: home-unsubscribed-deleted
+
+# --- Segment 2: Download Format Picker & Remembered Format ---
+# A multi-enclosure episode asks which file to save. Remember stores that choice on the
+# podcast. Settings can remove it so the next tap asks again. A format with more than one
+# progressive source still asks which URI to save.
+# Fixture: embSmpEpAud1 on embSmpPodAud1 (Heavenly Bodies / Cosmos Classroom). The embed
+# sample episode carries four saveable enclosures whose URIs are on the test-assets server.
+# Needs flow_needs_e2e_api + flow_needs_test_assets.
+
+- openLink: podverse-next://podcast/embSmpPodAud1/episode/embSmpEpAud1
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: episode-detail-screen
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: episode-detail-download
+- tapOn:
+    id: episode-detail-download
+- extendedWaitUntil:
+    visible:
+      id: download-format-picker
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: download-format-picker-option-0
+- assertVisible:
+    id: download-format-picker-option-1
+- takeScreenshot: download-format-picker
+- tapOn:
+    id: download-format-picker-remember-toggle
+- tapOn:
+    id: download-format-picker-confirm
+- extendedWaitUntil:
+    visible:
+      id: episode-detail-download-complete
+    timeout: ${TIMEOUT_SLOWEST}
+- takeScreenshot: download-format-remembered-download
+
+- runFlow: shared/stack-back.yaml
+- extendedWaitUntil:
+    visible:
+      id: podcast-detail-screen
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: podcast-detail-header-settings
+- extendedWaitUntil:
+    visible:
+      id: podcast-detail-settings
+    timeout: ${TIMEOUT_FAST}
+- scrollUntilVisible:
+    element:
+      id: podcast-detail-settings-download-format-remove
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+    waitToSettleTimeoutMs: 1000
+- assertVisible:
+    id: podcast-detail-settings-download-format
+- takeScreenshot: download-format-settings-remembered
+- tapOn:
+    id: podcast-detail-settings-download-format-remove
+- assertNotVisible:
+    id: podcast-detail-settings-download-format-remove
+- takeScreenshot: download-format-settings-removed

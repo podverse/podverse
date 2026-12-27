@@ -48,7 +48,7 @@ Keep all mobile E2E specs under `apps/mobile/e2e/` (not repo-root Playwright pat
 Use one flow file per area:
 
 - `apps/mobile/e2e/<area>.yaml`
-- `<area>` is kebab-case (for example: `hello-world`, `auth-login`, `home`)
+- `<area>` is kebab-case (for example: `hello-world`, `auth-account-journey`, `home`)
 - Do not use Detox-style `.e2e.ts` naming in this repo's mobile track
 - Include `takeScreenshot` steps so the HTML report has images to show
 - After every `launchApp` (especially with `clearState: true`), `runFlow: shared/connect-dev-client.yaml`

@@ -1,7 +1,7 @@
 appId: com.podverse.app.next
 ---
 # Programmatic seeded login. The control renders only when Metro __DEV__ is on and
-# EXPO_PUBLIC_MOBILE_E2E=1. The login form itself is covered by auth-login
+# EXPO_PUBLIC_MOBILE_E2E=1. The login form itself is covered by auth-account-journey
 # (shared/login-seeded-user-ui.yaml).
 
 # Wait until auth hydration finishes: while status is unknown the control is disabled and taps

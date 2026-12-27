@@ -1,13 +1,148 @@
 appId: com.podverse.app.next
-name: Add By RSS Livestream Flow
+name: Add By RSS Episode Sections & Livestream Journey
 ---
+# Consolidated Tier 2 signed-in Add by RSS sections/livestream journey:
+# 1. Episode Sections, Transcript, playback, and full-player panes (formerly add-by-rss-episode-sections.yaml)
+# 2. Live/scheduled livestream rows, detail pages, player title link, feed removal (formerly add-by-rss-livestream.yaml)
+# Both were skipped on both platforms in the baseline audit. Needs Mobile E2E API (:4230) + test-assets (:2111).
+
+- runFlow: shared/launch-and-connect.yaml
+- runFlow: shared/login-seeded-user.yaml
+
+# --- Segment 1: Episode Sections & Transcript ---
+# The fixture item links the test-assets chapters and transcript, and the API fetches both.
+# The flow also checks the full player.
+#
+# Needs flow_needs_e2e_api + flow_needs_test_assets.
+
+- tapOn:
+    id: tab-my-library
+- tapOn:
+    id: library-nav-add-by-rss
+- tapOn:
+    id: rss-add-button
+- tapOn:
+    id: rss-url-input
+- inputText: https://e2e-seed-addbyrss.example/podcast-sections.xml
+- tapOn:
+    id: rss-add-submit
+- extendedWaitUntil:
+    visible:
+      id: rss-root-screen
+    timeout: ${TIMEOUT_SLOWER}
+- tapOn:
+    text: E2E Add-by-RSS Sections Channel
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-home-detail-screen
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: "home-feed-row-title-.*"
+    text: E2E Add-by-RSS Sections Episode
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-episode-detail-tab-chapters
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: add-by-rss-episode-detail-tab-transcript
+- tapOn:
+    id: add-by-rss-episode-detail-tab-chapters
+# The chapter title is a nested text node, so it is asserted apart from the row id.
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-episode-detail-chapter-row
+    timeout: ${TIMEOUT_SLOWER}
+- assertVisible: "Pauci celer taceo."
+- takeScreenshot: add-by-rss-episode-sections-chapters
+- tapOn:
+    id: add-by-rss-episode-detail-tab-transcript
+- extendedWaitUntil:
+    visible:
+      id: add-by-rss-episode-detail-tab-transcript-content
+      text: ".*Magni valetudo odio.*"
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: add-by-rss-episode-detail-transcript-search-input
+- assertVisible:
+    id: add-by-rss-episode-detail-transcript-autoscroll
+- takeScreenshot: add-by-rss-episode-sections-transcript
+- tapOn:
+    id: "home-row-play-.*"
+- extendedWaitUntil:
+    visible:
+      id: mini-player
+    timeout: ${TIMEOUT_SLOW}
+- tapOn:
+    id: mini-player
+- extendedWaitUntil:
+    visible:
+      id: full-player-section-chapters
+    timeout: ${TIMEOUT_SLOW}
+- extendedWaitUntil:
+    visible:
+      id: full-player-segment-title
+    timeout: ${TIMEOUT_SLOWER}
+- tapOn:
+    id: full-player-section-chapters
+# The chip tap scrolls the outer column until the player title has left. The second chapter
+# starts below the peeking sliver, so it is asserted after that scroll. The row is one
+# accessible element, so the title is part of its name rather than a separate text node.
+# Playback keeps the clock moving.
+- extendedWaitUntil:
+    notVisible:
+      id: full-player-title
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: "full-player-chapter-row-.*sections-ch-1"
+    text: ".*Pauci celer taceo.*"
+- takeScreenshot: add-by-rss-full-player-chapters
+- tapOn:
+    id: full-player-section-transcript
+- extendedWaitUntil:
+    visible:
+      id: full-player-transcript-text
+      text: ".*Magni valetudo odio.*"
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: full-player-transcript-search-input
+- assertVisible:
+    id: full-player-transcript-autoscroll
+- takeScreenshot: add-by-rss-full-player-transcript
+
+# --- Segment 2: Livestream Rows & Pages ---
+# Segment 1 ends on the full player. Restore the outer player chrome and close it before
+# Segment 3 returns to Library -> Add by RSS for the live feed.
+- repeat:
+    times: 4
+    while:
+      notVisible:
+        id: full-player-title
+    commands:
+      - swipe:
+          from:
+            id: full-player-sections
+          direction: DOWN
+          waitToSettleTimeoutMs: 1000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: full-player-close
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Back
+- extendedWaitUntil:
+    notVisible:
+      id: full-player-screen
+    timeout: ${TIMEOUT_SLOW}
 # Fixture feed https://e2e-seed-addbyrss.example/podcast-live.xml has one live and one scheduled
 # livestream.
 #
 # Needs flow_needs_e2e_api + flow_needs_test_assets.
 
-- runFlow: shared/launch-and-connect.yaml
-- runFlow: shared/login-seeded-user.yaml
 - tapOn:
     id: tab-my-library
 - tapOn:
