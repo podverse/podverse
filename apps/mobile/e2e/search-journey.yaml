@@ -69,6 +69,13 @@ name: Search Journey
     id: home-search
 - assertVisible:
     id: search-screen
+# Segment 1 left "podcast" in the shared search field; clear it so this query is exact.
+- assertVisible:
+    id: search-input-clear
+- tapOn:
+    id: search-input-clear
+- assertNotVisible:
+    id: search-input-clear
 - takeScreenshot: search-unparsed-screen-initial
 
 - tapOn:

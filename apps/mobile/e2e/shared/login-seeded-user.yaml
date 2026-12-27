@@ -4,9 +4,19 @@ appId: com.podverse.app.next
 # EXPO_PUBLIC_MOBILE_E2E=1. The login form itself is covered by auth-login
 # (shared/login-seeded-user-ui.yaml).
 
-- tapOn:
-    id: e2e-quick-login
+# Wait until auth hydration finishes: while status is unknown the control is disabled and taps
+# are ignored. Retry the tap in case it lands during the busy render.
 - extendedWaitUntil:
     visible:
-      id: e2e-session-authenticated
+      id: e2e-quick-login
+      enabled: true
     timeout: ${TIMEOUT_SLOW}
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn:
+          id: e2e-quick-login
+      - extendedWaitUntil:
+          visible:
+            id: e2e-session-authenticated
+          timeout: ${TIMEOUT_SLOW}

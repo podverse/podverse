@@ -20,12 +20,14 @@ name: Public Person & Playlist Detail Journey
 - assertVisible:
     id: person-detail-sort-button
 - assertVisible: "E2E Channel Host"
+# The host row exposes its title and role as one accessibility label on iOS; target the row.
 - scrollUntilVisible:
     element:
-      text: "E2E Podcast Seed Channel"
+      id: person-detail-row-e2ePodChnl001
     direction: DOWN
     timeout: ${TIMEOUT_SLOWER}
-- assertVisible: "E2E Podcast Seed Channel"
+- assertVisible:
+    id: person-detail-row-e2ePodChnl001
 - takeScreenshot: person-detail-seeded-host
 
 # --- Segment 2: Playlist Detail Tags ---

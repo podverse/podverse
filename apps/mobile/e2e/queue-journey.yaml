@@ -51,6 +51,9 @@ name: Queue Journey
     id: library-nav-queue
 - assertVisible:
     id: library-queue-screen
+# Another flow may have made the music queue active; select Podcasts explicitly.
+- tapOn:
+    id: library-queue-medium-av
 # Each queue row wraps in SwipeActionRow keyed by queueResourceId (dynamic); match by regex.
 - extendedWaitUntil:
     visible:
@@ -113,10 +116,58 @@ name: Queue Journey
           timeout: ${TIMEOUT_FAST}
       - tapOn:
           id: "queue-row-.*-swipe-remove"
+      # Wait for the async removal to settle before the loop checks the next row.
+      - extendedWaitUntil:
+          notVisible:
+            id: "queue-row-.*-swipe-remove"
+          timeout: ${TIMEOUT_SLOW}
+# The seeded standard account keeps an adopted now-playing row in the podcast queue that its
+# swipe action cannot remove (the now-playing resource is outside the upcoming list ref). Clear
+# upcoming rows in both queues, then assert the empty state on whichever chip differs from the
+# adopted player medium (the matching chip also shows a player-only Now Playing row).
+- tapOn:
+    id: library-queue-medium-music
+- runFlow:
+    when:
+      visible:
+        id: "queue-row-.*-swipe"
+    commands:
+      - repeat:
+          times: 4
+          while:
+            visible:
+              id: "queue-row-.*-swipe"
+          commands:
+            - swipe:
+                from:
+                  id: "queue-row-.*-swipe"
+                direction: LEFT
+            - extendedWaitUntil:
+                visible:
+                  id: "queue-row-.*-swipe-remove"
+                timeout: ${TIMEOUT_FAST}
+            - tapOn:
+                id: "queue-row-.*-swipe-remove"
+            - extendedWaitUntil:
+                notVisible:
+                  id: "queue-row-.*-swipe-remove"
+                timeout: ${TIMEOUT_SLOW}
+- extendedWaitUntil:
+    visible:
+      id: library-queue-empty
+    timeout: ${TIMEOUT_SLOWER}
+    optional: true
+- runFlow:
+    when:
+      notVisible:
+        id: library-queue-empty
+    commands:
+      - tapOn:
+          id: library-queue-medium-av
 - extendedWaitUntil:
     visible:
       id: library-queue-empty
     timeout: ${TIMEOUT_SLOW}
 - assertVisible:
-    text: "Nothing in Your Podcast Queue Yet"
+    text: "Nothing in Your .* Queue Yet"
 - takeScreenshot: queue-screen-empty

@@ -61,6 +61,12 @@ name: Music Album & Track Journey
 - takeScreenshot: album-to-track-detail
 - takeScreenshot: track-detail-screen
 
+# The seeded active queue keeps a mini player over the bottom of the track header. Scroll the
+# play bar above it so the tap starts the track instead of opening the existing mini player.
+- swipe:
+    start: "50%,70%"
+    end: "50%,45%"
+    duration: 400
 - tapOn:
     id: "track-detail-play-.*"
 - extendedWaitUntil:
@@ -145,6 +151,11 @@ name: Music Album & Track Journey
     visible:
       id: track-detail-screen
     timeout: ${TIMEOUT_SLOW}
+# The header was scrolled down to tap Play; pull it back so the byline clears the nav header.
+- swipe:
+    start: "50%,30%"
+    end: "50%,65%"
+    duration: 400
 - tapOn:
     id: track-detail-artist-link
 - extendedWaitUntil:

@@ -130,8 +130,9 @@ name: Anonymous More & Chrome Journey
     id: more-contact-screen
 - assertVisible:
     id: more-contact-message
+# The nested email link has no testID in the iOS hierarchy; assert its visible address.
 - assertVisible:
-    id: more-contact-email
+    text: ".*@.*"
 - assertVisible:
     id: more-contact-discord
 - assertVisible:

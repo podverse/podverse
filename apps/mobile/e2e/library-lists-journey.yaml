@@ -57,6 +57,9 @@ name: Library Playlists & History Journey
 - tapOn:
     id: playlist-form-title
 - inputText: "E2E Playlist"
+# Dismiss the title keyboard before scrolling to Tags; otherwise the tap can land on the title.
+- tapOn:
+    text: "Tags"
 - tapOn:
     id: playlist-form-sharable-unlisted
 - scrollUntilVisible:
@@ -72,7 +75,8 @@ name: Library Playlists & History Journey
     id: playlist-form-tags-tag-0
 - assertVisible:
     text: "Morning Set"
-- hideKeyboard
+- tapOn:
+    text: "Tags"
 - scrollUntilVisible:
     element:
       id: playlist-form-submit
@@ -121,7 +125,8 @@ name: Library Playlists & History Journey
 - tapOn:
     id: playlist-form-tags-input
 - inputText: "morn"
-- hideKeyboard
+- tapOn:
+    text: "Tags"
 - extendedWaitUntil:
     visible:
       id: playlist-form-tags-suggestion-0
@@ -168,7 +173,10 @@ name: Library Playlists & History Journey
 - takeScreenshot: library-playlists-deleted-back-to-list
 
 # --- Segment 2: History Screen ---
-- runFlow: shared/stack-back.yaml
+# Delete navigates to the Playlists list without popping the tab stack; a second press on the
+# active My Library tab pops the stack back to the hub.
+- tapOn:
+    id: tab-my-library
 - assertVisible:
     id: library-hub-screen
 - tapOn:
