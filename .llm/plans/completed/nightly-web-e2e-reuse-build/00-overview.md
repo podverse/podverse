@@ -68,7 +68,7 @@ Every single variant's Playwright `webServer` config (`apps/web/playwright.e2e-w
 ## Handoff
 
 - **Done:** Plan authored, unblocked, and implemented in [PR #1151](https://github.com/podverse/podverse/pull/1151) (merged); issue [#1146](https://github.com/podverse/podverse/issues/1146) closed. Plan moved to `.llm/plans/completed/nightly-web-e2e-reuse-build/00-overview.md`.
-- **Next agent work:** After the next nightly run, compare `web-api` duration and per-variant logs against baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304) and confirm the prebuild log plus clean per-variant restarts.
+- **Next agent work:** Post-merge nightly verification is still owed. As of 2026-12-27 00:15 UTC, no Nightly E2E run has completed on `develop` after PR #1151 merged; the latest run [52018064551](https://github.com/podverse/podverse/actions/runs/52018064551) was cancelled before the merge. After the next full Nightly E2E run on `develop` (scheduled or dispatched) completes, compare `web-api` duration and per-variant logs against baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304), confirm the prebuild log plus clean per-variant restarts, then post the disposition comment and close plan-only draft PR #1140 (never merge it).
 - **Operator decisions:** none.
 - **Operator actions:** none. Focused local `web` smoke variant passed with and without `E2E_SKIP_BUILD=1` (`2 passed (1.0m)` on rebuild vs `2 passed (6.5s)` on reuse). Plan-only draft PR stays draft and is never merged.
-- **Open questions and blockers:** none.
+- **Open questions and blockers:** No post-merge Nightly E2E run is available yet; verification is blocked on the next full run on `develop`.
