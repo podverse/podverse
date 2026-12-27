@@ -10,6 +10,7 @@ import { applyCommandSeekToLoadedFile } from '../lib/crossDevicePlayback/command
 import type { CrossDevicePlaybackSnapshot } from '../lib/crossDevicePlayback/crossDevicePlaybackStore';
 import { crossDevicePlaybackStore } from '../lib/crossDevicePlayback/crossDevicePlaybackStore';
 import { createPlaybackCommandInbox } from '../lib/crossDevicePlayback/playbackCommandInbox';
+import { canRunRemotePlaybackCommand } from '../lib/crossDevicePlayback/playbackCommandTarget';
 import {
   buildPlaybackResourceRefFromPlayer,
   isPlayerResourceLive,
@@ -177,7 +178,7 @@ export function useCrossDevicePlaybackCommandExecutor(): {
       if (envelope.target_session_id_text !== snapshot.thisSessionIdText) {
         return;
       }
-      if (!snapshot.thisTabHoldsAudio) {
+      if (!canRunRemotePlaybackCommand(snapshot)) {
         return;
       }
       if (Date.now() - receivedAtMs > PLAYBACK_COMMAND_TTL_MS) {

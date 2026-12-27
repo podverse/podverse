@@ -10,6 +10,7 @@ import { useTrackNextButtonActions } from '../../hooks/useTrackNextButtonActions
 import { useTrackPreviousButtonActions } from '../../hooks/useTrackPreviousButtonActions';
 import { crossDevicePlaybackStore } from '../../lib/crossDevicePlayback/crossDevicePlaybackStore';
 import { createPlaybackCommandInbox } from '../../lib/crossDevicePlayback/playbackCommandInbox';
+import { canRunRemotePlaybackCommand } from '../../lib/crossDevicePlayback/playbackCommandTarget';
 import { isPlayerResourceLive } from '../../lib/crossDevicePlayback/playbackResource';
 
 /** Runs cross-device `next` and `previous` commands through this tab's own Next and Previous click handlers. Renders nothing. */
@@ -45,7 +46,7 @@ export function CrossDevicePlaybackTrackCommands(): null {
       if (envelope.target_session_id_text !== snapshot.thisSessionIdText) {
         return;
       }
-      if (!snapshot.thisTabHoldsAudio) {
+      if (!canRunRemotePlaybackCommand(snapshot)) {
         return;
       }
       if (Date.now() - receivedAtMs > PLAYBACK_COMMAND_TTL_MS) {
