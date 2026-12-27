@@ -64,7 +64,11 @@ name: Search Journey
 - takeScreenshot: search-screen-result-detail
 
 # --- Segment 2: Unparsed Feed Preview ---
-- runFlow: shared/dismiss-search-drill.yaml
+# A parsed search result closes the Search card and opens the channel on Browse/Home. Return to
+# the tab root, then reopen Search for the unparsed-feed query.
+- runFlow: shared/stack-back.yaml
+- tapOn:
+    id: tab-home
 - tapOn:
     id: home-search
 - assertVisible:

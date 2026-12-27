@@ -256,7 +256,7 @@ export function MoreErrorLogScreen() {
           )
         }
         ListFooterComponent={<BottomChromeScrollSpacer />}
-        ListHeaderComponent={renderHeader}
+        ListHeaderComponent={renderHeader()}
         scrollIndicatorInsets={scrollIndicatorInsets}
         removeClippedSubviews={LIST_REMOVE_CLIPPED_SUBVIEWS}
         renderItem={renderRow}

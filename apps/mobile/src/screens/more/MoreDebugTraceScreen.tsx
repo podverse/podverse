@@ -151,7 +151,7 @@ export function MoreDebugTraceScreen() {
           )
         }
         ListFooterComponent={<BottomChromeScrollSpacer />}
-        ListHeaderComponent={renderHeader}
+        ListHeaderComponent={renderHeader()}
         removeClippedSubviews={LIST_REMOVE_CLIPPED_SUBVIEWS}
         renderItem={({ index, item }) => {
           const key = categoryKey(item.category);

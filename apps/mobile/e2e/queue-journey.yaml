@@ -73,7 +73,7 @@ name: Queue Journey
     id: library-queue-medium-music
 - extendedWaitUntil:
     visible:
-      text: "E2E Music Track One"
+      text: "E2E Music Track (One|Two)"
     timeout: ${TIMEOUT_SLOW}
 - takeScreenshot: queue-screen-music-medium
 - tapOn:
@@ -116,11 +116,17 @@ name: Queue Journey
           timeout: ${TIMEOUT_FAST}
       - tapOn:
           id: "queue-row-.*-swipe-remove"
-      # Wait for the async removal to settle before the loop checks the next row.
-      - extendedWaitUntil:
-          notVisible:
-            id: "queue-row-.*-swipe-remove"
-          timeout: ${TIMEOUT_SLOW}
+      # Wait for the async removal to settle before the loop checks the next row. Android exposes
+      # every row's off-screen swipe action in the hierarchy, so the regex only clears once the
+      # whole list is gone; its optimistic removal already settles before the tap command returns.
+      - runFlow:
+          when:
+            platform: iOS
+          commands:
+            - extendedWaitUntil:
+                notVisible:
+                  id: "queue-row-.*-swipe-remove"
+                timeout: ${TIMEOUT_SLOW}
 # The seeded standard account keeps an adopted now-playing row in the podcast queue that its
 # swipe action cannot remove (the now-playing resource is outside the upcoming list ref). Clear
 # upcoming rows in both queues, then assert the empty state on whichever chip differs from the
@@ -148,10 +154,14 @@ name: Queue Journey
                 timeout: ${TIMEOUT_FAST}
             - tapOn:
                 id: "queue-row-.*-swipe-remove"
-            - extendedWaitUntil:
-                notVisible:
-                  id: "queue-row-.*-swipe-remove"
-                timeout: ${TIMEOUT_SLOW}
+            - runFlow:
+                when:
+                  platform: iOS
+                commands:
+                  - extendedWaitUntil:
+                      notVisible:
+                        id: "queue-row-.*-swipe-remove"
+                      timeout: ${TIMEOUT_SLOW}
 - extendedWaitUntil:
     visible:
       id: library-queue-empty

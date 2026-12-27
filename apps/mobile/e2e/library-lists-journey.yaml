@@ -125,8 +125,18 @@ name: Library Playlists & History Journey
 - tapOn:
     id: playlist-form-tags-input
 - inputText: "morn"
-- tapOn:
-    text: "Tags"
+# Android keeps the IME up when the Tags label is tapped, hiding the suggestion list.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Tags"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - extendedWaitUntil:
     visible:
       id: playlist-form-tags-suggestion-0

@@ -37,32 +37,26 @@ name: Error Log & Debug Trace Journey
     visible:
       id: debug-trace-remaining
     timeout: ${TIMEOUT_FAST}
-# The header rerenders once a second while the recording timer ticks; retry a missed tap.
-- retry:
-    maxRetries: 2
-    commands:
-      - tapOn:
-          id: debug-trace-open
-      - extendedWaitUntil:
-          visible:
-            id: debug-trace-screen
-          timeout: ${TIMEOUT_SLOW}
+# The header rerenders once a second while the recording timer ticks.
+- tapOn:
+    id: debug-trace-open
+- extendedWaitUntil:
+    visible:
+      id: debug-trace-screen
+    timeout: ${TIMEOUT_SLOW}
 - assertVisible:
     id: debug-trace-screen
 - extendedWaitUntil:
     visible:
       id: debug-trace-session-started
     timeout: ${TIMEOUT_FAST}
-# The trace list refreshes every second; retry a missed tap while the list rerenders.
-- retry:
-    maxRetries: 2
-    commands:
-      - tapOn:
-          id: debug-trace-share
-      - extendedWaitUntil:
-          visible:
-            id: debug-trace-share-dialog
-          timeout: ${TIMEOUT_SLOW}
+# The trace list refreshes every second; the share button lives in the stable list header.
+- tapOn:
+    id: debug-trace-share
+- extendedWaitUntil:
+    visible:
+      id: debug-trace-share-dialog
+    timeout: ${TIMEOUT_SLOW}
 - assertVisible:
     id: debug-trace-share-dialog
 - tapOn:
