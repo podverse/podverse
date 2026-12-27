@@ -1,12 +1,161 @@
 appId: com.podverse.app.next
-name: Player screen flow
+name: Player Journey
 ---
-# Full-player shell: outer scroll (player → chips → height-locked pane sheet), first-paint chip
-# peek, inner pane scroll, and sheet-only controls. Uses the chaptered seeded episode so the
-# Chapters pane is always available.
+# Consolidated Tier 2 signed-in playback journey:
+# 1. Play from search, mini player, full player sheets, queue sheet (formerly play-mini-player.yaml)
+# 2. Full player shell/panes, chapters, image viewer, clip, more/speed/sleep sheets, links (formerly player-screen.yaml)
+# 3. Mini player persists across Home/Browse/Library tabs (formerly tab-switch-playback.yaml)
+# Segments share playback state. Segment 1 closes its paused full player before Segment 2 opens the
+# episode deep link; Segment 2 closes back to Home with the mini player before Segment 3 starts
+# playback again. play-mini-player and player-screen both failed in the baseline audit.
+# Needs Mobile E2E API (:4230) + test-assets (:2111).
 
 - runFlow: shared/launch-and-connect.yaml
 - runFlow: shared/login-seeded-user.yaml
+
+# --- Segment 1: Play Mini Player & Full Player Sheets ---
+# Play a seeded podcast episode via the orchestrator and assert live now-playing state.
+#
+# Enclosures for the seeded podcast channel (e2ePodChnl001 resume items) resolve to the
+# test-assets server on :2111; the orchestrator rewrites localhost -> 127.0.0.1 (iOS) /
+# 10.0.2.2 (Android) via resolveE2eMediaUrl. Requires flow_needs_test_assets + flow_needs_e2e_api.
+#
+# The mini player renders now-playing state and is hidden when idle, so asserting `mini-player` after
+# play is meaningful. `playback-active-e2e` (PlaybackE2eStatus)
+# remains the title-agnostic orchestrator signal used across playback flows.
+
+- tapOn:
+    id: home-search
+- assertVisible:
+    id: search-screen
+- tapOn:
+    id: search-input
+- inputText: podcast
+- assertVisible:
+    id: search-result-row-0
+- tapOn:
+    id: search-result-row-0
+- assertVisible:
+    id: podcast-detail-screen
+- assertVisible:
+    id: podcast-episode-row-0
+- tapOn:
+    id: podcast-episode-row-0
+- assertVisible:
+    id: episode-detail-screen
+- takeScreenshot: play-mini-player-episode-detail
+
+# Episode HomeFeedRow play button testID is home-row-play-<id_text> (dynamic id); match by regex.
+- tapOn:
+    id: "home-row-play-.*"
+
+# Network + media load, then the orchestrator sets the active target synchronously in JS state.
+# Search covers the tab bar, so dismiss the card before the mini player can be tapped.
+- extendedWaitUntil:
+    visible:
+      id: playback-active-e2e
+    timeout: ${TIMEOUT_SLOW}
+- runFlow: shared/dismiss-search-drill.yaml
+- assertVisible:
+    id: mini-player
+# Title (marquee) and transport both render on the bar itself, so a layout regression in either
+# fails here rather than only in the screenshot.
+- assertVisible:
+    id: mini-player-title
+- assertVisible:
+    id: mini-player-play-pause
+- takeScreenshot: play-mini-player-now-playing
+
+# Expand to full player without reload, then collapse back to the mini player.
+# Playback stays continuous (shared engine) — playback-active-e2e never disappears.
+- tapOn:
+    id: mini-player
+- assertVisible:
+    id: full-player-screen
+- assertVisible:
+    id: full-player-title
+- assertVisible:
+    id: full-player-scrubber
+- assertVisible:
+    id: full-player-play-pause
+- assertVisible:
+    id: full-player-skip-next
+- takeScreenshot: play-mini-player-full-player
+
+# Seeded resume fixtures are ~60s. Android panel checks can run long enough for natural `ended`
+# → stop → clearNowPlaying (idle full player). Pause so panel asserts are not racing EOF.
+- tapOn:
+    id: full-player-play-pause
+- assertVisible:
+    id: full-player-play-pause
+
+# Speed and sleep timer open as sheets (no inline expansion).
+- tapOn:
+    id: full-player-speed
+- assertVisible:
+    id: full-player-speed-sheet
+- takeScreenshot: play-mini-player-speed
+- tapOn:
+    id: full-player-speed-sheet-cancel
+
+# Sleep timer stays session-only; choosing a duration would pause later.
+- tapOn:
+    id: full-player-sleep-timer
+- assertVisible:
+    id: full-player-sleep-sheet
+- takeScreenshot: play-mini-player-sleep-timer
+- tapOn:
+    id: full-player-sleep-sheet-cancel
+
+# Queue slides up over the full player. Dismiss returns to the player.
+- tapOn:
+    id: full-player-queue
+- extendedWaitUntil:
+    visible:
+      id: player-queue-screen
+    timeout: ${TIMEOUT_SLOW}
+- takeScreenshot: play-mini-player-queue-screen
+- tapOn:
+    id: player-queue-dismiss
+- extendedWaitUntil:
+    visible:
+      id: full-player-screen
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: playback-active-e2e
+
+# --- Segment 2: Player Screen, Panes & Actions ---
+# Segment 1 ends on the paused full player. Restore the outer player chrome and close it before
+# Segment 2 opens the episode deep link from Home.
+- repeat:
+    times: 4
+    while:
+      notVisible:
+        id: full-player-title
+    commands:
+      - swipe:
+          from:
+            id: full-player-sections
+          direction: DOWN
+          waitToSettleTimeoutMs: 1000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: full-player-close
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Back
+- extendedWaitUntil:
+    notVisible:
+      id: full-player-screen
+    timeout: ${TIMEOUT_SLOW}
+# Full-player shell: outer scroll (player → chips → height-locked pane sheet), first-paint chip
+# peek, inner pane scroll, and sheet-only controls. Uses the chaptered seeded episode so the
+# Chapters pane is always available.
 
 - openLink: podverse-next://podcast/e2ePodChnl001/episode/e2ePodChap0001
 - runFlow: shared/confirm-ios-open-dialog.yaml
@@ -274,3 +423,61 @@ name: Player screen flow
     notVisible:
       id: full-player-screen
     timeout: ${TIMEOUT_SLOW}
+
+# --- Segment 3: Tab Switch Preserves Playback ---
+# Segment 2 closes the full player back to Home with the mini player showing; Segment 3 starts
+# from Home Search and reuses the shared playback state.
+- extendedWaitUntil:
+    visible:
+      id: home-screen
+    timeout: ${TIMEOUT_SLOW}
+# The mini player persists across tab switches and is hidden when nothing is playing, so playback is
+# started via the orchestrator (real :2111 media) before asserting that the mini player survives tab
+# navigation. Needs flow_needs_test_assets + flow_needs_e2e_api.
+
+# Start playback so the mini player has now-playing state to render.
+- tapOn:
+    id: home-search
+- assertVisible:
+    id: search-screen
+- tapOn:
+    id: search-input
+- inputText: podcast
+- assertVisible:
+    id: search-result-row-0
+- tapOn:
+    id: search-result-row-0
+- assertVisible:
+    id: podcast-detail-screen
+- assertVisible:
+    id: podcast-episode-row-0
+- tapOn:
+    id: podcast-episode-row-0
+- assertVisible:
+    id: episode-detail-screen
+- tapOn:
+    id: "home-row-play-.*"
+- extendedWaitUntil:
+    visible:
+      id: playback-active-e2e
+    timeout: ${TIMEOUT_SLOW}
+- runFlow: shared/dismiss-search-drill.yaml
+- assertVisible:
+    id: home-screen
+- assertVisible:
+    id: mini-player
+- takeScreenshot: tab-switch-home-mini-player
+
+- tapOn:
+    id: tab-browse
+- assertVisible:
+    id: mini-player
+- takeScreenshot: tab-switch-browse-mini-player
+
+- tapOn:
+    id: tab-my-library
+- assertVisible:
+    id: library-hub-screen
+- assertVisible:
+    id: mini-player
+- takeScreenshot: tab-switch-library-mini-player

@@ -54,6 +54,6 @@ E2E stacks).
 | Surface | UI                                        | E2E                                         |
 | ------- | ----------------------------------------- | ------------------------------------------- |
 | Web     | `apps/web/.../SettingsOpml` (`?tab=opml`) | `apps/web/e2e/settings-opml-export.spec.ts` |
-| Mobile  | `apps/mobile/.../MoreOpmlScreen`          | `apps/mobile/e2e/opml.yaml`                 |
+| Mobile  | `apps/mobile/.../MoreOpmlScreen`          | `apps/mobile/e2e/opml-journey.yaml`         |
 
 Related: [ADD-BY-RSS](/docs/features/ADD-BY-RSS.md).

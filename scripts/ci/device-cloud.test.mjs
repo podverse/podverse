@@ -107,12 +107,12 @@ test('discovers and validates mobile flow selections and enforce caps', () => {
 
   assert.deepEqual(
     validateFlowSelection({
-      flows: ['hello-world', 'anonymous-more-chrome-journey.yaml', 'hello-world.yaml'],
+      flows: ['hello-world', 'opml-journey.yaml', 'hello-world.yaml'],
       root: REPO_ROOT,
       manifest: MANIFEST,
       enforceCaps: true,
     }),
-    ['hello-world.yaml', 'anonymous-more-chrome-journey.yaml']
+    ['hello-world.yaml', 'opml-journey.yaml']
   );
   assert.throws(
     () =>

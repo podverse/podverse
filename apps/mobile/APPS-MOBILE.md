@@ -91,7 +91,7 @@ Mobile auth is bearer-first:
 - **E2E only:** when Metro `__DEV__` is on and `EXPO_PUBLIC_MOBILE_E2E` is `1`, a transparent
   `e2e-quick-login` control signs in as the seeded E2E user without opening the login form.
   Store builds and a normal Metro session do not render it. The login screen itself stays covered
-  by the `auth-login` Maestro flow.
+  by the `auth-account-journey` Maestro flow.
 
 ## Home feed (subscribed)
 
@@ -116,8 +116,8 @@ Search results come from Podcast Index (`reqPodcastIndexSearchPodcasts`). Tappin
 
 Tab stacks stay self-contained — see `.cursor/rules/mobile-tab-stack-isolation.mdc`.
 
-Maestro: `search` covers the parsed-ready path; `search-unparsed` covers the not-parsed-ready
-preview path via the fixtures sentinel query `unparsedfixture`.
+Maestro: `search-journey` covers both the parsed-ready path and the not-parsed-ready preview
+path via the fixtures sentinel query `unparsedfixture`.
 
 ## Navigation linking and Android back (Track 7 stubs)
 
@@ -192,7 +192,7 @@ the module comments in `FullPlayerScreen.tsx` / `MiniPlayer.tsx`.
 
 **Close vs hardware Back (Android):** the full-player Close button and Android `BackHandler` both
 call the same `onClose` → `navigation.goBack()` path. Maestro on Android often completes a
-`full-player-close` tap without dismissing the modal, so `play-mini-player` dismisses via
+`full-player-close` tap without dismissing the modal, so `player-journey` dismisses via
 `pressKey: Back` on Android (see [e2e/HOW-TO-RUN.md](e2e/HOW-TO-RUN.md)). Manually tap Close once
 on an Android AVD/device before release to confirm real input dismisses the player.
 

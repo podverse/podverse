@@ -122,7 +122,7 @@ bash scripts/mobile/ensure-devices.sh e2e
 
 Then this section’s three leave-running tabs, [section 5](#5-confirm-health-then-install-the-app)
 health + **Mobile E2E iOS** / **Mobile E2E Android**, then **Mobile Maestro**. Example
-playback flow: `npm run mobile:e2e:test -- --platform ios player-screen`.
+playback flow: `npm run mobile:e2e:test -- --platform ios player-journey`.
 
 ### Pause local for Maestro
 
@@ -254,198 +254,148 @@ Every phone `<area>` you can pass. Each line is one top-level file under
 **iOS**
 
 ```bash
-npm run mobile:e2e:test -- --platform ios about
 npm run mobile:e2e:test -- --platform ios add-by-rss
-npm run mobile:e2e:test -- --platform ios add-by-rss-anonymous
-npm run mobile:e2e:test -- --platform ios add-by-rss-anonymous-artist
-npm run mobile:e2e:test -- --platform ios add-by-rss-anonymous-podroll
-npm run mobile:e2e:test -- --platform ios add-by-rss-anonymous-sections
-npm run mobile:e2e:test -- --platform ios add-by-rss-artist
+npm run mobile:e2e:test -- --platform ios add-by-rss-account-credentials-journey
+npm run mobile:e2e:test -- --platform ios add-by-rss-anonymous-journey
 npm run mobile:e2e:test -- --platform ios add-by-rss-credentials
-npm run mobile:e2e:test -- --platform ios add-by-rss-device-credentials
-npm run mobile:e2e:test -- --platform ios add-by-rss-directory-match-anonymous
-npm run mobile:e2e:test -- --platform ios add-by-rss-directory-match-signed-in
-npm run mobile:e2e:test -- --platform ios add-by-rss-episode-sections
-npm run mobile:e2e:test -- --platform ios add-by-rss-livestream
+npm run mobile:e2e:test -- --platform ios add-by-rss-directory-match-journey
+npm run mobile:e2e:test -- --platform ios add-by-rss-music-journey
 npm run mobile:e2e:test -- --platform ios add-by-rss-remote-items
-npm run mobile:e2e:test -- --platform ios add-by-rss-sign-in
-npm run mobile:e2e:test -- --platform ios add-by-rss-track
-npm run mobile:e2e:test -- --platform ios album
+npm run mobile:e2e:test -- --platform ios add-by-rss-sections-live-journey
 npm run mobile:e2e:test -- --platform ios alternate-enclosure
-npm run mobile:e2e:test -- --platform ios download-format
-npm run mobile:e2e:test -- --platform ios api-health
+npm run mobile:e2e:test -- --platform ios anonymous-more-chrome-journey
 npm run mobile:e2e:test -- --platform ios archived-clip
-npm run mobile:e2e:test -- --platform ios artist
-npm run mobile:e2e:test -- --platform ios artist-unsubscribe
+npm run mobile:e2e:test -- --platform ios artist-journey
+npm run mobile:e2e:test -- --platform ios auth-account-journey
 npm run mobile:e2e:test -- --platform ios auth-change-password
-npm run mobile:e2e:test -- --platform ios auth-login
-npm run mobile:e2e:test -- --platform ios auth-logout
-npm run mobile:e2e:test -- --platform ios auth-sessions
-npm run mobile:e2e:test -- --platform ios authenticator-settings
 npm run mobile:e2e:test -- --platform ios auto-queue-advance
 npm run mobile:e2e:test -- --platform ios banner-notification
-npm run mobile:e2e:test -- --platform ios boost-entry
-npm run mobile:e2e:test -- --platform ios boost-messages
-npm run mobile:e2e:test -- --platform ios boost-send
+npm run mobile:e2e:test -- --platform ios boost-journey
 npm run mobile:e2e:test -- --platform ios browse
 npm run mobile:e2e:test -- --platform ios custom-api
-npm run mobile:e2e:test -- --platform ios deep-link
+npm run mobile:e2e:test -- --platform ios deep-link-journey
 npm run mobile:e2e:test -- --platform ios detail-sort-prefs
+npm run mobile:e2e:test -- --platform ios downloads-journey
 npm run mobile:e2e:test -- --platform ios engine-audio-spike
-npm run mobile:e2e:test -- --platform ios error-log
+npm run mobile:e2e:test -- --platform ios error-log-journey
+npm run mobile:e2e:test -- --platform ios funding
 npm run mobile:e2e:test -- --platform ios hello-world
-npm run mobile:e2e:test -- --platform ios history-screen
 npm run mobile:e2e:test -- --platform ios hls-playback
 npm run mobile:e2e:test -- --platform ios home
 npm run mobile:e2e:test -- --platform ios identity-remap
-npm run mobile:e2e:test -- --platform ios library-downloads
-npm run mobile:e2e:test -- --platform ios library-playlists
+npm run mobile:e2e:test -- --platform ios library-lists-journey
 npm run mobile:e2e:test -- --platform ios livestream-player-controls
 npm run mobile:e2e:test -- --platform ios locale-switch-home-smoke
 npm run mobile:e2e:test -- --platform ios make-clip
 npm run mobile:e2e:test -- --platform ios membership-checkout
+npm run mobile:e2e:test -- --platform ios membership-expired-journey
 npm run mobile:e2e:test -- --platform ios membership-gate
+npm run mobile:e2e:test -- --platform ios music-detail-journey
 npm run mobile:e2e:test -- --platform ios notifications-inbox
 npm run mobile:e2e:test -- --platform ios offline-mode
-npm run mobile:e2e:test -- --platform ios opml
-npm run mobile:e2e:test -- --platform ios opml-signed-out
+npm run mobile:e2e:test -- --platform ios opml-journey
 npm run mobile:e2e:test -- --platform ios perf-browse-chip-switch
 npm run mobile:e2e:test -- --platform ios perf-chip-switch
 npm run mobile:e2e:test -- --platform ios perf-scroll
-npm run mobile:e2e:test -- --platform ios play-mini-player
 npm run mobile:e2e:test -- --platform ios playback-cross-device
 npm run mobile:e2e:test -- --platform ios playback-ended-livestream-restore
 npm run mobile:e2e:test -- --platform ios playback-multi-device-handoff
 npm run mobile:e2e:test -- --platform ios playback-offline-reconciliation
 npm run mobile:e2e:test -- --platform ios playback-resume-on-relaunch
-npm run mobile:e2e:test -- --platform ios player-screen
-npm run mobile:e2e:test -- --platform ios playlist-detail-tags
+npm run mobile:e2e:test -- --platform ios player-journey
 npm run mobile:e2e:test -- --platform ios podcast-episode
-npm run mobile:e2e:test -- --platform ios push
-npm run mobile:e2e:test -- --platform ios queue-add
-npm run mobile:e2e:test -- --platform ios queue-screen
-npm run mobile:e2e:test -- --platform ios recommendations
+npm run mobile:e2e:test -- --platform ios public-detail-journey
+npm run mobile:e2e:test -- --platform ios queue-journey
 npm run mobile:e2e:test -- --platform ios remote-item-stubs
-npm run mobile:e2e:test -- --platform ios removed-content
-npm run mobile:e2e:test -- --platform ios removed-content-log
-npm run mobile:e2e:test -- --platform ios search
-npm run mobile:e2e:test -- --platform ios search-unparsed
-npm run mobile:e2e:test -- --platform ios settings-developer
-npm run mobile:e2e:test -- --platform ios settings-downloads
+npm run mobile:e2e:test -- --platform ios removed-content-journey
+npm run mobile:e2e:test -- --platform ios search-journey
+npm run mobile:e2e:test -- --platform ios settings-journey
 npm run mobile:e2e:test -- --platform ios settings-select
 npm run mobile:e2e:test -- --platform ios show-notes
 npm run mobile:e2e:test -- --platform ios signup-add-by-rss-limit
 npm run mobile:e2e:test -- --platform ios subscriptions-anonymous
-npm run mobile:e2e:test -- --platform ios tab-root-header
-npm run mobile:e2e:test -- --platform ios tab-switch-playback
-npm run mobile:e2e:test -- --platform ios taste-profile
 npm run mobile:e2e:test -- --platform ios taste-profile-consent
+npm run mobile:e2e:test -- --platform ios taste-profile-journey
+npm run mobile:e2e:test -- --platform ios taste-profile-signed-out
 npm run mobile:e2e:test -- --platform ios terms-account-access
 npm run mobile:e2e:test -- --platform ios terms-taste-profile-consent
-npm run mobile:e2e:test -- --platform ios track
-npm run mobile:e2e:test -- --platform ios v4-carryover-anonymous
-npm run mobile:e2e:test -- --platform ios v4-download-carryover
-npm run mobile:e2e:test -- --platform ios v4v-nwc-connect
-npm run mobile:e2e:test -- --platform ios v4v-providers
+npm run mobile:e2e:test -- --platform ios v4-carryover-journey
+npm run mobile:e2e:test -- --platform ios v4v-player-setup
+npm run mobile:e2e:test -- --platform ios v4v-providers-journey
 npm run mobile:e2e:test -- --platform ios video-transition
 ```
 
 **Android**
 
 ```bash
-npm run mobile:e2e:test -- --platform android about
 npm run mobile:e2e:test -- --platform android add-by-rss
-npm run mobile:e2e:test -- --platform android add-by-rss-anonymous
-npm run mobile:e2e:test -- --platform android add-by-rss-anonymous-artist
-npm run mobile:e2e:test -- --platform android add-by-rss-anonymous-podroll
-npm run mobile:e2e:test -- --platform android add-by-rss-anonymous-sections
-npm run mobile:e2e:test -- --platform android add-by-rss-artist
+npm run mobile:e2e:test -- --platform android add-by-rss-account-credentials-journey
+npm run mobile:e2e:test -- --platform android add-by-rss-anonymous-journey
 npm run mobile:e2e:test -- --platform android add-by-rss-credentials
-npm run mobile:e2e:test -- --platform android add-by-rss-device-credentials
-npm run mobile:e2e:test -- --platform android add-by-rss-directory-match-anonymous
-npm run mobile:e2e:test -- --platform android add-by-rss-directory-match-signed-in
-npm run mobile:e2e:test -- --platform android add-by-rss-episode-sections
-npm run mobile:e2e:test -- --platform android add-by-rss-livestream
+npm run mobile:e2e:test -- --platform android add-by-rss-directory-match-journey
+npm run mobile:e2e:test -- --platform android add-by-rss-music-journey
 npm run mobile:e2e:test -- --platform android add-by-rss-remote-items
-npm run mobile:e2e:test -- --platform android add-by-rss-sign-in
-npm run mobile:e2e:test -- --platform android add-by-rss-track
-npm run mobile:e2e:test -- --platform android album
+npm run mobile:e2e:test -- --platform android add-by-rss-sections-live-journey
 npm run mobile:e2e:test -- --platform android alternate-enclosure
-npm run mobile:e2e:test -- --platform android download-format
-npm run mobile:e2e:test -- --platform android api-health
+npm run mobile:e2e:test -- --platform android anonymous-more-chrome-journey
 npm run mobile:e2e:test -- --platform android archived-clip
-npm run mobile:e2e:test -- --platform android artist
-npm run mobile:e2e:test -- --platform android artist-unsubscribe
+npm run mobile:e2e:test -- --platform android artist-journey
+npm run mobile:e2e:test -- --platform android auth-account-journey
 npm run mobile:e2e:test -- --platform android auth-change-password
-npm run mobile:e2e:test -- --platform android auth-login
-npm run mobile:e2e:test -- --platform android auth-logout
-npm run mobile:e2e:test -- --platform android auth-sessions
-npm run mobile:e2e:test -- --platform android authenticator-settings
 npm run mobile:e2e:test -- --platform android auto-queue-advance
 npm run mobile:e2e:test -- --platform android banner-notification
-npm run mobile:e2e:test -- --platform android boost-entry
-npm run mobile:e2e:test -- --platform android boost-messages
-npm run mobile:e2e:test -- --platform android boost-send
+npm run mobile:e2e:test -- --platform android boost-journey
 npm run mobile:e2e:test -- --platform android browse
 npm run mobile:e2e:test -- --platform android custom-api
-npm run mobile:e2e:test -- --platform android deep-link
+npm run mobile:e2e:test -- --platform android deep-link-journey
 npm run mobile:e2e:test -- --platform android detail-sort-prefs
+npm run mobile:e2e:test -- --platform android downloads-journey
 npm run mobile:e2e:test -- --platform android engine-audio-spike
-npm run mobile:e2e:test -- --platform android error-log
+npm run mobile:e2e:test -- --platform android error-log-journey
+npm run mobile:e2e:test -- --platform android funding
 npm run mobile:e2e:test -- --platform android hello-world
-npm run mobile:e2e:test -- --platform android history-screen
 npm run mobile:e2e:test -- --platform android hls-playback
 npm run mobile:e2e:test -- --platform android home
 npm run mobile:e2e:test -- --platform android identity-remap
-npm run mobile:e2e:test -- --platform android library-downloads
-npm run mobile:e2e:test -- --platform android library-playlists
+npm run mobile:e2e:test -- --platform android library-lists-journey
 npm run mobile:e2e:test -- --platform android livestream-player-controls
 npm run mobile:e2e:test -- --platform android locale-switch-home-smoke
 npm run mobile:e2e:test -- --platform android make-clip
 npm run mobile:e2e:test -- --platform android membership-checkout
+npm run mobile:e2e:test -- --platform android membership-expired-journey
 npm run mobile:e2e:test -- --platform android membership-gate
+npm run mobile:e2e:test -- --platform android music-detail-journey
 npm run mobile:e2e:test -- --platform android notifications-inbox
 npm run mobile:e2e:test -- --platform android offline-mode
-npm run mobile:e2e:test -- --platform android opml
-npm run mobile:e2e:test -- --platform android opml-signed-out
+npm run mobile:e2e:test -- --platform android opml-journey
 npm run mobile:e2e:test -- --platform android perf-browse-chip-switch
 npm run mobile:e2e:test -- --platform android perf-chip-switch
 npm run mobile:e2e:test -- --platform android perf-scroll
-npm run mobile:e2e:test -- --platform android play-mini-player
 npm run mobile:e2e:test -- --platform android playback-cross-device
 npm run mobile:e2e:test -- --platform android playback-ended-livestream-restore
 npm run mobile:e2e:test -- --platform android playback-multi-device-handoff
 npm run mobile:e2e:test -- --platform android playback-offline-reconciliation
 npm run mobile:e2e:test -- --platform android playback-resume-on-relaunch
-npm run mobile:e2e:test -- --platform android player-screen
-npm run mobile:e2e:test -- --platform android playlist-detail-tags
+npm run mobile:e2e:test -- --platform android player-journey
 npm run mobile:e2e:test -- --platform android podcast-episode
-npm run mobile:e2e:test -- --platform android push
-npm run mobile:e2e:test -- --platform android queue-add
-npm run mobile:e2e:test -- --platform android queue-screen
-npm run mobile:e2e:test -- --platform android recommendations
+npm run mobile:e2e:test -- --platform android public-detail-journey
+npm run mobile:e2e:test -- --platform android queue-journey
 npm run mobile:e2e:test -- --platform android remote-item-stubs
-npm run mobile:e2e:test -- --platform android removed-content
-npm run mobile:e2e:test -- --platform android removed-content-log
-npm run mobile:e2e:test -- --platform android search
-npm run mobile:e2e:test -- --platform android search-unparsed
-npm run mobile:e2e:test -- --platform android settings-developer
-npm run mobile:e2e:test -- --platform android settings-downloads
+npm run mobile:e2e:test -- --platform android removed-content-journey
+npm run mobile:e2e:test -- --platform android search-journey
+npm run mobile:e2e:test -- --platform android settings-journey
 npm run mobile:e2e:test -- --platform android settings-select
 npm run mobile:e2e:test -- --platform android show-notes
 npm run mobile:e2e:test -- --platform android signup-add-by-rss-limit
 npm run mobile:e2e:test -- --platform android subscriptions-anonymous
-npm run mobile:e2e:test -- --platform android tab-root-header
-npm run mobile:e2e:test -- --platform android tab-switch-playback
-npm run mobile:e2e:test -- --platform android taste-profile
 npm run mobile:e2e:test -- --platform android taste-profile-consent
+npm run mobile:e2e:test -- --platform android taste-profile-journey
+npm run mobile:e2e:test -- --platform android taste-profile-signed-out
 npm run mobile:e2e:test -- --platform android terms-account-access
 npm run mobile:e2e:test -- --platform android terms-taste-profile-consent
-npm run mobile:e2e:test -- --platform android track
-npm run mobile:e2e:test -- --platform android v4-carryover-anonymous
-npm run mobile:e2e:test -- --platform android v4-download-carryover
-npm run mobile:e2e:test -- --platform android v4v-nwc-connect
-npm run mobile:e2e:test -- --platform android v4v-providers
+npm run mobile:e2e:test -- --platform android v4-carryover-journey
+npm run mobile:e2e:test -- --platform android v4v-player-setup
+npm run mobile:e2e:test -- --platform android v4v-providers-journey
 npm run mobile:e2e:test -- --platform android video-transition
 ```
 
@@ -524,12 +474,10 @@ areas. API and test-assets are optional. Still install from **Mobile E2E iOS** /
 **Mobile E2E Android**. API-backed areas need **Mobile E2E Metro** instead.
 
 ```text
-debug-trace
-error-log
+error-log-journey
 hello-world
 locale-switch-home-smoke
 settings-select
-tab-root-header
 ```
 
 ### API-backed areas
@@ -539,8 +487,8 @@ optional for this group.
 
 Seeded login: `e2e-user@example.com` / `Test!1Aa`. Authenticated flows sign in through
 `shared/login-seeded-user.yaml`, which taps the E2E-only `e2e-quick-login` control
-(`__DEV__` and `EXPO_PUBLIC_MOBILE_E2E=1`) and skips the form. `auth-login` is the flow
-that still walks the form (`shared/login-seeded-user-ui.yaml`). `auth-change-password`
+(`__DEV__` and `EXPO_PUBLIC_MOBILE_E2E=1`) and skips the form. `auth-account-journey` is the
+flow that still walks the form (`shared/login-seeded-user-ui.yaml`). `auth-change-password`
 signs in through that form as its own account (`e2e-change-password-ios@example.com` on
 iOS, `e2e-change-password-android@example.com` on Android, password `Test!1Aa`), changes
 that password, and changes it back. It does not use `e2e-user@example.com`.
@@ -548,71 +496,53 @@ that password, and changes it back. It does not use `e2e-user@example.com`.
 `membership-checkout` signs in and buys through the fake billing client (`__DEV__` and
 `EXPO_PUBLIC_MOBILE_E2E=1`); a release build does not select that client.
 
-`v4v-nwc-connect`, `v4v-player-setup`, and `v4v-providers` sign in through `shared/login-seeded-user.yaml`.
+`v4v-providers-journey` and `v4v-player-setup` sign in through `shared/login-seeded-user.yaml`.
 They also need **Mobile E2E Metro**, because that process sets `EXPO_PUBLIC_BOOST_LIGHTNING_ENABLED`.
-`v4v-nwc-connect` opens **Connect Alby Hub** and backs out of the explanation screen without
+`v4v-providers-journey` opens **Connect Alby Hub** and backs out of the explanation screen without
 starting the browser handoff. Do not tap **Connect a Wallet**, **Open Alby Hub**, or **Use This
 Link**.
 
 ```text
-about
 add-by-rss-remote-items
-album
 alternate-enclosure
-download-format
-api-health
+anonymous-more-chrome-journey
 archived-clip
-artist
-artist-unsubscribe
+artist-journey
+auth-account-journey
 auth-change-password
-auth-login
-auth-logout
-auth-sessions
-authenticator-settings
-boost-entry
-boost-messages
-boost-send
+boost-journey
 browse
 custom-api
-deep-link
+deep-link-journey
 detail-sort-prefs
-history-screen
 home
 identity-remap
-library-playlists
+library-lists-journey
 membership-checkout
+membership-expired-journey
 notifications-inbox
 offline-mode
-opml
-opml-signed-out
+opml-journey
 perf-browse-chip-switch
 perf-chip-switch
 perf-scroll
 playback-ended-livestream-restore
 playback-multi-device-handoff
-playlist-detail-tags
 podcast-episode
-push
-queue-add
-queue-screen
-recommendations
+public-detail-journey
+queue-journey
 remote-item-stubs
-removed-content
-removed-content-log
-search
-search-unparsed
-settings-developer
-settings-downloads
+removed-content-journey
+search-journey
+settings-journey
 subscriptions-anonymous
-taste-profile
 taste-profile-consent
+taste-profile-journey
+taste-profile-signed-out
 terms-account-access
 terms-taste-profile-consent
-track
-v4-carryover-anonymous
-v4v-nwc-connect
 v4v-player-setup
-v4v-providers
+v4v-providers-journey
 ```
 
 `perf-chip-switch` and `perf-scroll` sign in as `e2e-perf@example.com` and turn on
@@ -649,12 +579,13 @@ signs out (which clears device-held credentials but keeps the feed), re-enters t
 channel without fetching the feed, so the Basic challenge itself is checked by hand; see
 [TOOLS-TEST-ASSETS.md § Credential fixtures](/tools/test-assets/TOOLS-TEST-ASSETS.md#credential-fixtures).
 
-`add-by-rss-device-credentials` adds a protected feed while signed out, checks that a redirect
-to another host does not receive the username and password, and checks that they are still on
-the phone after signing in and signing out again.
+`add-by-rss-account-credentials-journey` adds a protected feed while signed out, checks that a
+redirect to another host does not receive the username and password, and checks that they are
+still on the phone after signing in and signing out again.
 
-`add-by-rss-directory-match-signed-in` signs in as the seeded account and adds the
-directory-match fixture. The podcast page opens instead of an Add by RSS feed.
+`add-by-rss-directory-match-journey` adds the directory-match fixture while signed out, then
+signs in as the seeded account and repeats it. The podcast page opens instead of an Add by RSS
+feed.
 
 `hls-playback` uses **Play E2E HLS** on the same page (`testID=e2e-play-hls-item`). It plays
 the seeded VOD HLS playlist `e2e-hls-vod.m3u8` from `tools/test-assets/assets/e2e/hls/`. If those
@@ -665,36 +596,29 @@ the default sequential slots.
 
 ```text
 add-by-rss
-add-by-rss-anonymous
-add-by-rss-anonymous-artist
-add-by-rss-anonymous-podroll
-add-by-rss-anonymous-sections
-add-by-rss-artist
+add-by-rss-account-credentials-journey
+add-by-rss-anonymous-journey
 add-by-rss-credentials
-add-by-rss-device-credentials
-add-by-rss-directory-match-anonymous
-add-by-rss-directory-match-signed-in
-add-by-rss-episode-sections
-add-by-rss-livestream
-add-by-rss-sign-in
-add-by-rss-track
+add-by-rss-directory-match-journey
+add-by-rss-music-journey
+add-by-rss-sections-live-journey
 auto-queue-advance
 banner-notification
+downloads-journey
 engine-audio-spike
+funding
 hls-playback
-library-downloads
 livestream-player-controls
 make-clip
 membership-gate
-play-mini-player
+music-detail-journey
 playback-cross-device
 playback-offline-reconciliation
 playback-resume-on-relaunch
-player-screen
+player-journey
 show-notes
 signup-add-by-rss-limit
-tab-switch-playback
-v4-download-carryover
+v4-carryover-journey
 video-transition
 ```
 
@@ -792,7 +716,7 @@ open .artifacts/mobile-e2e-reports/latest/android-tablet/index.html
 | Android screenshot shows “System UI isn’t responding” / “Podverse Next keeps stopping”     | System dialog above the app; every tap goes to it. Do **not** tap Close app / Wait — reboot the emulator with `recover-e2e-android` and reduce host load                                                                                                       |
 | Android launcher still asks for a URL every flow                                           | `adb reverse tcp:8081 tcp:8081` did not take. Re-run `bash scripts/mobile/ensure-devices.sh e2e-android`; check `adb reverse --list`                                                                                                                           |
 | Maestro missing                                                                            | Install via repo flake (`maestro`) or [Maestro docs](https://docs.maestro.dev/getting-started/installing-maestro)                                                                                                                                              |
-| `play-mini-player` Android: Maestro `full-player-close` tap does not dismiss               | Expected for now — the flow uses `pressKey: Back` on Android (same `onClose` / `BackHandler` path). **Manually tap Close once** on an Android AVD/device before release to confirm real input dismisses the full player.                                       |
+| `player-journey` Android: Maestro `full-player-close` tap does not dismiss                 | Expected for now — the flow uses `pressKey: Back` on Android (same `onClose` / `BackHandler` path). **Manually tap Close once** on an Android AVD/device before release to confirm real input dismisses the full player.                                       |
 
 ### Blocked runs (exit 78)
 

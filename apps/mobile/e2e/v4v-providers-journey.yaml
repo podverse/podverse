@@ -1,0 +1,218 @@
+appId: com.podverse.app.next
+name: V4V Providers & NWC Connect Journey
+---
+# Consolidated Tier 2 signed-out -> signed-in V4V journey:
+# 1. Value providers sign-in prompt, agreement gate, NWC method/setup screen (formerly v4v-providers.yaml)
+# 2. NWC connect signed-out deep link/query handling, agreement gate, signed-in setup, Alby Hub explanation (formerly v4v-nwc-connect.yaml)
+# Both start signed out and sign in mid-flow. After Segment 1 signs in, log out so Segment 2 starts
+# signed out again, then Segment 2 signs in through its own steps. v4v-nwc-connect failed on iOS
+# in the baseline audit. Needs Mobile E2E API (:4230) and E2E Metro (EXPO_PUBLIC_BOOST_LIGHTNING_ENABLED).
+
+- runFlow: shared/launch-and-connect.yaml
+
+# --- Segment 1: Value Providers Signed-Out & Agreement Gate ---
+# More, then Boosts. Signed out, the screen is the sign-in prompt.
+# After sign-in, wallet setup stays hidden until the current agreement is accepted.
+# Do not tap Connect a Wallet, Alby Hub, or the paste button.
+
+- tapOn:
+    id: tab-more
+- assertVisible:
+    id: more-screen
+- scrollUntilVisible:
+    element:
+      id: more-nav-value-providers
+    direction: DOWN
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: more-nav-value-providers
+- assertVisible:
+    id: value-providers-screen
+- extendedWaitUntil:
+    visible:
+      id: value-providers-sign-in
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: value-providers-sign-in-action
+- assertNotVisible:
+    id: value-for-value-set-up-nwc
+- assertNotVisible:
+    id: value-for-value-method-nwc
+- takeScreenshot: v4v-providers-signed-out
+
+- runFlow: shared/login-seeded-user.yaml
+- extendedWaitUntil:
+    visible:
+      id: value-for-value-agreement
+    timeout: ${TIMEOUT_SLOW}
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: value-for-value-agreement-review
+    commands:
+      - assertVisible:
+          id: value-for-value-intro
+      - assertNotVisible:
+          id: value-for-value-set-up-nwc
+      - tapOn:
+          id: value-for-value-agreement-review
+      - extendedWaitUntil:
+          visible:
+            id: boosts-agreement-screen
+          timeout: ${TIMEOUT_FAST}
+      - tapOn:
+          id: boosts-agreement-checkbox
+      - tapOn:
+          id: boosts-agreement-accept
+- extendedWaitUntil:
+    visible:
+      id: value-for-value-set-up-nwc
+    timeout: ${TIMEOUT_SLOW}
+- assertVisible:
+    id: value-for-value-method-nwc
+- assertNotVisible:
+    id: value-providers-sign-in
+- assertNotVisible:
+    id: value-for-value-back-to-boost
+- takeScreenshot: v4v-providers
+- tapOn:
+    id: value-for-value-set-up-nwc
+- extendedWaitUntil:
+    visible:
+      id: nwc-connect-screen
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: nwc-connect-wallet
+- assertVisible:
+    id: nwc-connect-paste
+- assertVisible:
+    id: nwc-connect-hub-divider
+- assertVisible:
+    id: nwc-connect-hub
+- assertNotVisible:
+    id: nwc-connect-sign-in
+- tapOn:
+    id: stack-header-back
+- extendedWaitUntil:
+    visible:
+      id: value-providers-screen
+    timeout: ${TIMEOUT_FAST}
+- assertNotVisible:
+    id: boosts-agreement-screen
+- tapOn:
+    id: stack-header-back
+- extendedWaitUntil:
+    visible:
+      id: more-screen
+    timeout: ${TIMEOUT_FAST}
+- assertNotVisible:
+    id: boosts-agreement-screen
+
+# --- Segment 2: NWC Connect & Alby Hub Explanation ---
+# Segment 1 ends on More signed in. Sign out so Segment 2's signed-out NWC checks run first.
+- tapOn:
+    id: more-nav-logout
+- extendedWaitUntil:
+    visible:
+      id: anonymous-login-cta
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: more-screen
+# Wallet setup requires sign-in. Do not tap Connect a Wallet, Use This Link, or Open Alby Hub.
+# Connect Alby Hub opens the explanation screen only; the flow backs out without starting it.
+# A callback link must not leave its query on screen, and it must not resume while signed out.
+
+- openLink: podverse-next://more/value-providers/nwc
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: nwc-connect-sign-in
+    timeout: ${TIMEOUT_SLOWEST}
+- assertVisible:
+    id: nwc-connect-sign-in-action
+- assertNotVisible:
+    id: nwc-connect-wallet
+- assertNotVisible:
+    id: nwc-connect-paste
+- assertNotVisible:
+    id: nwc-connect-hub-divider
+- assertNotVisible:
+    id: nwc-connect-hub
+- assertNotVisible:
+    id: nwc-connect-disconnect
+- takeScreenshot: v4v-nwc-connect-signed-out
+- openLink: podverse-next://nwc/callback?secret=should-not-stick
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- assertNotVisible: "should-not-stick"
+- assertVisible:
+    id: nwc-connect-sign-in
+- assertNotVisible:
+    id: nwc-connect-disconnect
+
+- runFlow: shared/login-seeded-user.yaml
+- extendedWaitUntil:
+    visible:
+      id: nwc-connect-agreement
+    timeout: ${TIMEOUT_FAST}
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: nwc-connect-agreement-open
+    commands:
+      - tapOn:
+          id: nwc-connect-agreement-open
+      - extendedWaitUntil:
+          visible:
+            id: boosts-agreement-checkbox
+          timeout: ${TIMEOUT_FAST}
+      - tapOn:
+          id: boosts-agreement-checkbox
+      - tapOn:
+          id: boosts-agreement-accept
+      - openLink: podverse-next://more/value-providers/nwc
+      - runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: nwc-connect-wallet
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: nwc-connect-screen
+- assertVisible:
+    id: nwc-connect-paste
+- assertVisible:
+    id: nwc-connect-hub-divider
+- assertVisible:
+    id: nwc-connect-hub
+- assertNotVisible:
+    id: nwc-connect-sign-in
+- takeScreenshot: v4v-nwc-connect
+- openLink: podverse-next://nwc/callback?secret=should-not-stick
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- assertNotVisible: "should-not-stick"
+- assertVisible:
+    id: nwc-connect-screen
+- assertNotVisible:
+    id: nwc-connect-disconnect
+- tapOn:
+    id: nwc-connect-hub
+- extendedWaitUntil:
+    visible:
+      id: nwc-albyhub-connect-screen
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: nwc-albyhub-intro
+- assertVisible:
+    id: nwc-albyhub-time-limit
+- assertVisible:
+    id: nwc-albyhub-open
+- assertVisible:
+    id: nwc-albyhub-cancel
+- takeScreenshot: v4v-nwc-albyhub
+- tapOn:
+    id: nwc-albyhub-cancel
+- extendedWaitUntil:
+    visible:
+      id: nwc-connect-screen
+    timeout: ${TIMEOUT_FAST}

@@ -57,7 +57,7 @@ Android rewrites enclosure hosts `localhost:2111` and `127.0.0.1:2111` to `10.0.
 Seeded auth uses email `e2e-user@example.com` and password `Test!1Aa`.
 
 Most flows tap `e2e-quick-login`. That control renders when Metro `__DEV__` is on and
-`EXPO_PUBLIC_MOBILE_E2E=1`. `auth-login` types this email and password into the form.
+`EXPO_PUBLIC_MOBILE_E2E=1`. `auth-account-journey` types this email and password into the form.
 
 ## Commands
 

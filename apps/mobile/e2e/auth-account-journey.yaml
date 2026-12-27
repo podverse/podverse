@@ -1,15 +1,80 @@
 appId: com.podverse.app.next
-name: Signed-In Devices
+name: Auth Account Journey
 ---
+# Consolidated Tier 2 state-sensitive signed-in auth journey:
+# 1. Login form and authenticated shell (formerly auth-login.yaml)
+# 2. Logout returns to the anonymous shell without a forced-logout notice (formerly auth-logout.yaml)
+# 3. Signed-In Devices list, sign out other, and forced logout (formerly auth-sessions.yaml)
+# Segment 1 keeps the real login form (shared/login-seeded-user-ui.yaml); after the deliberate
+# logout, quick login re-authenticates for sessions/forced-logout. Needs Mobile E2E API (:4230).
+
+- runFlow: shared/launch-and-connect.yaml
+- runFlow: shared/login-seeded-user-ui.yaml
+
+# --- Segment 1: Login Form & Authenticated Shell ---
+# Login screenshot flow using seeded account on API 4230.
+
+# Login opens from More and dismisses onto authenticated More. The tab bar is
+# visible there, but Home is not mounted until we switch.
+- tapOn:
+    id: tab-home
+- assertVisible:
+    id: home-screen
+- assertVisible:
+    id: tab-home
+- takeScreenshot: auth-login-authenticated-shell
+
+# --- Segment 2: Logout & Anonymous Shell ---
+# Login then logout (More tab), returning to the anonymous tab shell.
+
+# Login opens from More and dismisses onto authenticated More. The tab bar is
+# visible there, but Home is not mounted until we switch.
+- tapOn:
+    id: tab-home
+- assertVisible:
+    id: home-screen
+- takeScreenshot: auth-logout-before-logout
+
+# Prefer More-tab logout (product shell).
+- tapOn:
+    id: tab-more
+- assertVisible:
+    id: more-screen
+- tapOn:
+    id: more-nav-logout
+
+# Logout keeps you on the current (More) tab and re-renders it in place as the anonymous shell
+# (Login / Sign up). It does NOT route to Home: App.tsx `onRequestLogout` only calls `logout()` +
+# `setAuthMode('anonymous')`, so the mounted tab navigator stays on More. Assert the anonymous
+# More shell directly instead of a Home round-trip.
+- extendedWaitUntil:
+    visible:
+      id: anonymous-login-cta
+    timeout: ${TIMEOUT_FAST}
+- assertVisible:
+    id: more-screen
+- assertVisible:
+    id: anonymous-login-cta
+- takeScreenshot: auth-logout-anonymous-shell
+
+# Signing yourself out is not a forced logout, so the "you've been signed out" dialog must stay
+# away. A false alarm here would train users to dismiss the one message that matters.
+#
+# The forced-logout dialog after a server sign-out is covered in Segment 3. This segment
+# checks that signing yourself out shows no dialog.
+- assertNotVisible:
+    id: forced-logout-modal
+- takeScreenshot: auth-logout-no-forced-logout-notice
+
+# --- Segment 3: Signed-In Devices & Forced Logout ---
+# Re-authenticate after the deliberate logout above for the Signed-In Devices segment.
+- runFlow: shared/login-seeded-user.yaml
 # Settings lists every session on the account. Sign out one other device, and show the
 # signed-out reason when the host ends this device's own session.
 #
 # iOS and Android run at the same time against one seeded account, so each slot only
 # touches its own labels. Sign Out of All Other Devices is cancelled here: confirming
 # would end the other slot's session.
-
-- runFlow: shared/launch-and-connect.yaml
-- runFlow: shared/login-seeded-user.yaml
 
 - runFlow:
     when:

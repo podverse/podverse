@@ -61,7 +61,7 @@ name: Tablet Home And Podcast Detail
 - assertVisible:
     id: episode-detail-screen
 
-# Episode play button testID is dynamic (`home-row-play-<id_text>`); regex match like play-mini-player.
+# Episode play button testID is dynamic (`home-row-play-<id_text>`); regex match like player-journey.
 - tapOn:
     id: "home-row-play-.*"
 - extendedWaitUntil:

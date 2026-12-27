@@ -36,7 +36,7 @@
   "smoke": {
     "web": ["apps/web/e2e/smoke.spec.ts"],
     "managementWeb": ["apps/management-web/e2e/smoke.spec.ts"],
-    "mobileFlows": ["hello-world", "api-health", "locale-switch-home-smoke"]
+    "mobileFlows": ["hello-world", "anonymous-more-chrome-journey", "locale-switch-home-smoke"]
   },
   "docsOnlyPaths": [
     "docs/**",
@@ -84,7 +84,7 @@
         "apps/web/e2e/media-player-livestream-live-controls.spec.ts",
         "apps/web/e2e/media-player-cross-device-remote.spec.ts"
       ],
-      "mobileFlows": ["player-screen", "playback-resume-on-relaunch", "hls-playback"]
+      "mobileFlows": ["player-journey", "playback-resume-on-relaunch", "hls-playback"]
     },
     {
       "id": "web-queue",
@@ -100,7 +100,7 @@
         "apps/web/e2e/queues-empty.spec.ts",
         "apps/web/e2e/queues-history-layout.spec.ts"
       ],
-      "mobileFlows": ["queue-screen", "queue-add", "auto-queue-advance"]
+      "mobileFlows": ["queue-journey", "auto-queue-advance"]
     },
     {
       "id": "web-playlists",
@@ -118,7 +118,7 @@
         "apps/web/e2e/playlist-add-contains.spec.ts",
         "apps/web/e2e/playlists-tag-filter.spec.ts"
       ],
-      "mobileFlows": ["playlist-detail-tags", "library-playlists"]
+      "mobileFlows": ["public-detail-journey", "library-lists-journey"]
     },
     {
       "id": "web-search-browse",
@@ -139,7 +139,7 @@
         "apps/web/e2e/list-row-more-button-placement.spec.ts",
         "apps/web/e2e/detail-sort-persistence.spec.ts"
       ],
-      "mobileFlows": ["search", "browse"]
+      "mobileFlows": ["search-journey", "browse"]
     },
     {
       "id": "web-auth",
@@ -163,7 +163,7 @@
         "apps/web/e2e/web-session-ended-notice.spec.ts",
         "apps/web/e2e/sign-up-legal-consent.spec.ts"
       ],
-      "mobileFlows": ["auth-login", "auth-logout", "auth-change-password", "auth-sessions"]
+      "mobileFlows": ["auth-account-journey", "auth-change-password"]
     },
     {
       "id": "web-settings",
@@ -182,14 +182,14 @@
         "apps/web/e2e/settings-notifications.spec.ts",
         "apps/web/e2e/settings-preferred-media-type.spec.ts"
       ],
-      "mobileFlows": ["settings-select", "settings-developer", "settings-downloads"]
+      "mobileFlows": ["settings-select", "settings-journey"]
     },
     {
       "id": "web-taste-profile",
       "tags": ["taste-profile", "web"],
       "paths": ["apps/web/src/app/taste-profile/**"],
       "web": ["apps/web/e2e/taste-profile-consent.spec.ts"],
-      "mobileFlows": ["taste-profile", "taste-profile-consent"]
+      "mobileFlows": ["taste-profile-journey", "taste-profile-consent"]
     },
     {
       "id": "web-membership-boost",
@@ -209,7 +209,7 @@
         "apps/web/e2e/checkout-membership.spec.ts",
         "apps/web/e2e/boost-eligibility.spec.ts"
       ],
-      "mobileFlows": ["membership-gate", "boost-entry", "boost-send"]
+      "mobileFlows": ["membership-gate", "boost-journey"]
     },
     {
       "id": "web-clips",
@@ -260,7 +260,7 @@
         "apps/web/e2e/notifications-inbox.spec.ts",
         "apps/web/e2e/notification-bell-lapsed.spec.ts"
       ],
-      "mobileFlows": ["notifications-inbox", "push", "banner-notification"]
+      "mobileFlows": ["notifications-inbox", "deep-link-journey", "banner-notification"]
     },
     {
       "id": "web-media-detail",
@@ -285,7 +285,7 @@
         "apps/web/e2e/track-artist-byline.spec.ts",
         "apps/web/e2e/episode-show-notes.spec.ts"
       ],
-      "mobileFlows": ["podcast-episode", "artist", "album", "track"]
+      "mobileFlows": ["podcast-episode", "artist-journey", "music-detail-journey"]
     },
     {
       "id": "web-seo-routes",
@@ -437,14 +437,14 @@
       "tags": ["api", "smoke"],
       "paths": ["apps/api/**"],
       "web": ["apps/web/e2e/smoke.spec.ts"],
-      "mobileFlows": ["api-health", "hello-world"]
+      "mobileFlows": ["anonymous-more-chrome-journey", "hello-world"]
     },
     {
       "id": "test-fixtures",
       "tags": ["test-assets", "smoke"],
       "paths": ["tools/test-assets/**"],
       "web": ["apps/web/e2e/smoke.spec.ts", "apps/web/e2e/media-player-foundation.spec.ts"],
-      "mobileFlows": ["hello-world", "api-health", "locale-switch-home-smoke"]
+      "mobileFlows": ["hello-world", "anonymous-more-chrome-journey", "locale-switch-home-smoke"]
     },
     {
       "id": "mobile-smoke-shell",
@@ -461,7 +461,7 @@
         "apps/mobile/app.config.*",
         "apps/mobile/eas.json"
       ],
-      "mobileFlows": ["hello-world", "api-health", "locale-switch-home-smoke"]
+      "mobileFlows": ["hello-world", "anonymous-more-chrome-journey", "locale-switch-home-smoke"]
     },
     {
       "id": "mobile-auth",
@@ -471,7 +471,7 @@
         "apps/mobile/src/auth/**",
         "apps/mobile/src/components/auth/**"
       ],
-      "mobileFlows": ["auth-login", "auth-logout", "auth-change-password", "auth-sessions"]
+      "mobileFlows": ["auth-account-journey", "auth-change-password"]
     },
     {
       "id": "mobile-home-browse",
@@ -484,7 +484,7 @@
         "apps/mobile/src/lib/rows/**",
         "apps/mobile/src/components/section/**"
       ],
-      "mobileFlows": ["home", "browse", "library-playlists", "subscriptions-anonymous"]
+      "mobileFlows": ["home", "browse", "library-lists-journey", "subscriptions-anonymous"]
     },
     {
       "id": "mobile-player",
@@ -498,10 +498,10 @@
         "apps/mobile/src/components/download/**"
       ],
       "mobileFlows": [
-        "player-screen",
+        "player-journey",
         "playback-resume-on-relaunch",
         "hls-playback",
-        "queue-screen"
+        "queue-journey"
       ]
     },
     {
@@ -531,7 +531,12 @@
         "apps/mobile/src/tasteProfileConsent/**",
         "apps/mobile/src/terms/**"
       ],
-      "mobileFlows": ["settings-select", "settings-developer", "opml", "taste-profile"]
+      "mobileFlows": [
+        "settings-select",
+        "settings-journey",
+        "opml-journey",
+        "taste-profile-journey"
+      ]
     },
     {
       "id": "mobile-media-detail",
@@ -546,7 +551,7 @@
         "apps/mobile/src/components/channel/**",
         "apps/mobile/src/components/content/**"
       ],
-      "mobileFlows": ["podcast-episode", "artist", "album", "track"]
+      "mobileFlows": ["podcast-episode", "artist-journey", "music-detail-journey"]
     },
     {
       "id": "mobile-clips-boost",
@@ -561,7 +566,7 @@
         "apps/mobile/src/components/clip/**",
         "apps/mobile/src/components/membership/**"
       ],
-      "mobileFlows": ["make-clip", "boost-entry", "boost-send", "membership-gate"]
+      "mobileFlows": ["make-clip", "boost-journey", "membership-gate"]
     },
     {
       "id": "mobile-notifications",
@@ -571,7 +576,7 @@
         "apps/mobile/src/push/**",
         "apps/mobile/src/screens/notifications/**"
       ],
-      "mobileFlows": ["notifications-inbox", "push", "banner-notification"]
+      "mobileFlows": ["notifications-inbox", "deep-link-journey", "banner-notification"]
     },
     {
       "id": "mobile-search-people",
@@ -582,7 +587,7 @@
         "apps/mobile/src/components/person/**",
         "apps/mobile/src/components/searchDetail/**"
       ],
-      "mobileFlows": ["search", "person", "search-unparsed"]
+      "mobileFlows": ["search-journey", "public-detail-journey"]
     },
     {
       "id": "mobile-data-migration",
@@ -594,32 +599,27 @@
         "apps/mobile/src/screens/migration/**",
         "apps/mobile/src/lib/account/**"
       ],
-      "mobileFlows": [
-        "v4-carryover-anonymous",
-        "library-downloads",
-        "offline-mode",
-        "download-format"
-      ]
+      "mobileFlows": ["v4-carryover-journey", "downloads-journey", "offline-mode"]
     },
     {
       "id": "mobile-native-ios",
       "tags": ["mobile", "ios"],
       "paths": ["apps/mobile/ios/**"],
-      "mobileFlows": ["hello-world", "api-health", "locale-switch-home-smoke"],
+      "mobileFlows": ["hello-world", "anonymous-more-chrome-journey", "locale-switch-home-smoke"],
       "mobilePlatforms": ["ios"]
     },
     {
       "id": "mobile-native-android",
       "tags": ["mobile", "android"],
       "paths": ["apps/mobile/android/**"],
-      "mobileFlows": ["hello-world", "api-health", "locale-switch-home-smoke"],
+      "mobileFlows": ["hello-world", "anonymous-more-chrome-journey", "locale-switch-home-smoke"],
       "mobilePlatforms": ["android"]
     },
     {
       "id": "mobile-e2e-harness",
       "tags": ["mobile", "e2e-harness"],
       "paths": ["apps/mobile/e2e/**", "apps/mobile/src/lib/e2e/**", "scripts/mobile/**"],
-      "mobileFlows": ["hello-world", "api-health", "locale-switch-home-smoke"]
+      "mobileFlows": ["hello-world", "anonymous-more-chrome-journey", "locale-switch-home-smoke"]
     },
     {
       "id": "global-shared-ui-config",
@@ -668,7 +668,7 @@
       ],
       "web": ["apps/web/e2e/smoke.spec.ts"],
       "managementWeb": ["apps/management-web/e2e/smoke.spec.ts"],
-      "mobileFlows": ["hello-world", "api-health"]
+      "mobileFlows": ["hello-world", "anonymous-more-chrome-journey"]
     }
   ]
 }
