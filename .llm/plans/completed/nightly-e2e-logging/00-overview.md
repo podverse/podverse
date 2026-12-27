@@ -63,3 +63,11 @@ File a GitHub issue before the first product edit and land the implementation on
 
 - Do not alter test assertions, retries, or pass/fail exit codes.
 - Do not change the normalized report JSON schema (`manifest.json`, `test-run-summary.json`).
+
+## Handoff
+
+- **Done:** Plan authored, unblocked, and implemented in [PR #1150](https://github.com/podverse/podverse/pull/1150) (merged as `0daef2b9db93f7a7af3b09195772d493cc90ddc6`); issue [#1147](https://github.com/podverse/podverse/issues/1147) implementation landed from `chore/nightly-e2e-logging` (`937511d`). On-demand mobile live verification passed in [run 52036190649](https://github.com/podverse/podverse/actions/runs/52036190649): setup `::group::` folding and `PASS` summaries, timestamped device-cloud stages, 60s heartbeats, compact summary, and full JSON artifact. Plan moved to `.llm/plans/completed/nightly-e2e-logging/00-overview.md`.
+- **Next agent work:** none.
+- **Operator decisions:** none.
+- **Operator actions:** Confirm concise web/API logging and `::error::` failure annotations on the next normal Nightly E2E run on `develop`.
+- **Open questions and blockers:** Nightly web/API and failure-annotation verification is deferred to the next normal Nightly E2E run. Plan-only draft PR #1139 stays draft and is never merged.
