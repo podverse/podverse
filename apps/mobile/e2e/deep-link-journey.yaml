@@ -1,28 +1,21 @@
 appId: com.podverse.app.next
-name: Push Notification Tap Routing
+name: Deep Link & Push Tap Routing Journey
 ---
-# Validate notification tap routing without a live push server.
-# Maestro cannot deliver a real push, so we drive the notification-open code path via a
-# scheme URL that matches the destination extractNotificationTargetPath would emit
-# (Home > podcast, then Home > podcast > episode).
+# Consolidated Tier 1 anonymous deep-link & notification-tap routing journey
+# (formerly deep-link.yaml + push.yaml).
 # App.tsx feeds notification-open targets and deep links into the SAME pending-URL buffer
-# + getStateFromPath mapping, so this exercises the identical routing path a tap uses.
-# E2E-safe id_text seeded by tools/web/seed-e2e.mjs.
+# + getStateFromPath mapping. Needs Mobile E2E API (:4230).
 
 - runFlow: shared/launch-and-connect.yaml
 
-# Mimics the notification payload target `/podcast/<id_text>` resolved by extractNotificationTargetPath.
+# Podcast deep link / notification payload target `/podcast/<id_text>`.
 - openLink: podverse-next://podcast/e2ePodChnl001
-
-# iOS pops a native "Open in "Podverse Next"?" confirmation for own-scheme openLink; confirm it
-# (no-op on Android) so the URL reaches the running app.
 - runFlow: shared/confirm-ios-open-dialog.yaml
-
 - extendedWaitUntil:
     visible:
       id: podcast-detail-screen
     timeout: ${TIMEOUT_SLOWEST}
-
+- takeScreenshot: deep-link-podcast-detail
 - takeScreenshot: push-tap-podcast-detail
 
 - runFlow:

@@ -1,12 +1,15 @@
 appId: com.podverse.app.next
-name: Artist flow
+name: Artist Detail & Unsubscribe Journey
 ---
-# Artist detail opens a verified album, the Not Yet Added preview, and a track.
-# Track detail opens via More. Add on the preview is left alone so the seeded library stays put.
+# Consolidated Tier 1 signed-in Artist journey:
+# 1. Read-only artist detail: verified album, Not Yet Added preview, tracks (formerly artist.yaml)
+# 2. Artist + album subscribe & unsubscribe dialog (formerly artist-unsubscribe.yaml)
+# Needs Mobile E2E API (:4230).
 
 - runFlow: shared/launch-and-connect.yaml
 - runFlow: shared/login-seeded-user.yaml
 
+# --- Segment 1: Artist Detail (read-only) ---
 - openLink: podverse-next://artist/e2eMusicChnl01
 - runFlow: shared/confirm-ios-open-dialog.yaml
 - extendedWaitUntil:
@@ -17,7 +20,6 @@ name: Artist flow
     visible:
       id: artist-detail-sections
     timeout: ${TIMEOUT_SLOW}
-# Albums, Tracks, and About are always in the chip row. Settings is the channel-header gear.
 - assertVisible:
     id: artist-detail-header-settings
 - assertVisible:
@@ -46,7 +48,6 @@ name: Artist flow
     text: "E2E Unclaimed Music Album"
 - assertNotVisible:
     text: "E2E Unknown Album"
-# The mini player can cover the bottom of the album list.
 - scrollUntilVisible:
     element:
       id: artist-albums-not-yet-added-heading
@@ -64,7 +65,6 @@ name: Artist flow
       id: album-detail-screen
     timeout: ${TIMEOUT_SLOW}
 - takeScreenshot: artist-to-album-detail
-# iOS returns with the stack edge swipe. Android uses the header back control.
 - runFlow:
     when:
       platform: iOS
@@ -100,7 +100,6 @@ name: Artist flow
     text: "E2E Not Yet Added Album"
 - assertVisible:
     id: pi-feed-add-button
-# Same return as the album round trip. Add follows the feed, so the flow does not press it.
 - runFlow:
     when:
       platform: iOS
@@ -130,7 +129,6 @@ name: Artist flow
     id: artist-track-unadded-row-0
 - assertVisible:
     text: "E2E Music Track One"
-# Track Two can sit under the mini player. Scrolling is a no-op when it is already on screen.
 - scrollUntilVisible:
     element:
       text: "E2E Music Track Two"
@@ -156,3 +154,103 @@ name: Artist flow
 - assertVisible:
     id: track-detail-playback-chrome
 - takeScreenshot: artist-to-track-detail
+
+# --- Segment 2: Artist Unsubscribe ---
+- openLink: podverse-next://album/e2eMusicAlbm01
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: album-detail-screen
+    timeout: ${TIMEOUT_SLOWEST}
+- runFlow:
+    when:
+      visible: "Subscribe"
+    commands:
+      - tapOn:
+          id: album-detail-subscribe-toggle
+- extendedWaitUntil:
+    visible:
+      id: first-subscribe-push-dialog
+    timeout: ${TIMEOUT_FAST}
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: first-subscribe-push-dialog
+    commands:
+      - tapOn:
+          id: first-subscribe-push-in-app-only
+- extendedWaitUntil:
+    visible: "Unsubscribe"
+    timeout: ${TIMEOUT_SLOW}
+
+- openLink: podverse-next://artist/e2eMusicChnl01
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: artist-detail-screen
+    timeout: ${TIMEOUT_SLOWEST}
+- extendedWaitUntil:
+    visible:
+      id: artist-album-row-0
+    timeout: ${TIMEOUT_SLOW}
+- runFlow:
+    when:
+      visible: "Subscribe"
+    commands:
+      - tapOn:
+          id: artist-detail-subscribe-toggle
+- extendedWaitUntil:
+    visible:
+      id: first-subscribe-push-dialog
+    timeout: ${TIMEOUT_FAST}
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: first-subscribe-push-dialog
+    commands:
+      - tapOn:
+          id: first-subscribe-push-in-app-only
+- extendedWaitUntil:
+    visible: "Unsubscribe"
+    timeout: ${TIMEOUT_SLOW}
+
+- tapOn:
+    id: artist-detail-subscribe-toggle
+- extendedWaitUntil:
+    visible:
+      id: artist-unsubscribe-dialog
+    timeout: ${TIMEOUT_FAST}
+- assertVisible: "Unsubscribe from E2E Music Artist?"
+- assertVisible: "You also follow 1 album by this artist."
+- takeScreenshot: artist-unsubscribe-dialog
+
+- tapOn:
+    id: artist-unsubscribe-dialog-cancel
+- assertNotVisible:
+    id: artist-unsubscribe-dialog
+- assertVisible: "Unsubscribe"
+
+- tapOn:
+    id: artist-detail-subscribe-toggle
+- extendedWaitUntil:
+    visible:
+      id: artist-unsubscribe-dialog
+    timeout: ${TIMEOUT_FAST}
+- tapOn:
+    id: artist-unsubscribe-dialog-artist-and-albums
+- extendedWaitUntil:
+    visible: "Subscribe"
+    timeout: ${TIMEOUT_SLOW}
+- takeScreenshot: artist-unsubscribe-done
+
+- openLink: podverse-next://album/e2eMusicAlbm01
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: album-detail-screen
+    timeout: ${TIMEOUT_SLOWEST}
+- extendedWaitUntil:
+    visible: "Subscribe"
+    timeout: ${TIMEOUT_SLOW}

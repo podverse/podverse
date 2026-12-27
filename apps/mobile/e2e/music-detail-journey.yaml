@@ -1,13 +1,15 @@
 appId: com.podverse.app.next
-name: Track flow
+name: Music Album & Track Journey
 ---
-# Music detail and transport parity: album More opens track detail (row press plays), the album
-# byline names the verified artist, the mini player and full player show the artist, skip-next
-# advances to the next seeded track, and the track byline opens the artist.
+# Consolidated Tier 1 signed-in music detail & transport journey:
+# 1. Album detail tracks & header chrome (formerly album.yaml)
+# 2. Track detail, playback, full player transport, skip-next, artist link (formerly track.yaml)
+# Needs Mobile E2E API (:4230) + test-assets (:2111).
 
 - runFlow: shared/launch-and-connect.yaml
 - runFlow: shared/login-seeded-user.yaml
 
+# --- Segment 1: Album Detail ---
 - openLink: podverse-next://album/e2eMusicAlbm01
 - runFlow: shared/confirm-ios-open-dialog.yaml
 - extendedWaitUntil:
@@ -16,8 +18,25 @@ name: Track flow
     timeout: ${TIMEOUT_SLOWEST}
 - extendedWaitUntil:
     visible:
+      id: album-detail-track-list
+    timeout: ${TIMEOUT_SLOW}
+- extendedWaitUntil:
+    visible:
       id: album-track-row-0
     timeout: ${TIMEOUT_SLOW}
+- assertNotVisible:
+    id: "home-row-play-.*"
+- assertVisible:
+    id: album-detail-section-tracks
+- assertVisible:
+    id: album-detail-header-settings
+- assertVisible:
+    id: album-detail-notifications-toggle
+- assertNotVisible:
+    id: album-detail-section-settings
+- takeScreenshot: album-detail-tracks
+
+# --- Segment 2: Track Detail & Transport ---
 - tapOn:
     id: "home-row-more-.*"
 - extendedWaitUntil:
@@ -39,6 +58,7 @@ name: Track flow
     id: track-detail-playback-chrome
 - assertVisible:
     id: track-detail-tab-summary
+- takeScreenshot: album-to-track-detail
 - takeScreenshot: track-detail-screen
 
 - tapOn:
@@ -61,10 +81,7 @@ name: Track flow
       id: full-player-screen
     timeout: ${TIMEOUT_SLOW}
 
-# Pause before reading the player. The assertions below take longer on a slow device than a short
-# seeded track runs, so a track left playing can reach its end and advance on its own — and then
-# every claim about "the track that is playing" is racing the track. Pausing costs no coverage: play
-# was already proven above, the music transport is the same paused, and skip-next resumes.
+# Pause before reading the player so a short seeded track does not advance on its own.
 - tapOn:
     id: full-player-play-pause
 - assertVisible:
@@ -88,11 +105,9 @@ name: Track flow
     id: full-player-speed
 - assertNotVisible:
     id: full-player-create-clip
-# The title is the link's accessible name, not a separate text node.
 - assertVisible:
     id: full-player-title-link
     text: ".*E2E Music Track One.*"
-# Track title, then the artist, then the album.
 - assertVisible:
     id: full-player-artist-link
     text: ".*E2E Music Artist.*"
@@ -126,7 +141,6 @@ name: Track flow
     timeout: ${TIMEOUT_SLOW}
 - assertVisible:
     id: playback-active-e2e
-# Closing the player returns to the track screen; its byline opens the artist page.
 - extendedWaitUntil:
     visible:
       id: track-detail-screen

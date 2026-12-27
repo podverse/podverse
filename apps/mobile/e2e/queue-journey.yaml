@@ -1,14 +1,15 @@
 appId: com.podverse.app.next
-name: Queue screen flow
+name: Queue Journey
 ---
-# Queue screen parity smoke: load rows, medium chips, swipe remove, and empty state.
-# Needs Mobile E2E API (:4230) only. No media playback assertions, so test-assets are not required.
+# Consolidated Tier 1 signed-in Queue journey:
+# 1. Add episode to server queue via More menu (formerly queue-add.yaml)
+# 2. Library -> Queue rows, medium chips, swipe remove, empty state (formerly queue-screen.yaml)
+# Needs Mobile E2E API (:4230) only (no media playback / test-assets).
 
 - runFlow: shared/launch-and-connect.yaml
 - runFlow: shared/login-seeded-user.yaml
 
-# Add one row to the AV queue so the loaded list and swipe-remove path have a known row.
-# The seeded podcast queue already has rows; the flow clears them before the empty state.
+# --- Segment 1: Queue Add ---
 - tapOn:
     id: home-search
 - assertVisible:
@@ -28,13 +29,18 @@ name: Queue screen flow
     id: podcast-episode-row-0
 - assertVisible:
     id: episode-detail-screen
+
+# Queue actions live in the shared MediaRowActions More menu.
 - tapOn:
     id: "home-row-more-.*"
 - assertVisible:
     id: "media-row-menu-.*"
+- takeScreenshot: queue-add-more-sheet
 - tapOn:
     id: "media-row-action-queue-last-.*"
+- takeScreenshot: queue-add-after-queue-tap
 
+# --- Segment 2: Queue Screen ---
 # Library -> Queue load with rows. Search covers the tab bar until the card is dismissed.
 - runFlow: shared/dismiss-search-drill.yaml
 - tapOn:
@@ -45,10 +51,12 @@ name: Queue screen flow
     id: library-nav-queue
 - assertVisible:
     id: library-queue-screen
+# Each queue row wraps in SwipeActionRow keyed by queueResourceId (dynamic); match by regex.
 - extendedWaitUntil:
     visible:
       id: "queue-row-.*-swipe"
     timeout: ${TIMEOUT_SLOW}
+- takeScreenshot: queue-add-library-queue-row
 - assertVisible:
     id: "queue-row-.*-reorder"
 - takeScreenshot: queue-screen-loaded
@@ -112,6 +120,3 @@ name: Queue screen flow
 - assertVisible:
     text: "Nothing in Your Podcast Queue Yet"
 - takeScreenshot: queue-screen-empty
-# Drag reorder is intentionally not asserted here. Maestro long-press drag does not reliably
-# validate the tap/swipe/drag arbitration contract; resolver unit tests + device checks cover it.
-# The decorative reorder grip is asserted above whenever a queue row is visible.

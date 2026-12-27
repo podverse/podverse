@@ -1,10 +1,34 @@
 appId: com.podverse.app.next
-name: Playlist Detail Tags
+name: Public Person & Playlist Detail Journey
 ---
-# Public playlist tags on the detail card. Signed out. Needs the E2E API.
+# Consolidated Tier 1 anonymous public-detail journey:
+# 1. Seeded host Person detail (formerly person.yaml)
+# 2. Public playlist tags on detail card (formerly playlist-detail-tags.yaml)
+# Needs Mobile E2E API (:4230).
 
 - runFlow: shared/launch-and-connect.yaml
 
+# --- Segment 1: Person Detail ---
+- openLink: podverse-next://person/e2ePersHost1
+- runFlow: shared/confirm-ios-open-dialog.yaml
+- extendedWaitUntil:
+    visible:
+      id: person-detail-screen
+    timeout: ${TIMEOUT_SLOWEST}
+- assertVisible:
+    id: person-detail-subscribe
+- assertVisible:
+    id: person-detail-sort-button
+- assertVisible: "E2E Channel Host"
+- scrollUntilVisible:
+    element:
+      text: "E2E Podcast Seed Channel"
+    direction: DOWN
+    timeout: ${TIMEOUT_SLOWER}
+- assertVisible: "E2E Podcast Seed Channel"
+- takeScreenshot: person-detail-seeded-host
+
+# --- Segment 2: Playlist Detail Tags ---
 - openLink: podverse-next://playlist/e2eEmbPlList01
 - runFlow: shared/confirm-ios-open-dialog.yaml
 - extendedWaitUntil:

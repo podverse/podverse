@@ -33,15 +33,19 @@ appId: com.podverse.app.next
             - tapOn: "Done"
 
 # Wait for the Dev Client launcher list when this launch still needs a server connection.
-# The optional wait allows an already connected app to continue to its home screen.
-# "Development servers" is the launcher heading on both iOS and Android.
-# Use the slowest timeout: the FIRST flow of each platform in a full suite run is a cold Dev Client
-# launch where Metro has not yet cached that platform's bundle, so the launcher heading can take
-# well over TIMEOUT_SLOW to render (observed on Android add-by-rss/api-health mid-suite).
-- extendedWaitUntil:
-    visible: "Development servers"
-    timeout: ${TIMEOUT_SLOWEST}
-    optional: true
+# Skip when the app has already auto-connected to Metro and rendered home-screen, and cap the
+# optional wait at TIMEOUT_SLOW (8s) rather than TIMEOUT_SLOWEST (120s on nightly device cloud)
+# so auto-connecting Android builds do not burn two minutes per flow waiting for a launcher that
+# never appears. Bundle load itself still gets TIMEOUT_SLOWEST in connect-dev-client.yaml.
+- runFlow:
+    when:
+      notVisible:
+        id: home-screen
+    commands:
+      - extendedWaitUntil:
+          visible: "Development servers"
+          timeout: ${TIMEOUT_SLOW}
+          optional: true
 
 # The heading renders while discovery is still running, so a one-shot URL check misses the row.
 # Wait briefly for it, tap it when it appears, and otherwise type the known Metro URL. "Enter URL
