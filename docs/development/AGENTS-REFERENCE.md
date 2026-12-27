@@ -169,7 +169,7 @@ export class PodcastService {
 - Web ports: API 4030, sidecar 4031, web 4032. Management-web ports: 4130, 4131, 4132.
 - Playwright-spawned API processes use the `apiWebE2e` / `managementApiE2e` profiles from `podverseTestEnv.ts` (not dev `.env` files).
 - Seed data: `make e2e_seed` (deterministic test users).
-- Reports: `make e2e_test_report` produces HTML with step screenshots in `.artifacts/e2e-reports/`.
+- Reports: `make e2e_test_report` produces HTML with step screenshots in `.artifacts/e2e-reports/`. Reports do not open a browser unless `E2E_OPEN_REPORT=1`; set `E2E_STEP_SCREENSHOTS=false` on report targets to skip per-step screenshots for faster agent/CI runs.
 - Apps must be built before E2E: `npm run build:packages && npm run build -w apps/api && npm run build -w apps/management-api`.
 
 ## Before Submitting Changes

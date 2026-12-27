@@ -83,7 +83,9 @@ bash scripts/mobile/e2e-test.sh --platform ios hello-world,api-health
 
 Mobile local runs still need the setup and leave-running services in
 [apps/mobile/e2e/HOW-TO-RUN.md](/apps/mobile/e2e/HOW-TO-RUN.md). Selected mobile flows can run
-through the provider adapter when the operator has loaded temporary OpenBao credentials.
+through the provider adapter when the operator has loaded temporary OpenBao credentials. Report
+runs do not open a browser unless `E2E_OPEN_REPORT=1` (mobile local: `--open-report`), and
+`E2E_STEP_SCREENSHOTS=false` skips web per-step screenshots in the report targets.
 
 ## Manual workflow inputs and authorization
 
