@@ -283,6 +283,7 @@ const run = async () => {
           host: keyvaldbConfig.host,
           port: keyvaldbConfig.port,
           password: keyvaldbConfig.password,
+          db: keyvaldbConfig.db ?? 0,
           retryStrategy: (times: number) => {
             if (times > 3) {
               return null;
@@ -348,6 +349,7 @@ const run = async () => {
           host: keyvaldbConfig.host,
           port: keyvaldbConfig.port,
           password: keyvaldbConfig.password,
+          db: keyvaldbConfig.db ?? 0,
         });
         // A publish before the connection is ready is dropped. One-shot commands can write in
         // their first seconds, so wait briefly and keep going when Redis is down.

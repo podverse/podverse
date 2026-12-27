@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import { expectCenteredOrScrollsFromTop } from './helpers/centeredScrollFrame';
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { readOptionalBooleanField } from './helpers/jsonFields';
 import {
   E2E_CONSENT_ORDER_EMAIL,
@@ -12,8 +13,8 @@ import {
 } from './helpers/legalConsent';
 import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
-const API_ME_URL = 'http://localhost:4030/api/v2/auth/me';
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
+const API_ME_URL = `${E2E_API_V2_BASE_URL}/auth/me`;
 const DECIDED_EMAIL = 'e2e-user@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';
 const TASTE_PROFILE_SCREEN_NAME = 'Taste Profile';

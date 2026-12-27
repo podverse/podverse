@@ -21,6 +21,7 @@ function redis(): Redis {
       host: config.keyvaldb.host,
       port: config.keyvaldb.port,
       password: config.keyvaldb.password,
+      db: config.keyvaldb.db ?? 0,
       connectionName: CONNECTION_NAME,
       lazyConnect: true,
       enableOfflineQueue: false,

@@ -28,14 +28,19 @@ import {
 import { seedDescriptionForStorage } from './seed-description.mjs';
 import { seedEmbedFixtures, syncE2eFixtureImageUrls } from './seed-embed-fixtures.mjs';
 
-const DB_HOST = process.env.DB_HOST ?? 'localhost';
-const DB_PORT = Number(process.env.DB_PORT ?? '5732');
+const DB_HOST = process.env.TEST_DB_HOST ?? process.env.DB_HOST ?? 'localhost';
+const DB_PORT = Number(process.env.TEST_DB_PORT ?? process.env.DB_PORT ?? '5432');
 const DB_USER = process.env.SEED_DB_USER ?? 'podverse_app_read_write';
-const DB_PASSWORD = process.env.SEED_DB_PASSWORD ?? 'test';
-const DB_NAME = process.env.DB_APP_NAME ?? 'podverse_app_test';
-const KEYVALDB_HOST = process.env.KEYVALDB_HOST ?? '127.0.0.1';
-const KEYVALDB_PORT = Number(process.env.KEYVALDB_PORT ?? '6679');
-const KEYVALDB_PASSWORD = process.env.KEYVALDB_PASSWORD ?? 'test';
+const DB_PASSWORD =
+  process.env.SEED_DB_PASSWORD ?? process.env.TEST_DB_APP_READ_WRITE_PASSWORD ?? 'test';
+const DB_NAME = process.env.TEST_DB_NAME ?? process.env.DB_APP_NAME ?? 'podverse_app_test';
+const KEYVALDB_HOST = process.env.TEST_KEYVALDB_HOST ?? process.env.KEYVALDB_HOST ?? '127.0.0.1';
+const KEYVALDB_PORT = Number(
+  process.env.TEST_KEYVALDB_PORT ?? process.env.KEYVALDB_PORT ?? '6379'
+);
+const KEYVALDB_DB = Number(process.env.TEST_KEYVALDB_DB ?? process.env.KEYVALDB_DB ?? '1');
+const KEYVALDB_PASSWORD =
+  process.env.TEST_KEYVALDB_PASSWORD ?? process.env.KEYVALDB_PASSWORD ?? 'test';
 
 const TEST_PASSWORD = 'Test!1Aa';
 
@@ -566,6 +571,7 @@ async function clearOpmlImportKeyvalState(accountId) {
     host: KEYVALDB_HOST,
     port: KEYVALDB_PORT,
     password: KEYVALDB_PASSWORD || undefined,
+    db: KEYVALDB_DB,
     maxRetriesPerRequest: 1,
     enableOfflineQueue: false,
     lazyConnect: true,
@@ -631,6 +637,7 @@ async function clearPlaybackKeyvalState(accountId) {
     host: KEYVALDB_HOST,
     port: KEYVALDB_PORT,
     password: KEYVALDB_PASSWORD || undefined,
+    db: KEYVALDB_DB,
     maxRetriesPerRequest: 1,
     enableOfflineQueue: false,
     lazyConnect: true,

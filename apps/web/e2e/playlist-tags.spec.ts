@@ -2,9 +2,10 @@ import type { Locator, Page, TestInfo } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
 const LOGIN_EMAIL = 'e2e-user@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';
 const TAG_LIMIT_SENTENCE = 'A playlist has at most 5 tags.';

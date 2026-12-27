@@ -1,5 +1,6 @@
 import { test } from '@playwright/test';
 
+import { E2E_WEB_ORIGIN } from './helpers/e2eUrls';
 import { E2E_PODCAST_CHANNEL_ID_TEXT } from './helpers/seedConstants';
 import {
   expectCanonical,
@@ -15,10 +16,10 @@ test.describe('Web SEO canonical URL', () => {
       `/podcast/${E2E_PODCAST_CHANNEL_ID_TEXT}?page=2&type=episodes`
     );
 
-    expectCanonical(html, `http://localhost:4032/podcast/${E2E_PODCAST_CHANNEL_ID_TEXT}`);
+    expectCanonical(html, `${E2E_WEB_ORIGIN}/podcast/${E2E_PODCAST_CHANNEL_ID_TEXT}`);
     expectHeadDoesNotContainCanonicalHref(
       html,
-      `href="http://localhost:4032/podcast/${E2E_PODCAST_CHANNEL_ID_TEXT}?page=2&type=episodes"`
+      `href="${E2E_WEB_ORIGIN}/podcast/${E2E_PODCAST_CHANNEL_ID_TEXT}?page=2&type=episodes"`
     );
     expectHeadContainsCanonicalLink(html);
   });

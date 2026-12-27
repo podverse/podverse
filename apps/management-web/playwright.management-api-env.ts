@@ -49,25 +49,33 @@ export type ManagementSidecarEnvOptions = {
   cloudflareWebAnalyticsEnabled?: boolean;
 };
 
+export function getManagementE2ePorts() {
+  const apiPort = process.env.E2E_MANAGEMENT_API_PORT?.trim() || '4130';
+  const sidecarPort = process.env.E2E_MANAGEMENT_SIDECAR_PORT?.trim() || '4131';
+  const webPort = process.env.E2E_MANAGEMENT_WEB_PORT?.trim() || '4132';
+  return { apiPort, sidecarPort, webPort };
+}
+
 export function buildManagementSidecarEnvForPlaywright(
   options?: ManagementSidecarEnvOptions
 ): string {
+  const { apiPort, sidecarPort } = getManagementE2ePorts();
   const integrationsEnv =
     options?.cloudflareWebAnalyticsEnabled === true
       ? MANAGEMENT_SIDECAR_INTEGRATIONS_ENV_ENABLED
       : MANAGEMENT_SIDECAR_INTEGRATIONS_ENV_DISABLED;
   return [
-    `PORT=4131`,
-    `API_URL=http://localhost:4130`,
+    `PORT=${sidecarPort}`,
+    `API_URL=http://localhost:${apiPort}`,
     integrationsEnv,
     `NEXT_PUBLIC_API_PROTOCOL=http`,
     `NEXT_PUBLIC_API_HOST=localhost`,
-    `NEXT_PUBLIC_API_PORT=4130`,
+    `NEXT_PUBLIC_API_PORT=${apiPort}`,
     `NEXT_PUBLIC_API_PREFIX=/api`,
     `NEXT_PUBLIC_API_VERSION=/v2`,
     `NEXT_PUBLIC_SSR_API_PROTOCOL=http`,
     `NEXT_PUBLIC_SSR_API_HOST=localhost`,
-    `NEXT_PUBLIC_SSR_API_PORT=4130`,
+    `NEXT_PUBLIC_SSR_API_PORT=${apiPort}`,
     `NEXT_PUBLIC_FEATURES_DEFAULT_LOCALE=en-US`,
     `NEXT_PUBLIC_FEATURES_SUPPORTED_LOCALES=all-available`,
     `NEXT_PUBLIC_DEFAULT_THEME=dark`,
@@ -76,29 +84,33 @@ export function buildManagementSidecarEnvForPlaywright(
   ].join(' ');
 }
 
-const MANAGEMENT_WEB_E2E_NEXT_PUBLIC_ENV: Record<string, string> = {
-  NEXT_PUBLIC_API_PROTOCOL: 'http',
-  NEXT_PUBLIC_API_HOST: 'localhost',
-  NEXT_PUBLIC_API_PORT: '4130',
-  NEXT_PUBLIC_API_PREFIX: '/api',
-  NEXT_PUBLIC_API_VERSION: '/v2',
-  NEXT_PUBLIC_SSR_API_PROTOCOL: 'http',
-  NEXT_PUBLIC_SSR_API_HOST: 'localhost',
-  NEXT_PUBLIC_SSR_API_PORT: '4130',
-  NEXT_PUBLIC_FEATURES_DEFAULT_LOCALE: 'en-US',
-  NEXT_PUBLIC_FEATURES_SUPPORTED_LOCALES: 'all-available',
-  NEXT_PUBLIC_DEFAULT_THEME: 'dark',
-  NEXT_PUBLIC_SUPPORTED_THEMES: 'all-available',
+const getManagementWebE2eNextPublicEnv = (): Record<string, string> => {
+  const { apiPort } = getManagementE2ePorts();
+  return {
+    NEXT_PUBLIC_API_PROTOCOL: 'http',
+    NEXT_PUBLIC_API_HOST: 'localhost',
+    NEXT_PUBLIC_API_PORT: apiPort,
+    NEXT_PUBLIC_API_PREFIX: '/api',
+    NEXT_PUBLIC_API_VERSION: '/v2',
+    NEXT_PUBLIC_SSR_API_PROTOCOL: 'http',
+    NEXT_PUBLIC_SSR_API_HOST: 'localhost',
+    NEXT_PUBLIC_SSR_API_PORT: apiPort,
+    NEXT_PUBLIC_FEATURES_DEFAULT_LOCALE: 'en-US',
+    NEXT_PUBLIC_FEATURES_SUPPORTED_LOCALES: 'all-available',
+    NEXT_PUBLIC_DEFAULT_THEME: 'dark',
+    NEXT_PUBLIC_SUPPORTED_THEMES: 'all-available',
+  };
 };
 
 /** Env record for the management-web app build and start in E2E mode (production Next.js build). */
 export function buildManagementWebE2eAppEnv(): Record<string, string> {
+  const { sidecarPort, webPort } = getManagementE2ePorts();
   return {
     NODE_ENV: 'production',
-    PORT: '4132',
-    RUNTIME_CONFIG_URL: 'http://localhost:4131',
+    PORT: webPort,
+    RUNTIME_CONFIG_URL: `http://localhost:${sidecarPort}`,
     ...PODVERSE_MANAGEMENT_WEB_E2E_OBSERVABILITY_ENV,
-    ...MANAGEMENT_WEB_E2E_NEXT_PUBLIC_ENV,
+    ...getManagementWebE2eNextPublicEnv(),
   };
 }
 

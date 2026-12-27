@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# Resolves slot-scoped ports, DB names, Valkey DB indices, and prefixes for this Podverse checkout.
+# Primary checkout resolves to slot 0 (legacy defaults). Linked worktrees acquire sticky slot 1..N.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd -P)"
+TARGET_DIR="${1:-$REPO_ROOT}"
+
+find_slot_cli() {
+  if [[ -f "$REPO_ROOT/org-shared/worktree-env/bin/worktree-slot.mjs" ]]; then
+    printf '%s\n' "$REPO_ROOT/org-shared/worktree-env/bin/worktree-slot.mjs"
+    return 0
+  fi
+  if [[ -f "$REPO_ROOT/../org-shared/worktree-env/bin/worktree-slot.mjs" ]]; then
+    printf '%s\n' "$REPO_ROOT/../org-shared/worktree-env/bin/worktree-slot.mjs"
+    return 0
+  fi
+  return 1
+}
+
+emit_local_infra_secrets() {
+  local db_env="$REPO_ROOT/infra/config/local/db.env"
+  local kv_env="$REPO_ROOT/infra/config/local/keyvaldb.env"
+  local mq_env="$REPO_ROOT/infra/config/local/mq.env"
+
+  read_env_val() {
+    local file="$1" key="$2"
+    [[ -f "$file" ]] || return 0
+    grep -E "^${key}=" "$file" | head -n1 | cut -d= -f2- | sed -E 's/^["'"'"'](.*)["'"'"']$/\1/'
+  }
+
+  local v
+  for pair in \
+    "DB_APP_READ_PASSWORD:TEST_DB_APP_READ_PASSWORD" \
+    "DB_APP_READ_WRITE_PASSWORD:TEST_DB_APP_READ_WRITE_PASSWORD" \
+    "DB_APP_MIGRATOR_PASSWORD:TEST_DB_APP_MIGRATOR_PASSWORD" \
+    "DB_MANAGEMENT_READ_PASSWORD:TEST_DB_MANAGEMENT_READ_PASSWORD" \
+    "DB_MANAGEMENT_READ_WRITE_PASSWORD:TEST_DB_MANAGEMENT_READ_WRITE_PASSWORD" \
+    "DB_MANAGEMENT_MIGRATOR_PASSWORD:TEST_DB_MANAGEMENT_MIGRATOR_PASSWORD" \
+    "POSTGRES_USER:TEST_PG_USER" \
+    "POSTGRES_PASSWORD:TEST_PG_PASSWORD"; do
+    local src="${pair%%:*}" dst="${pair##*:}"
+    v="$(read_env_val "$db_env" "$src")"
+    if [[ -n "$v" ]]; then
+      printf "export %s='%s'\n" "$dst" "${v//\'/\'\\\'\'}"
+    fi
+  done
+
+  v="$(read_env_val "$kv_env" "KEYVALDB_PASSWORD")"
+  if [[ -n "$v" ]]; then
+    printf "export TEST_KEYVALDB_PASSWORD='%s'\n" "${v//\'/\'\\\'\'}"
+  fi
+
+  v="$(read_env_val "$mq_env" "ARTEMIS_USER")"
+  if [[ -n "$v" ]]; then
+    printf "export TEST_MQ_USERNAME='%s'\n" "${v//\'/\'\\\'\'}"
+  fi
+  v="$(read_env_val "$mq_env" "ARTEMIS_PASSWORD")"
+  if [[ -n "$v" ]]; then
+    printf "export TEST_MQ_PASSWORD='%s'\n" "${v//\'/\'\\\'\'}"
+  fi
+}
+
+if [[ -z "${CI:-}" ]] && SLOT_CLI="$(find_slot_cli)" && command -v node >/dev/null 2>&1; then
+  node "$SLOT_CLI" env --cwd "$TARGET_DIR" --repo podverse --format shell
+  emit_local_infra_secrets
+  exit 0
+fi
+
+# Fallback (CI or environments without worktree-slot.mjs): slot 0 defaults
+cat <<'EOF'
+export WORKTREE_REPO='podverse'
+export WORKTREE_SLOT='0'
+export WORKTREE_DB_SUFFIX=''
+export DB_PORT='5432'
+export DB_APP_NAME='podverse_app'
+export DB_MANAGEMENT_NAME='podverse_management'
+export TEST_DB_PORT='5432'
+export TEST_DB_NAME='podverse_app_test'
+export TEST_MANAGEMENT_DB_NAME='podverse_management_test'
+export KEYVALDB_PORT='6379'
+export KEYVALDB_DB='0'
+export TEST_KEYVALDB_PORT='6379'
+export TEST_KEYVALDB_DB='1'
+export MESSAGE_QUEUE_PORT='5684'
+export TEST_MQ_PORT='5684'
+export MQ_QUEUE_PREFIX=''
+export DIRECTORY_FILTER_PORT='7700'
+export MEILI_INDEX_PREFIX=''
+export MAILER_PORT='1025'
+export MAILPIT_HTTP_PORT='8025'
+export API_PORT='3000'
+export WEB_SIDECAR_PORT='3001'
+export WEB_PORT='3002'
+export MANAGEMENT_API_PORT='3100'
+export MANAGEMENT_WEB_SIDECAR_PORT='3101'
+export MANAGEMENT_WEB_PORT='3102'
+export MCP_HTTP_PORT='3010'
+export TEST_ASSETS_PORT='2111'
+export E2E_WEB_API_PORT='4030'
+export E2E_WEB_SIDECAR_PORT='4031'
+export E2E_WEB_PORT='4032'
+export E2E_MANAGEMENT_API_PORT='4130'
+export E2E_MANAGEMENT_SIDECAR_PORT='4131'
+export E2E_MANAGEMENT_WEB_PORT='4132'
+export E2E_MOBILE_API_PORT='4230'
+export VITEST_API_PORT='29999'
+export VITEST_MANAGEMENT_API_PORT='19999'
+EOF

@@ -6,6 +6,7 @@ import {
   stubAddByRSSParse,
   stubAddByRSSParseAll,
 } from './helpers/addByRSSCredentials';
+import { E2E_WEB_ORIGIN } from './helpers/e2eUrls';
 import {
   E2E_ADD_BY_RSS_TEST_ASSETS_FEED_IMAGE_URL,
   E2E_ADD_BY_RSS_TEST_ASSETS_FEED_TITLE,
@@ -837,7 +838,7 @@ test.describe('Subscribed, Browse, and Add by RSS chips pages', () => {
       const baseURL =
         typeof testInfo.project.use.baseURL === 'string'
           ? testInfo.project.use.baseURL
-          : 'http://localhost:4032';
+          : E2E_WEB_ORIGIN;
       const settings = {
         uit: 'dark',
         vs: 'grid',

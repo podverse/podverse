@@ -26,6 +26,7 @@ const createAccountEventConnection = (
     host: config.keyvaldb.host,
     port: config.keyvaldb.port,
     password: config.keyvaldb.password,
+    db: config.keyvaldb.db ?? 0,
     connectionName,
     retryStrategy: () => ACCOUNT_EVENT_REDIS_RECONNECT_DELAY_MS,
     lazyConnect: true,

@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { E2E_LOGIN_PASSWORD } from './helpers/customThemes';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { expectMediaPlayerTitleVisible } from './helpers/mediaPlayerAssertions';
 import {
   E2E_EMBED_VIDEO_ITEM_ID_TEXT,
@@ -10,7 +11,7 @@ import {
 } from './helpers/seedConstants';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
-const API_BASE_URL = 'http://localhost:4030/api/v2';
+const API_BASE_URL = E2E_API_V2_BASE_URL;
 const LOGIN_URL = `${API_BASE_URL}/auth/login`;
 
 /** Sync with tools/web/seed-e2e.mjs */

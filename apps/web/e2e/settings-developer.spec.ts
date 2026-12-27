@@ -5,9 +5,10 @@ import type { ApiKeyPermissions } from '@podverse/helpers';
 import { API_KEY_RESOURCES, emptyApiKeyPermissions } from '@podverse/helpers';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
-const API_BASE_URL = 'http://localhost:4030/api/v2';
+const API_BASE_URL = E2E_API_V2_BASE_URL;
 const LOGIN_URL = `${API_BASE_URL}/auth/login`;
 const API_KEYS_URL = `${API_BASE_URL}/auth/api-keys`;
 const LOGIN_PASSWORD = 'Test!1Aa';

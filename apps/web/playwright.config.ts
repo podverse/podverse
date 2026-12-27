@@ -22,7 +22,9 @@ export default defineConfig({
   reporter: 'list',
   webServer: buildE2eWebServers(),
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:4032',
+    baseURL:
+      process.env.PLAYWRIGHT_BASE_URL ??
+      `http://localhost:${process.env.E2E_WEB_PORT?.trim() || '4032'}`,
   },
   projects: [
     {

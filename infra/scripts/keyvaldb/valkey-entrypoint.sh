@@ -7,8 +7,9 @@ if [ -z "$KEYVALDB_PASSWORD" ]; then
   exit 1
 fi
 
-# Build valkey-server command with password and existing arguments
+# Build valkey-server command with password, 32 logical DBs for worktree slot isolation, and existing arguments
 exec valkey-server \
   --requirepass "${KEYVALDB_PASSWORD}" \
+  --databases 32 \
   --save 900 1 \
   --appendonly yes

@@ -1037,12 +1037,41 @@ upsert_var "$MANAGEMENT_WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_PORT" "3100"
 [ -f "$MANAGEMENT_WEB_APP_SIDECAR_ENV" ] && upsert_var "$MANAGEMENT_WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_SSR_API_HOST" "localhost"
 
 # .env.local: RUNTIME_CONFIG_URL plus Observability/Extensions from sidecar env catalog.
-write_next_app_env_local "http://localhost:3001" "$WEB_APP_SIDECAR_ENV" "$WEB_APP_ENV"
-write_next_app_env_local "http://localhost:3101" "$MANAGEMENT_WEB_APP_SIDECAR_ENV" "$MANAGEMENT_WEB_APP_ENV"
+eval "$("$SCRIPT_DIR/resolve-slot-env.sh")"
+write_next_app_env_local "http://localhost:${WEB_SIDECAR_PORT:-3001}" "$WEB_APP_SIDECAR_ENV" "$WEB_APP_ENV"
+write_next_app_env_local "http://localhost:${MANAGEMENT_WEB_SIDECAR_PORT:-3101}" "$MANAGEMENT_WEB_APP_SIDECAR_ENV" "$MANAGEMENT_WEB_APP_ENV"
+
+# Always record KEYVALDB_DB and web dev ports on host app envs; for linked worktrees (slot > 0)
+# also overlay slot-isolated DB names and host ports so parallel worktrees never collide.
+upsert_var "$API_APP_ENV" "KEYVALDB_DB" "${KEYVALDB_DB:-0}"
+upsert_var "$WORKERS_APP_ENV" "KEYVALDB_DB" "${KEYVALDB_DB:-0}"
+upsert_var "$MANAGEMENT_API_APP_ENV" "KEYVALDB_DB" "${KEYVALDB_DB:-0}"
+upsert_var "$WEB_APP_ENV" "WEB_PORT" "${WEB_PORT:-3002}"
+upsert_var "$WEB_APP_SIDECAR_ENV" "WEB_SIDECAR_PORT" "${WEB_SIDECAR_PORT:-3001}"
+upsert_var "$MANAGEMENT_WEB_APP_ENV" "MANAGEMENT_WEB_PORT" "${MANAGEMENT_WEB_PORT:-3102}"
+upsert_var "$MANAGEMENT_WEB_APP_SIDECAR_ENV" "MANAGEMENT_WEB_SIDECAR_PORT" "${MANAGEMENT_WEB_SIDECAR_PORT:-3101}"
+
+if [ "${WORKTREE_SLOT:-0}" != "0" ]; then
+	upsert_var "$API_APP_ENV" "DB_APP_NAME" "$DB_APP_NAME"
+	upsert_var "$API_APP_ENV" "API_PORT" "$API_PORT"
+	upsert_var "$API_APP_ENV" "API_PUBLIC_BASE_URL" "http://localhost:${API_PORT}"
+	upsert_var "$API_APP_ENV" "API_ALLOWED_CORS_ORIGINS" "http://localhost:${WEB_PORT}"
+	upsert_var "$WORKERS_APP_ENV" "DB_APP_NAME" "$DB_APP_NAME"
+	upsert_var "$MANAGEMENT_API_APP_ENV" "DB_APP_NAME" "$DB_APP_NAME"
+	upsert_var "$MANAGEMENT_API_APP_ENV" "DB_MANAGEMENT_NAME" "$DB_MANAGEMENT_NAME"
+	upsert_var "$MANAGEMENT_API_APP_ENV" "API_PORT" "$MANAGEMENT_API_PORT"
+	upsert_var "$MANAGEMENT_API_APP_ENV" "API_ALLOWED_CORS_ORIGINS" "http://localhost:${MANAGEMENT_WEB_PORT}"
+	upsert_var "$WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_API_PORT" "$API_PORT"
+	upsert_var "$WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_SSR_API_PORT" "$API_PORT"
+	upsert_var "$MANAGEMENT_WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_API_PORT" "$MANAGEMENT_API_PORT"
+	upsert_var "$MANAGEMENT_WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_SSR_API_PORT" "$MANAGEMENT_API_PORT"
+	upsert_var "$MCP_APP_ENV" "MCP_HTTP_PORT" "$MCP_HTTP_PORT"
+	upsert_var "$MCP_APP_ENV" "MCP_API_BASE_URL" "http://localhost:${API_PORT}/api/v2"
+fi
 
 sync_main_next_env_from_sidecar_catalog "$WEB_SIDECAR_INFRA_ENV" "$WEB_INFRA_ENV"
 sync_main_next_env_from_sidecar_catalog "$MANAGEMENT_WEB_SIDECAR_INFRA_ENV" "$MANAGEMENT_WEB_INFRA_ENV"
 
 bash "$SCRIPT_DIR/persist-local-secrets.sh"
 
-echo "Applied local env values from generated defaults and overrides."
+echo "Applied local env values from generated defaults and overrides (worktree slot ${WORKTREE_SLOT:-0})."

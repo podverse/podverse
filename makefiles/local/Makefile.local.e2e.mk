@@ -61,13 +61,15 @@ e2e_deps: test_deps e2e_mailpit_up
 # Seed web test database with deterministic E2E data
 e2e_seed_web: e2e_deps
 	@echo "Seeding web E2E data..."
-	@EMBED_DEMO_WEB_ORIGIN=http://localhost:4032 node tools/web/seed-e2e.mjs
+	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
+	EMBED_DEMO_WEB_ORIGIN="http://localhost:$${E2E_WEB_PORT:-4032}" node tools/web/seed-e2e.mjs
 	@echo "Web E2E seed complete."
 
 # Seed management-web test database with deterministic E2E data
 e2e_seed_management_web: e2e_deps
 	@echo "Seeding management-web E2E data..."
-	@node tools/management-web/seed-e2e.mjs
+	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
+	node tools/management-web/seed-e2e.mjs
 	@echo "Management-web E2E seed complete."
 
 # Seed both
@@ -77,60 +79,69 @@ e2e_seed: e2e_seed_web e2e_seed_management_web
 # Run API integration tests only
 e2e_test_api:
 	@echo "Running API integration tests..."
-	@npm run test -w apps/api && npm run test -w apps/management-api
+	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
+	npm run test -w apps/api && npm run test -w apps/management-api
 
 # Web + management-web Playwright only (seeds both DBs). Does not run API Vitest; use with `npm run test:e2e:api` (or the `npm test` root script) to avoid running apps/api tests twice and duplicate Valkey/HTTP side effects.
 e2e_test_playwright: e2e_deps e2e_seed
 	@echo "=== Playwright E2E (web + management-web) ==="
-	@exit_code=0; \
-	npm run test:e2e -w @podverse/web -- --reporter=list || exit_code=$$?; \
-	npm run test:e2e -w @podverse/management-web -- --reporter=list || exit_code=$$?; \
-	npm run test:e2e:cloudflare-enabled -w @podverse/web -- --reporter=list || exit_code=$$?; \
-	npm run test:e2e:cookie-consent-enabled -w @podverse/web -- --reporter=list || exit_code=$$?; \
-	npm run test:e2e:signup-enabled -w @podverse/web -- --reporter=list || exit_code=$$?; \
-	npm run test:e2e:catalog-restricted -w @podverse/web -- --reporter=list || exit_code=$$?; \
-	npm run test:e2e:cloudflare-enabled -w @podverse/management-web -- --reporter=list || exit_code=$$?; \
-	exit $$exit_code
+	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
+	bash scripts/local-env/exec-e2e.sh "podverse:playwright-s$${WORKTREE_SLOT}" -- bash -c '\
+		exit_code=0; \
+		npm run test:e2e -w @podverse/web -- --reporter=list || exit_code=$$?; \
+		npm run test:e2e -w @podverse/management-web -- --reporter=list || exit_code=$$?; \
+		npm run test:e2e:cloudflare-enabled -w @podverse/web -- --reporter=list || exit_code=$$?; \
+		npm run test:e2e:cookie-consent-enabled -w @podverse/web -- --reporter=list || exit_code=$$?; \
+		npm run test:e2e:signup-enabled -w @podverse/web -- --reporter=list || exit_code=$$?; \
+		npm run test:e2e:catalog-restricted -w @podverse/web -- --reporter=list || exit_code=$$?; \
+		npm run test:e2e:cloudflare-enabled -w @podverse/management-web -- --reporter=list || exit_code=$$?; \
+		exit $$exit_code'
 
 # Run web Playwright tests (default list reporter)
 e2e_test_web: e2e_deps e2e_seed_web
 	@echo "Running web E2E tests..."
-	@npm run test:e2e -w @podverse/web -- --reporter=list
+	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
+	bash scripts/local-env/exec-e2e.sh "podverse:web-s$${WORKTREE_SLOT}" -- npm run test:e2e -w @podverse/web -- --reporter=list
 
 # Run management-web Playwright tests (default list reporter)
 e2e_test_management_web: e2e_deps e2e_seed_management_web
 	@echo "Running management-web E2E tests..."
-	@npm run test:e2e -w @podverse/management-web -- --reporter=list
+	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
+	bash scripts/local-env/exec-e2e.sh "podverse:mgmt-web-s$${WORKTREE_SLOT}" -- npm run test:e2e -w @podverse/management-web -- --reporter=list
 
 # Management-web storage list chrome (requires fake bucket env; see playwright.storage-enabled.config.ts)
 e2e_test_management_web_storage_enabled: e2e_deps e2e_seed_management_web
 	@echo "Running management-web storage-enabled E2E..."
-	@npm run test:e2e:storage-enabled -w @podverse/management-web -- --reporter=list
+	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
+	bash scripts/local-env/exec-e2e.sh "podverse:mgmt-storage-s$${WORKTREE_SLOT}" -- npm run test:e2e:storage-enabled -w @podverse/management-web -- --reporter=list
 
 # Full E2E: API Vitest (apps/api + management-api) + both Playwright apps. For local `npm test`, prefer `test:e2e:api` + `e2e_test_playwright` instead; this target remains for a single all-in-one run.
 e2e_test: e2e_deps e2e_seed
 	@echo "=== Full E2E suite ==="
-	@exit_code=0; \
-	npm run test -w apps/api && npm run test -w apps/management-api || exit_code=$$?; \
-	echo "--- Reseed web E2E data after API tests ---"; \
-	EMBED_DEMO_WEB_ORIGIN=http://localhost:4032 node tools/web/seed-e2e.mjs || exit_code=$$?; \
-	echo "--- Reseed management-web app user after the web account truncate ---"; \
-	node tools/management-web/seed-e2e.mjs || exit_code=$$?; \
-	npm run test:e2e -w @podverse/web -- --reporter=list || exit_code=$$?; \
-	npm run test:e2e -w @podverse/management-web -- --reporter=list || exit_code=$$?; \
-	npm run test:e2e:cloudflare-enabled -w @podverse/web -- --reporter=list || exit_code=$$?; \
-	npm run test:e2e:cookie-consent-enabled -w @podverse/web -- --reporter=list || exit_code=$$?; \
-	npm run test:e2e:signup-enabled -w @podverse/web -- --reporter=list || exit_code=$$?; \
-	npm run test:e2e:catalog-restricted -w @podverse/web -- --reporter=list || exit_code=$$?; \
-	npm run test:e2e:cloudflare-enabled -w @podverse/management-web -- --reporter=list || exit_code=$$?; \
-	exit $$exit_code
+	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
+	bash scripts/local-env/exec-e2e.sh "podverse:full-e2e-s$${WORKTREE_SLOT}" -- bash -c '\
+		exit_code=0; \
+		npm run test -w apps/api && npm run test -w apps/management-api || exit_code=$$?; \
+		echo "--- Reseed web E2E data after API tests ---"; \
+		EMBED_DEMO_WEB_ORIGIN="http://localhost:$${E2E_WEB_PORT:-4032}" node tools/web/seed-e2e.mjs || exit_code=$$?; \
+		echo "--- Reseed management-web app user after the web account truncate ---"; \
+		node tools/management-web/seed-e2e.mjs || exit_code=$$?; \
+		npm run test:e2e -w @podverse/web -- --reporter=list || exit_code=$$?; \
+		npm run test:e2e -w @podverse/management-web -- --reporter=list || exit_code=$$?; \
+		npm run test:e2e:cloudflare-enabled -w @podverse/web -- --reporter=list || exit_code=$$?; \
+		npm run test:e2e:cookie-consent-enabled -w @podverse/web -- --reporter=list || exit_code=$$?; \
+		npm run test:e2e:signup-enabled -w @podverse/web -- --reporter=list || exit_code=$$?; \
+		npm run test:e2e:catalog-restricted -w @podverse/web -- --reporter=list || exit_code=$$?; \
+		npm run test:e2e:cloudflare-enabled -w @podverse/management-web -- --reporter=list || exit_code=$$?; \
+		exit $$exit_code'
 
 # --- Report targets (HTML step reporter with screenshots) ---
 
 # Full E2E with HTML reports
 e2e_test_report: e2e_build_packages e2e_deps e2e_seed
 	@echo "=== Full E2E report suite ==="
-	@ROOT_DIR="$$(pwd)"; \
+	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
+	ROOT_DIR="$$(pwd)"; \
 	TS="$(E2E_REPORT_TIMESTAMP)"; \
 	REPORT_BASE="$$ROOT_DIR/.artifacts/e2e-reports/$$TS"; \
 	WEB_REPORT="$$REPORT_BASE/web"; \
@@ -153,7 +164,7 @@ e2e_test_report: e2e_build_packages e2e_deps e2e_seed
 	echo "--- API integration tests ---"; \
 	npm run test -w apps/api && npm run test -w apps/management-api || exit_code=$$?; \
 	echo "--- Reseed web E2E data after API tests ---"; \
-	EMBED_DEMO_WEB_ORIGIN=http://localhost:4032 node tools/web/seed-e2e.mjs || exit_code=$$?; \
+	EMBED_DEMO_WEB_ORIGIN="http://localhost:$${E2E_WEB_PORT:-4032}" node tools/web/seed-e2e.mjs || exit_code=$$?; \
 	echo "--- Reseed management-web app user after the web account truncate ---"; \
 	node tools/management-web/seed-e2e.mjs || exit_code=$$?; \
 	echo "--- Web E2E report ---"; \
@@ -244,7 +255,8 @@ e2e_test_report: e2e_build_packages e2e_deps e2e_seed
 # Scoped web report for one spec (SPEC=apps/web/e2e/foo.spec.ts)
 e2e_test_web_report_spec: e2e_build_packages e2e_deps e2e_seed_web
 	@test -n "$(SPEC)" || (echo "Usage: make e2e_test_web_report_spec SPEC=apps/web/e2e/foo.spec.ts"; exit 1)
-	@ROOT_DIR="$$(pwd)"; \
+	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
+	ROOT_DIR="$$(pwd)"; \
 	TS="$(E2E_REPORT_TIMESTAMP)"; \
 	REPORT_BASE="$$ROOT_DIR/.artifacts/e2e-reports/$$TS"; \
 	WEB_REPORT="$$REPORT_BASE/web"; \
@@ -263,7 +275,7 @@ e2e_test_web_report_spec: e2e_build_packages e2e_deps e2e_seed_web
 	PLAYWRIGHT_HTML_OUTPUT_DIR="$$WEB_REPORT" \
 	E2E_STEP_SCREENSHOTS=true \
 	PLAYWRIGHT_HTML_OPEN=never \
-	$$WEB_E2E_CMD -- --reporter=../../scripts/e2e-html-steps-reporter.ts $$(echo "$(SPEC)" | tr ',' ' '); \
+	bash scripts/local-env/exec-e2e.sh "podverse:web-spec-s$${WORKTREE_SLOT}" -- $$WEB_E2E_CMD -- --reporter=../../scripts/e2e-html-steps-reporter.ts $$(echo "$(SPEC)" | tr ',' ' '); \
 	node "$$ROOT_DIR/scripts/e2e-html-hub-report.mjs" "$$REPORT_BASE"; \
 	if command -v open >/dev/null 2>&1; then \
 		[ -f "$$REPORT_BASE/index.html" ] && open "$$REPORT_BASE/index.html" 2>/dev/null || true; \
@@ -327,7 +339,8 @@ e2e_test_web_custom_themes_report: e2e_build_packages e2e_deps e2e_seed_web
 # Scoped management-web report for one spec (SPEC=apps/management-web/e2e/foo.spec.ts)
 e2e_test_management_web_report_spec: e2e_build_packages e2e_deps e2e_seed_management_web
 	@test -n "$(SPEC)" || (echo "Usage: make e2e_test_management_web_report_spec SPEC=apps/management-web/e2e/foo.spec.ts"; exit 1)
-	@ROOT_DIR="$$(pwd)"; \
+	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
+	ROOT_DIR="$$(pwd)"; \
 	TS="$(E2E_REPORT_TIMESTAMP)"; \
 	REPORT_BASE="$$ROOT_DIR/.artifacts/e2e-reports/$$TS"; \
 	MGMT_REPORT="$$REPORT_BASE/management-web"; \
@@ -337,7 +350,7 @@ e2e_test_management_web_report_spec: e2e_build_packages e2e_deps e2e_seed_manage
 	PLAYWRIGHT_HTML_OUTPUT_DIR="$$MGMT_REPORT" \
 	E2E_STEP_SCREENSHOTS=true \
 	PLAYWRIGHT_HTML_OPEN=never \
-	npm run test:e2e -w @podverse/management-web -- --reporter=../../scripts/e2e-html-steps-reporter.ts $$(echo "$(SPEC)" | tr ',' ' '); \
+	bash scripts/local-env/exec-e2e.sh "podverse:mgmt-spec-s$${WORKTREE_SLOT}" -- npm run test:e2e -w @podverse/management-web -- --reporter=../../scripts/e2e-html-steps-reporter.ts $$(echo "$(SPEC)" | tr ',' ' '); \
 	node "$$ROOT_DIR/scripts/e2e-html-hub-report.mjs" "$$REPORT_BASE"; \
 	if command -v open >/dev/null 2>&1; then \
 		[ -f "$$REPORT_BASE/index.html" ] && open "$$REPORT_BASE/index.html" 2>/dev/null || true; \
@@ -385,7 +398,8 @@ e2e_test_report_scoped: e2e_build_packages e2e_deps e2e_seed
 # API-backed mobile flows can opt in to shared test deps + web seed.
 
 mobile_e2e_deps: e2e_deps
-	@echo "Mobile E2E deps ready (shared test_deps: Postgres 5732, Valkey 6679)."
+	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
+	echo "Mobile E2E deps ready (shared test_deps: Postgres $${TEST_DB_PORT}, Valkey $${TEST_KEYVALDB_PORT} db $${TEST_KEYVALDB_DB})."
 
 mobile_e2e_seed: e2e_seed_web
 	@echo "Mobile E2E seed ready (reused web seed fixtures)."

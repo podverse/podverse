@@ -2,10 +2,11 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
-const API_PLAYLIST_URL = 'http://localhost:4030/api/v2/playlist';
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
+const API_PLAYLIST_URL = `${E2E_API_V2_BASE_URL}/playlist`;
 const LOGIN_EMAIL = 'e2e-user@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';
 const PUBLIC_TITLE = 'A E2E Tag Row';

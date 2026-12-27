@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { readOptionalBooleanField, readOptionalStringField } from './helpers/jsonFields';
 import {
   E2E_TASTE_PROFILE_EMAIL,
@@ -11,8 +12,8 @@ import {
 } from './helpers/legalConsent';
 import { actionAndCapture } from './helpers/stepScreenshots';
 
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
-const API_ME_URL = 'http://localhost:4030/api/v2/auth/me';
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
+const API_ME_URL = `${E2E_API_V2_BASE_URL}/auth/me`;
 const LOGIN_PASSWORD = 'Test!1Aa';
 const CURRENT_AGREEMENT_VERSION = '2026-12-18';
 

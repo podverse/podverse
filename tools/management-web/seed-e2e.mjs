@@ -28,14 +28,19 @@ import pg from 'pg';
 
 import { seedDescriptionForStorage } from '../web/seed-description.mjs';
 
-const DB_HOST = process.env.DB_HOST ?? 'localhost';
-const DB_PORT = Number(process.env.DB_PORT ?? '5732');
+const DB_HOST = process.env.TEST_DB_HOST ?? process.env.DB_HOST ?? 'localhost';
+const DB_PORT = Number(process.env.TEST_DB_PORT ?? process.env.DB_PORT ?? '5432');
 const DB_USER = process.env.SEED_DB_USER ?? 'podverse_management_read_write';
-const DB_PASSWORD = process.env.SEED_DB_PASSWORD ?? 'test';
-const DB_NAME = process.env.DB_MANAGEMENT_NAME ?? 'podverse_management_test';
+const DB_PASSWORD =
+  process.env.SEED_DB_PASSWORD ?? process.env.TEST_DB_MANAGEMENT_READ_WRITE_PASSWORD ?? 'test';
+const DB_NAME =
+  process.env.TEST_MANAGEMENT_DB_NAME ??
+  process.env.DB_MANAGEMENT_NAME ??
+  'podverse_management_test';
 const APP_DB_USER = process.env.SEED_APP_DB_USER ?? 'podverse_app_read_write';
-const APP_DB_PASSWORD = process.env.SEED_APP_DB_PASSWORD ?? 'test';
-const APP_DB_NAME = process.env.DB_APP_NAME ?? 'podverse_app_test';
+const APP_DB_PASSWORD =
+  process.env.SEED_APP_DB_PASSWORD ?? process.env.TEST_DB_APP_READ_WRITE_PASSWORD ?? 'test';
+const APP_DB_NAME = process.env.TEST_DB_NAME ?? process.env.DB_APP_NAME ?? 'podverse_app_test';
 
 const MERGE_REVIEW_PI_IDS = [876543240, 876543241, 876543242, 876543243];
 const REMOTE_STUB_PI_IDS = ['876543250', '876543251', '876543252'];

@@ -5,12 +5,13 @@ import { Client } from 'pg';
 import { AccountMembershipEnum } from '@podverse/helpers';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
 const LOGIN_EMAIL = 'e2e-user@example.com';
 const EXPIRED_LOGIN_EMAIL = 'e2e-api-keys-expired@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
 const EIGHT_DAYS_MS = 8 * 24 * 60 * 60 * 1000;
 const ONE_HOUR_MS = 60 * 60 * 1000;
 

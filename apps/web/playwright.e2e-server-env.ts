@@ -44,42 +44,52 @@ const E2E_WEBPUSH_VAPID_PUBLIC_KEY =
 
 const WEB_E2E_CONTACT_EMAIL = 'contact-e2e@example.com';
 
-const WEB_E2E_NEXT_PUBLIC_ENV_BASE: Record<string, string> = {
-  NEXT_PUBLIC_SSR_API_PROTOCOL: 'http',
-  NEXT_PUBLIC_SSR_API_HOST: 'localhost',
-  NEXT_PUBLIC_SSR_API_PORT: '4030',
-  NEXT_PUBLIC_API_PROTOCOL: 'http',
-  NEXT_PUBLIC_API_HOST: 'localhost',
-  NEXT_PUBLIC_API_PORT: '4030',
-  NEXT_PUBLIC_API_PREFIX: '/api',
-  NEXT_PUBLIC_API_VERSION: '/v2',
-  NEXT_PUBLIC_WEB_PROTOCOL: 'http',
-  NEXT_PUBLIC_WEB_DOMAIN: 'localhost:4032',
-  NEXT_PUBLIC_BRAND_DOMAIN: 'main.example.test',
-  NEXT_PUBLIC_BRAND_NAME: 'PodverseE2E',
-  NEXT_PUBLIC_BRAND_LOGO_SQUARE_100X100: 'http://localhost:4032/images/placeholder-image.png',
-  NEXT_PUBLIC_CONTACT_EMAIL: WEB_E2E_CONTACT_EMAIL,
-  NEXT_PUBLIC_SOCIAL_DISCORD: 'https://discord.example.test',
-  NEXT_PUBLIC_SOCIAL_MATRIX: 'https://matrix.example.test',
-  NEXT_PUBLIC_LEGAL_NAME: 'PodverseE2E Legal',
-  NEXT_PUBLIC_TERMS_OF_SERVICE_VERSION: E2E_TERMS_OF_SERVICE_VERSION,
-  NEXT_PUBLIC_TASTE_PROFILE_AGREEMENT_VERSION: '2026-10-21',
-  NEXT_PUBLIC_VALUE_FOR_VALUE_AGREEMENT_VERSION: '2026-12-18',
-  NEXT_PUBLIC_BOOST_LIGHTNING_ENABLED: '1',
-  NEXT_PUBLIC_BOOST_PAYPAL_ENABLED: '1',
-  NEXT_PUBLIC_BOOST_PATREON_ENABLED: '1',
-  NEXT_PUBLIC_BOOST_BUYMEACOFFEE_ENABLED: '1',
-  NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT: '',
-  NEXT_PUBLIC_STATS_TRACK_EVENT_RETENTION_DAYS: '90',
-  NEXT_PUBLIC_FEATURES_SUPPORTED_LOCALES: 'all-available',
-  NEXT_PUBLIC_FEATURES_DEFAULT_LOCALE: 'en-US',
-  NEXT_PUBLIC_SUPPORTED_THEMES: 'all-available',
-  NEXT_PUBLIC_DEFAULT_THEME: 'dark',
-  NEXT_PUBLIC_SERVER_ENV: 'local',
-  NEXT_PUBLIC_WEBPUSH_VAPID_PUBLIC_KEY: E2E_WEBPUSH_VAPID_PUBLIC_KEY,
-  NEXT_PUBLIC_IMAGE_PROXY_ENABLED: 'false',
-  NEXT_PUBLIC_NEXT_IMAGE_OPTIMIZATION_ENABLED: 'false',
-  NEXT_PUBLIC_PROXY_RESPONSE_CACHE_MAX_AGE_SECONDS: '86400',
+export function getE2eWebPorts() {
+  const apiPort = process.env.E2E_WEB_API_PORT?.trim() || '4030';
+  const sidecarPort = process.env.E2E_WEB_SIDECAR_PORT?.trim() || '4031';
+  const webPort = process.env.E2E_WEB_PORT?.trim() || '4032';
+  return { apiPort, sidecarPort, webPort };
+}
+
+const getWebE2eNextPublicEnvBase = (): Record<string, string> => {
+  const { apiPort, webPort } = getE2eWebPorts();
+  return {
+    NEXT_PUBLIC_SSR_API_PROTOCOL: 'http',
+    NEXT_PUBLIC_SSR_API_HOST: 'localhost',
+    NEXT_PUBLIC_SSR_API_PORT: apiPort,
+    NEXT_PUBLIC_API_PROTOCOL: 'http',
+    NEXT_PUBLIC_API_HOST: 'localhost',
+    NEXT_PUBLIC_API_PORT: apiPort,
+    NEXT_PUBLIC_API_PREFIX: '/api',
+    NEXT_PUBLIC_API_VERSION: '/v2',
+    NEXT_PUBLIC_WEB_PROTOCOL: 'http',
+    NEXT_PUBLIC_WEB_DOMAIN: `localhost:${webPort}`,
+    NEXT_PUBLIC_BRAND_DOMAIN: 'main.example.test',
+    NEXT_PUBLIC_BRAND_NAME: 'PodverseE2E',
+    NEXT_PUBLIC_BRAND_LOGO_SQUARE_100X100: `http://localhost:${webPort}/images/placeholder-image.png`,
+    NEXT_PUBLIC_CONTACT_EMAIL: WEB_E2E_CONTACT_EMAIL,
+    NEXT_PUBLIC_SOCIAL_DISCORD: 'https://discord.example.test',
+    NEXT_PUBLIC_SOCIAL_MATRIX: 'https://matrix.example.test',
+    NEXT_PUBLIC_LEGAL_NAME: 'PodverseE2E Legal',
+    NEXT_PUBLIC_TERMS_OF_SERVICE_VERSION: E2E_TERMS_OF_SERVICE_VERSION,
+    NEXT_PUBLIC_TASTE_PROFILE_AGREEMENT_VERSION: '2026-10-21',
+    NEXT_PUBLIC_VALUE_FOR_VALUE_AGREEMENT_VERSION: '2026-12-18',
+    NEXT_PUBLIC_BOOST_LIGHTNING_ENABLED: '1',
+    NEXT_PUBLIC_BOOST_PAYPAL_ENABLED: '1',
+    NEXT_PUBLIC_BOOST_PATREON_ENABLED: '1',
+    NEXT_PUBLIC_BOOST_BUYMEACOFFEE_ENABLED: '1',
+    NEXT_PUBLIC_LOCAL_BOOST_SKIP_PAYMENT: '',
+    NEXT_PUBLIC_STATS_TRACK_EVENT_RETENTION_DAYS: '90',
+    NEXT_PUBLIC_FEATURES_SUPPORTED_LOCALES: 'all-available',
+    NEXT_PUBLIC_FEATURES_DEFAULT_LOCALE: 'en-US',
+    NEXT_PUBLIC_SUPPORTED_THEMES: 'all-available',
+    NEXT_PUBLIC_DEFAULT_THEME: 'dark',
+    NEXT_PUBLIC_SERVER_ENV: 'local',
+    NEXT_PUBLIC_WEBPUSH_VAPID_PUBLIC_KEY: E2E_WEBPUSH_VAPID_PUBLIC_KEY,
+    NEXT_PUBLIC_IMAGE_PROXY_ENABLED: 'false',
+    NEXT_PUBLIC_NEXT_IMAGE_OPTIMIZATION_ENABLED: 'false',
+    NEXT_PUBLIC_PROXY_RESPONSE_CACHE_MAX_AGE_SECONDS: '86400',
+  };
 };
 
 function buildCustomThemesProfileEnv(
@@ -120,7 +130,7 @@ function buildE2eCatalogEnv(catalog: E2eCatalogEnvOptions | undefined): Record<s
 
 function buildE2eWebNextPublicEnv(options?: E2eWebSidecarEnvOptions): Record<string, string> {
   return {
-    ...WEB_E2E_NEXT_PUBLIC_ENV_BASE,
+    ...getWebE2eNextPublicEnvBase(),
     ...buildCustomThemesProfileEnv(options?.customThemesProfile),
     NEXT_PUBLIC_COOKIE_CONSENT_BANNER_ENABLED:
       options?.cookieConsentBannerEnabled === true ? 'true' : '',
@@ -161,13 +171,14 @@ export function buildE2eWebApiEnvPrefix(options?: E2eWebSidecarEnvOptions): stri
  * Env prefix for the web sidecar in E2E mode.
  */
 export function buildE2eWebSidecarEnvPrefix(options?: E2eWebSidecarEnvOptions): string {
+  const { apiPort, sidecarPort } = getE2eWebPorts();
   const integrationsEnv =
     options?.cloudflareWebAnalyticsEnabled === true
       ? WEB_E2E_INTEGRATIONS_ENV_ENABLED
       : WEB_E2E_INTEGRATIONS_ENV_DISABLED;
   return [
-    `PORT=4031`,
-    `API_URL=http://localhost:4030`,
+    `PORT=${sidecarPort}`,
+    `API_URL=http://localhost:${apiPort}`,
     integrationsEnv,
     toShellEnvPrefix(buildE2eWebNextPublicEnv(options)),
     toShellEnvPrefix(PODVERSE_STARTUP_VALIDATION_SILENT_ENV),
@@ -178,11 +189,12 @@ export function buildE2eWebSidecarEnvPrefix(options?: E2eWebSidecarEnvOptions): 
  * Env record for the web app build and start in E2E mode (production Next.js build).
  */
 export function buildE2eWebAppEnv(options?: E2eWebSidecarEnvOptions): Record<string, string> {
+  const { sidecarPort, webPort } = getE2eWebPorts();
   return {
     NODE_ENV: 'production',
     ALLOW_LOCALHOST_PROXY: 'true',
-    PORT: '4032',
-    RUNTIME_CONFIG_URL: 'http://localhost:4031',
+    PORT: webPort,
+    RUNTIME_CONFIG_URL: `http://localhost:${sidecarPort}`,
     NODE_OPTIONS: '--disable-warning=DEP0060',
     ...PODVERSE_WEB_E2E_OBSERVABILITY_ENV,
     ...buildE2eWebNextPublicEnv(options),

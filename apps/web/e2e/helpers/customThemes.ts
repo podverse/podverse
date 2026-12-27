@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
 import { withCookieWriteIntent } from './cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './e2eUrls';
 
 export const E2E_CUSTOM_THEMES_MINIMAL_URL =
   'http://localhost:2111/themes/custom-themes.minimal.json';
@@ -27,7 +28,7 @@ export const CUSTOM_MIDNIGHT_OCEAN_BACKGROUND_PRIMARY_HEX = '#070b14';
 /** From custom-themes.multi.json (custom_sunrise_sand) */
 export const CUSTOM_SUNRISE_SAND_BACKGROUND_PRIMARY_HEX = '#fff6ec';
 
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
 
 export async function loginE2eUser(page: Page): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {

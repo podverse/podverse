@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { waitForAudioReadyAtLeast } from './helpers/mediaPlayerAssertions';
 import {
   E2E_EMBED_VIDEO_ITEM_ID_TEXT,
@@ -14,7 +15,7 @@ import {
   EMBED_SAMPLE_EPISODE_VIDEO_TITLE,
 } from './helpers/seedConstants';
 
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
 const LOGIN_EMAIL = 'e2e-user@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';
 const DESKTOP_VIEWPORT = { width: 1200, height: 900 };
@@ -30,7 +31,7 @@ async function loginSeedUser(page: Page): Promise<void> {
 /** Puts a podcast episode at now-playing so the player bar restores before this page starts playback. */
 async function promoteSeededPodcastNowPlaying(page: Page): Promise<void> {
   const response = await page.request.post(
-    `http://localhost:4030/api/v2/queue/${E2E_PODCAST_QUEUE_ID_TEXT}/item/${E2E_PODCAST_ITEM_RESUME_P_POS_ID_TEXT}/now-playing`,
+    `${E2E_API_V2_BASE_URL}/queue/${E2E_PODCAST_QUEUE_ID_TEXT}/item/${E2E_PODCAST_ITEM_RESUME_P_POS_ID_TEXT}/now-playing`,
     {
       headers: withCookieWriteIntent(),
       data: {

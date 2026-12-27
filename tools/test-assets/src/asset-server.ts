@@ -24,7 +24,7 @@ import { BASIC_AUTH_FEED_FILENAME } from './generate-feed-constants.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const ASSET_PORT = 2111;
+const ASSET_PORT = Number(process.env.TEST_ASSETS_PORT ?? process.env.ASSET_PORT ?? '2111');
 /** Bind address (default localhost). Set to 0.0.0.0 when running in Docker so other containers can reach the server. */
 const BIND_ADDRESS = process.env.BIND_ADDRESS ?? 'localhost';
 
