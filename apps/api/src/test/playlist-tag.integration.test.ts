@@ -77,8 +77,14 @@ describe('playlist tag storage (real database)', () => {
   const unlistedIdText = `pltgu${idSuffix}`;
   const overflowIdText = `pltgo${idSuffix}`;
   const wideIdText = `pltgw${idSuffix}`;
+  const curryTag = `adam${idSuffix} curry`;
+  const podcastingTag = `podcast${idSuffix}-2.0`;
+  const privateTag = `adam${idSuffix} private`;
+  const unlistedTag = `adam${idSuffix} unlisted`;
+  const tagSearchPrefix = `adam${idSuffix}`;
   const playlistIds: number[] = [];
   const accountIds: number[] = [];
+  let ownerAccountId: number | undefined;
 
   const query = async (sql: string, params: unknown[] = []): Promise<unknown> => {
     if (!manager) {
@@ -183,6 +189,7 @@ describe('playlist tag storage (real database)', () => {
       throw new Error('Failed to load the playlist tag account');
     }
     accountIds.push(account.id);
+    ownerAccountId = account.id;
     await query(`UPDATE account SET sharable_status_id = $2 WHERE id = $1`, [
       account.id,
       SharableStatusEnum.Public,
@@ -219,8 +226,8 @@ describe('playlist tag storage (real database)', () => {
     };
 
     tags = new PlaylistTagService();
-    await tags.replaceForPlaylist(seeded.privateOnly, ['adam private']);
-    await tags.replaceForPlaylist(seeded.unlisted, ['adam unlisted']);
+    await tags.replaceForPlaylist(seeded.privateOnly, [privateTag]);
+    await tags.replaceForPlaylist(seeded.unlisted, [unlistedTag]);
   }, 120000);
 
   afterAll(async () => {
@@ -243,37 +250,37 @@ describe('playlist tag storage (real database)', () => {
   it('stores folded names in the owner order and drops a repeated name', async () => {
     const playlists = requireSeeded();
     await requireTags().replaceForPlaylist(playlists.publicA, [
-      '  Adam Curry ',
-      'adam curry',
-      'Podcasting-2.0',
+      `  ADAM${idSuffix} CURRY `,
+      `adam${idSuffix} curry`,
+      `Podcast${idSuffix}-2.0`,
     ]);
 
     const loaded = await requireTags().loadTagNamesByPlaylistIdText([
       publicAIdText,
       `miss${idSuffix}`,
     ]);
-    expect(loaded.get(publicAIdText)).toEqual(['adam curry', 'podcasting-2.0']);
+    expect(loaded.get(publicAIdText)).toEqual([curryTag, podcastingTag]);
     expect(loaded.has(`miss${idSuffix}`)).toBe(false);
-    expect(await catalogCount('adam curry')).toBe(1);
-    expect(await catalogCount('podcasting-2.0')).toBe(1);
+    expect(await catalogCount(curryTag)).toBe(1);
+    expect(await catalogCount(podcastingTag)).toBe(1);
   });
 
   it('reuses the catalog row when another playlist saves the same folded name', async () => {
     const playlists = requireSeeded();
-    await requireTags().replaceForPlaylist(playlists.publicB, ['ADAM CURRY']);
+    await requireTags().replaceForPlaylist(playlists.publicB, [`ADAM${idSuffix} CURRY`]);
 
-    const firstId = await tagIdFor(playlists.publicA, 'adam curry');
-    const secondId = await tagIdFor(playlists.publicB, 'adam curry');
+    const firstId = await tagIdFor(playlists.publicA, curryTag);
+    const secondId = await tagIdFor(playlists.publicB, curryTag);
     expect(secondId).toBe(firstId);
-    expect(await catalogCount('adam curry')).toBe(1);
+    expect(await catalogCount(curryTag)).toBe(1);
   });
 
   it('searches folded names on public and unlisted playlists only', async () => {
-    const found = await requireTags().searchVisiblePrefix('adam');
-    expect(found).toEqual(['adam curry', 'adam unlisted']);
-    expect(await requireTags().searchVisiblePrefix('ADAM')).toEqual([
-      'adam curry',
-      'adam unlisted',
+    const found = await requireTags().searchVisiblePrefix(tagSearchPrefix);
+    expect(found).toEqual([curryTag, unlistedTag]);
+    expect(await requireTags().searchVisiblePrefix(tagSearchPrefix.toUpperCase())).toEqual([
+      curryTag,
+      unlistedTag,
     ]);
   });
 
@@ -283,18 +290,21 @@ describe('playlist tag storage (real database)', () => {
 
     const loaded = await requireTags().loadTagNamesByPlaylistIdText([publicAIdText]);
     expect(loaded.has(publicAIdText)).toBe(false);
-    expect(await catalogCount('podcasting-2.0')).toBe(0);
-    expect(await catalogCount('adam curry')).toBe(1);
-    expect(await tagIdFor(playlists.publicB, 'adam curry')).toBeGreaterThan(0);
+    expect(await catalogCount(podcastingTag)).toBe(0);
+    expect(await catalogCount(curryTag)).toBe(1);
+    expect(await tagIdFor(playlists.publicB, curryTag)).toBeGreaterThan(0);
   });
 
-  it('removes the catalog row when the last playlist that uses it is deleted', async () => {
-    const playlists = requireSeeded();
-    await query(`DELETE FROM playlist WHERE id = $1`, [playlists.publicB]);
+  it('removes the catalog row when the delete flow removes the last playlist using it', async () => {
+    if (ownerAccountId === undefined) {
+      throw new Error('Owner account required');
+    }
+    const { PlaylistService } = await import('@podverse/orm');
+    await new PlaylistService().delete(ownerAccountId, publicBIdText);
 
-    expect(await catalogCount('adam curry')).toBe(0);
-    expect(await catalogCount('adam private')).toBe(1);
-    expect(await catalogCount('adam unlisted')).toBe(1);
+    expect(await catalogCount(curryTag)).toBe(0);
+    expect(await catalogCount(privateTag)).toBe(1);
+    expect(await catalogCount(unlistedTag)).toBe(1);
   });
 
   it('rejects a sixth tag and writes nothing when no limit is passed', async () => {
