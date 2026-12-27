@@ -16,6 +16,8 @@ import {
   fetchActiveCloudWorkflowRuns,
   fetchDeviceCloudArtifacts,
   loadDeviceCloudManifest,
+  mobileShardJobName,
+  parseShardSpec,
   parseTimeoutEnvFile,
   parseTimeoutOverrides,
   pollBuild,
@@ -24,6 +26,7 @@ import {
   resolveMobileTarget,
   runCli,
   runDeviceCloud,
+  selectShard,
   validateDeviceCloudManifest,
   validateFlowSelection,
   validateSpecSelection,
@@ -149,6 +152,32 @@ test('discovers and validates mobile flow selections and enforce caps', () => {
       }),
     /cap is/
   );
+});
+
+test('parses and applies disjoint balanced mobile shards', () => {
+  assert.deepEqual(parseShardSpec('1/2'), { index: 1, total: 2 });
+  assert.deepEqual(parseShardSpec('2/2'), { index: 2, total: 2 });
+  assert.equal(parseShardSpec(undefined), null);
+  assert.throws(() => parseShardSpec('0/2'), /positive integers/);
+  assert.throws(() => parseShardSpec('3/2'), /exceeds total/);
+  assert.throws(() => parseShardSpec('one/two'), /positive integers/);
+
+  const flows = ['a.yaml', 'b.yaml', 'c.yaml', 'd.yaml', 'e.yaml'];
+  const one = selectShard(flows, parseShardSpec('1/2'));
+  const two = selectShard(flows, parseShardSpec('2/2'));
+  assert.deepEqual(one, ['a.yaml', 'c.yaml', 'e.yaml']);
+  assert.deepEqual(two, ['b.yaml', 'd.yaml']);
+  assert.deepEqual([...one, ...two].sort(), [...flows].sort());
+  assert.equal(new Set([...one, ...two]).size, flows.length);
+  assert.deepEqual(selectShard(flows, parseShardSpec('1/1')), flows);
+  assert.deepEqual(selectShard(flows, null), flows);
+});
+
+test('mobile shard jobs use unique manifest and artifact names', () => {
+  assert.equal(mobileShardJobName('ios', null), 'mobile-ios');
+  assert.equal(mobileShardJobName('ios', parseShardSpec('1/1')), 'mobile-ios');
+  assert.equal(mobileShardJobName('ios', parseShardSpec('1/2')), 'mobile-ios-shard-1');
+  assert.equal(mobileShardJobName('android', parseShardSpec('2/2')), 'mobile-android-shard-2');
 });
 
 test('validates web/management-web spec selections against suite roots and caps', (t) => {
@@ -576,7 +605,15 @@ test('writes report fragments accepted by the shared report normalizer', (t) => 
     ],
   });
   const { manifest, failuresDocument } = writeDeviceCloudOutputs(outDir, result);
+  assert.equal(manifest.job, 'mobile-ios');
   assert.equal(manifest.fragments[0].path, 'reports/mobile/failures.json');
+
+  const shardOutDir = tempDir(t, 'device-cloud-shard-');
+  const shardManifest = writeDeviceCloudOutputs(shardOutDir, result, {
+    shard: parseShardSpec('2/2'),
+  }).manifest;
+  assert.equal(shardManifest.job, 'mobile-ios-shard-2');
+  assert.equal(shardManifest.fragments[0].suiteId, 'mobile-ios');
   assert.equal(failuresDocument.slots['ios-phone'].failed[0].flow, 'hello-world');
   assert.ok(fs.existsSync(path.join(outDir, 'reports/mobile/index.html')));
   assert.ok(fs.existsSync(path.join(outDir, 'device-cloud-result.json')));
@@ -1158,6 +1195,54 @@ test('CLI plan validates selections without network calls and rejects unknown op
   assert.deepEqual(parsed.flows, ['hello-world.yaml']);
   assert.equal(parsed.deviceRef, 'ios-standard');
   assert.equal(parsed.providerCallsDuringPlan, 0);
+
+  const allFlows = discoverMobileFlows({ root: REPO_ROOT, manifest: MANIFEST });
+  const firstShard = JSON.parse(
+    (
+      await runCli([
+        'plan',
+        '--manifest',
+        MANIFEST_PATH,
+        '--platform',
+        'ios',
+        '--all-flows',
+        '--shard',
+        '1/2',
+      ])
+    ).output
+  );
+  const secondShard = JSON.parse(
+    (
+      await runCli([
+        'plan',
+        '--manifest',
+        MANIFEST_PATH,
+        '--platform',
+        'ios',
+        '--all-flows',
+        '--shard',
+        '2/2',
+      ])
+    ).output
+  );
+  assert.deepEqual(firstShard.shard, { index: 1, total: 2 });
+  assert.deepEqual(secondShard.shard, { index: 2, total: 2 });
+  assert.equal(firstShard.flows.length + secondShard.flows.length, allFlows.length);
+  assert.equal(new Set([...firstShard.flows, ...secondShard.flows]).size, allFlows.length);
+  await assert.rejects(
+    () =>
+      runCli([
+        'plan',
+        '--manifest',
+        MANIFEST_PATH,
+        '--platform',
+        'ios',
+        '--all-flows',
+        '--shard',
+        '3/2',
+      ]),
+    /exceeds total/
+  );
 
   const webPlan = await runCli([
     'plan',

@@ -42,6 +42,7 @@ const ARTIFACT_FILES = {
   crashLogs: { fileName: 'crash-logs.json', optional: true },
 };
 export const ARTIFACT_MODES = ['failures-only', 'all'];
+export const SHARD_SPEC_PATTERN = /^([1-9]\d*)\/([1-9]\d*)$/;
 export const DEFAULT_ARTIFACT_MODE = 'failures-only';
 export const DEFAULT_ARTIFACT_DOWNLOAD_CONCURRENCY = 6;
 const FAILURES_ONLY_SKIPPED_ARTIFACTS = new Set([
@@ -58,6 +59,39 @@ export class DeviceCloudError extends Error {
     super(message);
     this.name = 'DeviceCloudError';
   }
+}
+
+export function parseShardSpec(value) {
+  const text = asText(value);
+  if (text === null) return null;
+  const match = SHARD_SPEC_PATTERN.exec(text);
+  if (!match) {
+    throw new DeviceCloudError('--shard must use <index>/<total> with positive integers.');
+  }
+  const index = Number(match[1]);
+  const total = Number(match[2]);
+  if (index > total) {
+    throw new DeviceCloudError(`--shard index ${index} exceeds total ${total}.`);
+  }
+  return { index, total };
+}
+
+/** Split a deterministic ordered selection into disjoint, balanced shards. */
+export function selectShard(items, shard = null) {
+  if (!Array.isArray(items)) {
+    throw new DeviceCloudError('Shard selection requires an array.');
+  }
+  if (shard === null || shard === undefined || shard.total === 1) {
+    return [...items];
+  }
+  return items.filter((_, index) => index % shard.total === shard.index - 1);
+}
+
+export function mobileShardJobName(platform, shard = null) {
+  if (shard === null || shard === undefined || shard.total === 1) {
+    return `mobile-${platform}`;
+  }
+  return `mobile-${platform}-shard-${shard.index}`;
 }
 
 function isPlainObject(value) {
@@ -1224,7 +1258,7 @@ ${failureList ? `<h2>Failures</h2><ul>${failureList}</ul>` : ''}
 `;
 }
 
-export function writeDeviceCloudOutputs(outputDir, result) {
+export function writeDeviceCloudOutputs(outputDir, result, { shard = null } = {}) {
   const resolved = path.resolve(outputDir);
   const reportDir = path.join(resolved, 'reports', 'mobile');
   fs.mkdirSync(reportDir, { recursive: true });
@@ -1245,7 +1279,7 @@ export function writeDeviceCloudOutputs(outputDir, result) {
     'utf8'
   );
   const manifest = {
-    job: `mobile-${result.platform}`,
+    job: mobileShardJobName(result.platform, shard),
     platform: result.platform,
     provider: result.provider,
     fragments: [
@@ -1292,6 +1326,7 @@ export async function runDeviceCloud({
   timeoutMs = DEFAULT_RUN_TIMEOUT_MS,
   skipArtifacts = false,
   artifactMode = DEFAULT_ARTIFACT_MODE,
+  shard = null,
   sleep = defaultSleep,
   now = () => Date.now(),
   signal = null,
@@ -1414,7 +1449,7 @@ export async function runDeviceCloud({
       startedAt,
       finishedAt: new Date(now()).toISOString(),
     });
-    writeDeviceCloudOutputs(outputDir, result);
+    writeDeviceCloudOutputs(outputDir, result, { shard });
     return { exitCode: result.status === 'passed' ? 0 : 1, result };
   } catch (error) {
     if (buildId) {
@@ -1447,7 +1482,7 @@ export async function runDeviceCloud({
       startedAt,
       finishedAt: new Date(now()).toISOString(),
     });
-    if (outputDir) writeDeviceCloudOutputs(outputDir, result);
+    if (outputDir) writeDeviceCloudOutputs(outputDir, result, { shard });
     return { exitCode: 1, result, error };
   } finally {
     if (tunnel) {
@@ -1601,11 +1636,13 @@ function planDeviceCloud(args) {
       '--browser-ref',
       '--provider',
       '--root',
+      '--shard',
     ]),
     repeatable: new Set(['--flow', '--spec', '--selector']),
     booleans: new Set(['--all-flows', '--help']),
   });
   if (options['--help']) return { exitCode: 0, output: PLAN_USAGE };
+  const shard = parseShardSpec(options['--shard']);
   const manifestPath = resolveManifestPath(options['--manifest']);
   const manifest = loadDeviceCloudManifest(manifestPath);
   const root = resolveRoot(options['--root']);
@@ -1621,9 +1658,10 @@ function planDeviceCloud(args) {
     if (specTokens.length > 0) {
       throw new DeviceCloudError('Use --flow for mobile selections, not --spec.');
     }
-    const flows = options['--all-flows']
+    const selectedFlows = options['--all-flows']
       ? discoverMobileFlows({ root, manifest })
       : validateFlowSelection({ flows: flowTokens, root, manifest, enforceCaps: true });
+    const flows = selectShard(selectedFlows, shard);
     if (flows.length === 0) {
       throw new DeviceCloudError('No mobile flows were selected.');
     }
@@ -1635,6 +1673,7 @@ function planDeviceCloud(args) {
       deviceRef: target.deviceRef,
       device: target.device,
       tunnelHost: target.providerEntry.tunnelHost ?? null,
+      shard,
       flows,
       capabilities: target.capabilities,
       caps: manifest.caps,
@@ -1706,6 +1745,7 @@ async function runMobileDeviceCloud(args) {
       '--availability-wait-ms',
       '--availability-poll-ms',
       '--artifact-mode',
+      '--shard',
     ]),
     repeatable: new Set(['--flow', '--spec', '--selector', '--timeout']),
     booleans: new Set([
@@ -1717,6 +1757,7 @@ async function runMobileDeviceCloud(args) {
     ]),
   });
   if (options['--help']) return { exitCode: 0, output: RUN_USAGE };
+  const shard = parseShardSpec(options['--shard']);
   const artifactMode = normalizeArtifactMode(options['--artifact-mode'], '--artifact-mode');
   const manifestPath = resolveManifestPath(options['--manifest']);
   const manifest = loadDeviceCloudManifest(manifestPath);
@@ -1735,7 +1776,7 @@ async function runMobileDeviceCloud(args) {
   if (specTokens.length > 0) {
     throw new DeviceCloudError('Use --flow for mobile selections, not --spec.');
   }
-  const flows = options['--all-flows']
+  const selectedFlows = options['--all-flows']
     ? discoverMobileFlows({ root, manifest })
     : validateFlowSelection({
         flows: flowTokens,
@@ -1743,6 +1784,7 @@ async function runMobileDeviceCloud(args) {
         manifest,
         enforceCaps: Boolean(options['--enforce-caps']),
       });
+  const flows = selectShard(selectedFlows, shard);
   if (flows.length === 0) throw new DeviceCloudError('No mobile flows were selected.');
   if (!options['--output-dir']) throw new DeviceCloudError('--output-dir is required for run.');
   const timeoutFile = options['--timeout-file']
@@ -1814,6 +1856,7 @@ async function runMobileDeviceCloud(args) {
       ),
       skipArtifacts: Boolean(options['--skip-artifacts']),
       artifactMode,
+      shard,
       signal: controller.signal,
     });
     return {
@@ -2019,6 +2062,7 @@ Options:
   --spec <path>           Spec path or basename (repeatable; web/management-web)
   --selector <value>      Generic selector alias for --flow/--spec (repeatable)
   --all-flows             Use all non-excluded mobile flows (still cap-checked by plan)
+  --shard <index>/<total> Run only one disjoint slice of the selected flows
   --root <dir>            Repository root (default cwd)
 `;
 
@@ -2035,6 +2079,7 @@ Options:
   --flow <id>             Flow id/filename (repeatable)
   --selector <id>         Generic selector alias for --flow (repeatable)
   --all-flows             Use all non-excluded mobile flows
+  --shard <index>/<total> Run only one disjoint slice of the selected flows
   --root <dir>            Repository root (default cwd)
   --app-url <bs://...>    Existing provider app reference
   --app-file <path>       App binary to upload

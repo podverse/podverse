@@ -12,6 +12,18 @@ if [[ "$PLATFORM" != "ios" && "$PLATFORM" != "android" ]]; then
   echo "Usage: NIGHTLY_PLATFORM=ios|android bash scripts/ci/run-nightly-mobile-cloud.sh" >&2
   exit 2
 fi
+SHARD_SPEC="${NIGHTLY_MOBILE_SHARD:-1/1}"
+if [[ ! "$SHARD_SPEC" =~ ^[1-9][0-9]*/[1-9][0-9]*$ ]]; then
+  echo "NIGHTLY_MOBILE_SHARD must use <index>/<total> with positive integers; got: $SHARD_SPEC" >&2
+  exit 2
+fi
+SHARD_INDEX="${SHARD_SPEC%%/*}"
+SHARD_TOTAL="${SHARD_SPEC##*/}"
+if (( SHARD_INDEX > SHARD_TOTAL )); then
+  echo "NIGHTLY_MOBILE_SHARD index ${SHARD_INDEX} exceeds total ${SHARD_TOTAL}." >&2
+  exit 2
+fi
+SHARD_SLUG="${SHARD_SPEC//\//-}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -36,7 +48,7 @@ case "$BROWSERSTACK_LOCAL_BINARY" in
 esac
 FINGERPRINT="${DEVICE_CLOUD_NATIVE_FINGERPRINT:-}"
 PROJECT="${DEVICE_CLOUD_PROJECT:-podverse-nightly}"
-LOCAL_IDENTIFIER="${DEVICE_CLOUD_LOCAL_IDENTIFIER:-pv-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}-${PLATFORM}}"
+LOCAL_IDENTIFIER="${DEVICE_CLOUD_LOCAL_IDENTIFIER:-pv-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}-${PLATFORM}-${SHARD_SLUG}}"
 TIMEOUT_SLOWEST="${DEVICE_CLOUD_TIMEOUT_SLOWEST:-120000}"
 ARTIFACT_MODE="${DEVICE_CLOUD_ARTIFACT_MODE:-failures-only}"
 EAS_CLI_VERSION="${EAS_CLI_VERSION:-28.5.0}"
@@ -78,12 +90,12 @@ run_eas() {
 
 write_failure_report() {
   local message="$1"
-  node --input-type=module - "$REPO_ROOT" "$PLATFORM" "$ARTIFACT_DIR" "$message" << 'NODE'
+  node --input-type=module - "$REPO_ROOT" "$PLATFORM" "$ARTIFACT_DIR" "$message" "$SHARD_SPEC" << 'NODE'
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [root, platform, outDir, message] = process.argv.slice(2);
+const [root, platform, outDir, message, shardSpec] = process.argv.slice(2);
 const moduleUrl = pathToFileURL(path.join(root, 'scripts/ci/device-cloud.mjs')).href;
 const mod = await import(moduleUrl);
 const manifest = JSON.parse(
@@ -98,7 +110,7 @@ const result = mod.createNormalizedRunResult({
   errorMessage: message,
   finishedAt: new Date().toISOString(),
 });
-mod.writeDeviceCloudOutputs(outDir, result);
+mod.writeDeviceCloudOutputs(outDir, result, { shard: mod.parseShardSpec(shardSpec) });
 NODE
 }
 
@@ -292,6 +304,7 @@ run_device_cloud() {
     --tunnel-binary "$BROWSERSTACK_LOCAL_BINARY" --project "$PROJECT" \
     --artifact-mode "$ARTIFACT_MODE" \
     --timeout "TIMEOUT_SLOWEST=${TIMEOUT_SLOWEST}" \
+    --shard "$SHARD_SPEC" \
     --output-dir "$ARTIFACT_DIR" --poll-interval-ms "${DEVICE_CLOUD_POLL_INTERVAL_MS:-15000}" \
     --timeout-ms "${DEVICE_CLOUD_RUN_TIMEOUT_MS:-14400000}" || rc=$?
   if [[ "$rc" -ne 0 ]]; then
