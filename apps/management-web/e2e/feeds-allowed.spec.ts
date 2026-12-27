@@ -97,13 +97,16 @@ test.describe('Management-web allowed feeds', () => {
     await page.getByRole('button', { name: 'Search' }).click();
     await expect(page.getByText('Directory Show')).toBeVisible();
     await page.getByRole('button', { name: 'Add' }).click();
-    await expect(page.getByRole('cell', { name: 'Management' })).toBeVisible();
+    const allowlistTable = page
+      .getByRole('table')
+      .filter({ has: page.getByRole('columnheader', { name: 'Source', exact: true }) });
+    await expect(allowlistTable.getByRole('cell', { name: 'Management' })).toBeVisible();
 
     await capturePageLoad(
       page,
       testInfo,
       'Allowed Feeds shows the directory hit after it is added.',
-      page.getByRole('cell', { name: 'Directory Show' })
+      allowlistTable.getByRole('cell', { name: 'Directory Show', exact: true })
     );
   });
 });
