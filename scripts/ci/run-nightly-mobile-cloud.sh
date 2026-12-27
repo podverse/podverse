@@ -38,6 +38,7 @@ FINGERPRINT="${DEVICE_CLOUD_NATIVE_FINGERPRINT:-}"
 PROJECT="${DEVICE_CLOUD_PROJECT:-podverse-nightly}"
 LOCAL_IDENTIFIER="${DEVICE_CLOUD_LOCAL_IDENTIFIER:-pv-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}-${PLATFORM}}"
 TIMEOUT_SLOWEST="${DEVICE_CLOUD_TIMEOUT_SLOWEST:-120000}"
+ARTIFACT_MODE="${DEVICE_CLOUD_ARTIFACT_MODE:-failures-only}"
 EAS_CLI_VERSION="${EAS_CLI_VERSION:-28.5.0}"
 export EAS_CLI_VERSION
 export CI="${CI:-true}"
@@ -317,6 +318,7 @@ run_device_cloud() {
     "${app_args[@]}" "${flow_args[@]}" \
     --local true --local-identifier "$LOCAL_IDENTIFIER" \
     --tunnel-binary "$BROWSERSTACK_LOCAL_BINARY" --project "$PROJECT" \
+    --artifact-mode "$ARTIFACT_MODE" \
     --timeout "TIMEOUT_SLOWEST=${TIMEOUT_SLOWEST}" \
     --output-dir "$ARTIFACT_DIR" --poll-interval-ms "${DEVICE_CLOUD_POLL_INTERVAL_MS:-15000}" \
     --heartbeat-interval-ms "${DEVICE_CLOUD_HEARTBEAT_INTERVAL_MS:-60000}" \

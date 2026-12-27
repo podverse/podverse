@@ -105,7 +105,7 @@ Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
    cannot both pass. If another CI cloud run is active, the job writes `cloud-busy` to the job
    summary and skips the cloud mobile matrix with zero BrowserStack calls. A busy check failure
    fails closed rather than starting the provider.
-6. **`mobile-cloud`** matrix (`mobile-cloud-ios`, `mobile-cloud-android`, one at a time) — runs
+6. **`mobile-cloud`** matrix (`mobile-cloud-ios`, `mobile-cloud-android`, up to two concurrently) — runs
    on GitHub-hosted `ubuntu-latest` in the `nightly-e2e` environment when
    `PODVERSE_MOBILE_E2E_CLOUD_ENABLED == 'true'` and the mobile change gate says mobile-relevant
    paths changed since the last mobile run. `scripts/ci/run-nightly-mobile-cloud.sh` resolves the
@@ -236,10 +236,10 @@ an EAS build and never silently tests stale native code.
   fails fast as `cloud-busy` (nightly) or updates the sticky PR comment (plan 08b) without
   starting a stack or calling BrowserStack. The repository-wide `podverse-ci-device-cloud`
   concurrency group closes the simultaneous-trigger race.
-- One platform at a time (`max-parallel: 1`) uses at most one BrowserStack parallel, reserving
-  slots for local opt-in runs. Local `device-cloud.mjs run --local-opt-in` checks the provider
-  plan before uploading and waits/retries up to 150 seconds before failing clearly if parallels
-  are busy.
+- iOS and Android run concurrently (`max-parallel: 2`) using at most two of the confirmed
+  five BrowserStack parallels, reserving slots for local opt-in runs. Local
+  `device-cloud.mjs run --local-opt-in` checks the provider plan before uploading and
+  waits/retries up to 150 seconds before failing clearly if parallels are busy.
 - Scheduled runs call BrowserStack only after the plan 04 mobile change gate selects mobile;
   unchanged, docs-only, and web-only nights make zero provider calls. Manual dispatch remains
   the explicit override and may target any ref.

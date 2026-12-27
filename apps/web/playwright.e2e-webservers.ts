@@ -17,12 +17,19 @@ export type BuildE2eWebServersOptions = E2eWebSidecarEnvOptions & {
 };
 
 export function buildE2eWebServers(options?: BuildE2eWebServersOptions) {
+  const skipBuild = process.env.E2E_SKIP_BUILD === '1';
   const sidecarEnvPrefix = buildE2eWebSidecarEnvPrefix(options);
   const apiEnvPrefix = buildE2eWebApiEnvPrefix(options);
   const appEnvPrefix = buildE2eWebAppEnvPrefix(options);
+  const buildPrefix = (workspace: string): string =>
+    skipBuild ? '' : `npm run build -w ${workspace} && `;
+  const requireDist = (workspaceDir: string, workspace: string): string =>
+    skipBuild
+      ? `test -d ${workspaceDir}/dist || { echo "E2E_SKIP_BUILD=1 requires existing ${workspaceDir}/dist for ${workspace}; run the prebuild first." >&2; exit 1; }; `
+      : '';
 
   const apiServer = {
-    command: `npm run build -w @podverse/helpers-config && npm run build -w @podverse/api && ${apiEnvPrefix} npm run start -w @podverse/api`,
+    command: `${requireDist('packages/helpers-config', '@podverse/helpers-config')}${requireDist('apps/api', '@podverse/api')}${buildPrefix('@podverse/helpers-config')}${buildPrefix('@podverse/api')}${apiEnvPrefix} npm run start -w @podverse/api`,
     port: 4030,
     cwd: '../..',
     timeout: 420_000,
@@ -30,7 +37,7 @@ export function buildE2eWebServers(options?: BuildE2eWebServersOptions) {
   };
 
   const sidecarServer = {
-    command: `npm run build -w @podverse/web-sidecar && ${sidecarEnvPrefix} node apps/web/sidecar/dist/server.js`,
+    command: `${requireDist('apps/web/sidecar', '@podverse/web-sidecar')}${buildPrefix('@podverse/web-sidecar')}${sidecarEnvPrefix} node apps/web/sidecar/dist/server.js`,
     port: 4031,
     cwd: '../..',
     timeout: 420_000,

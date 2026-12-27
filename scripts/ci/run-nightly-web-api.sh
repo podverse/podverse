@@ -411,6 +411,41 @@ read_spec_order() {
   fi
 }
 
+read_web_e2e_build_env_prefix() {
+  node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --input-type=module -e '
+    import { buildE2eWebAppEnvPrefix } from "./apps/web/playwright.e2e-server-env.ts";
+    process.stdout.write(buildE2eWebAppEnvPrefix());
+  '
+}
+
+read_management_web_e2e_build_env_prefix() {
+  node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --input-type=module -e '
+    import { MANAGEMENT_WEB_ENV_FOR_PLAYWRIGHT } from "./apps/management-web/playwright.management-api-env.ts";
+    process.stdout.write(MANAGEMENT_WEB_ENV_FOR_PLAYWRIGHT);
+  '
+}
+
+# Build the API, sidecar, and standalone Next apps once before Playwright variants.
+# Variants then start with E2E_SKIP_BUILD=1 and their own runtime env vars.
+prepare_playwright_build() (
+  set -euo pipefail
+  npm run build -w @podverse/helpers-config
+  npm run build -w @podverse/api
+  npm run build -w @podverse/web-sidecar
+  npm run build -w @podverse/management-api
+  npm run build -w @podverse/management-web-sidecar
+
+  local web_build_env_prefix
+  web_build_env_prefix="$(read_web_e2e_build_env_prefix)"
+  eval "$web_build_env_prefix NEXT_PUBLIC_CUSTOM_THEMES_URL= RUNTIME_CONFIG_URL= npm run build -w @podverse/web"
+  npm run postbuild:standalone -w @podverse/web
+
+  local management_web_build_env_prefix
+  management_web_build_env_prefix="$(read_management_web_e2e_build_env_prefix)"
+  eval "$management_web_build_env_prefix NEXT_PUBLIC_CUSTOM_THEMES_URL= RUNTIME_CONFIG_URL= npm run build -w @podverse/management-web"
+  npm run postbuild:standalone -w @podverse/management-web
+)
+
 run_playwright_variant() {
   local suite_id="$1"
   local dir_name="$2"
@@ -422,6 +457,7 @@ run_playwright_variant() {
   stage_banner "Playwright ${suite_id}"
   run_captured "playwright-${suite_id}" \
     env CI="$CI" \
+    E2E_SKIP_BUILD=1 \
     PLAYWRIGHT_HTML_OUTPUT_DIR="$out_dir" \
     E2E_STEP_SCREENSHOTS=true \
     PLAYWRIGHT_HTML_OPEN=never \
@@ -486,7 +522,11 @@ if run_named_step e2e-deps make e2e_deps && run_named_step e2e-seed-initial make
   run_api_tests
   if run_named_step seed-web env EMBED_DEMO_WEB_ORIGIN=http://localhost:4032 node tools/web/seed-e2e.mjs \
     && run_named_step seed-management-web node tools/management-web/seed-e2e.mjs; then
-    run_playwright_suites
+    if run_named_step prebuild-web-api prepare_playwright_build; then
+      run_playwright_suites
+    else
+      write_generic_failure web-api "nightly E2E prebuild" "Prebuilding E2E artifacts failed; see logs/prebuild-web-api.log" "$FRAGMENT_DIR/web-api-prebuild-fallback.json"
+    fi
   else
     write_generic_failure web-api "nightly E2E seed" "E2E seed failed; see logs/seed-web.log and logs/seed-management-web.log" "$FRAGMENT_DIR/web-api-seed-fallback.json"
   fi
