@@ -89,7 +89,7 @@ test.describe('Subscribed podcasts filter', () => {
     await test.step('A term matching nothing reads as no matches, not as no subscriptions', async () => {
       await filterInput(page).fill('nothing matches this');
 
-      await expect(page.getByText('No subscriptions match your filter.')).toBeVisible();
+      await expect(page.getByText('No subscriptions match your search.')).toBeVisible();
       await expect(page.getByText(NO_SUBSCRIPTIONS_TEXT)).toHaveCount(0);
       await expect(resultsCount(page)).toHaveText('Showing 0');
 
