@@ -9,14 +9,18 @@ export default defineConfig({
   testMatch: '**/sign-up-legal-consent.spec.ts',
   fullyParallel: false,
   workers: 1,
-  retries: process.env.CI ? 2 : 0,
+  retries: process.env.CI ? 1 : 0,
   timeout: 30_000,
   reporter: 'list',
   webServer: buildE2eWebServers({
     userSignupEmail: true,
   }),
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:4032',
+    baseURL:
+      process.env.PLAYWRIGHT_BASE_URL ??
+      `http://localhost:${process.env.E2E_WEB_PORT?.trim() || '4032'}`,
+    screenshot: 'only-on-failure',
+    trace: 'retain-on-failure',
   },
   projects: [
     {

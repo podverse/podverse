@@ -1,6 +1,8 @@
 import { fetchWithTimeout } from '@podverse/helpers-backend';
 
-const MAILPIT_MESSAGES_URL = 'http://127.0.0.1:8025/api/v1/messages?limit=50';
+import { E2E_MAILPIT_BASE_URL } from './e2eUrls';
+
+const MAILPIT_MESSAGES_URL = `${E2E_MAILPIT_BASE_URL}/api/v1/messages?limit=50`;
 
 type MailpitAddress = {
   Address?: string;

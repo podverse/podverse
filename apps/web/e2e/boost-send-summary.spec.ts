@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import {
   E2E_BOOST_NODE_CHANNEL_ID_TEXT,
   E2E_BOOST_NODE_RECIPIENT_ADDRESS_B,
@@ -9,7 +10,7 @@ import {
 import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 import { installWeblnStub, type WeblnStubMode } from './helpers/weblnStub';
 
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
 const LOGIN_EMAIL = 'e2e-user@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';
 
@@ -40,10 +41,14 @@ async function openNodeBoost(page: Page, mode: WeblnStubMode): Promise<void> {
   await acceptBoostsAgreement(page);
   await page.goto(`/podcast/${E2E_BOOST_NODE_CHANNEL_ID_TEXT}`);
   await expect(page).toHaveURL(new RegExp(`/podcast/${E2E_BOOST_NODE_CHANNEL_ID_TEXT}`));
-  await page.getByRole('button', { name: 'Boost', exact: true }).click();
+  await page.locator('header').getByRole('button', { name: 'Boost', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Boost' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByTestId('boost-payment-method-balance')).toHaveText('Balance: 1234 sats');
+  // The node fixture splits evenly between two recipients; one sat floors to zero for both.
+  const amount = dialog.getByRole('spinbutton', { name: 'Send to Creator' });
+  await amount.fill('100');
+  await expect(amount).toHaveValue('100');
 }
 
 test.describe('Boost send summary', () => {

@@ -9,12 +9,13 @@ test.describe('Web contact page', () => {
     await page.goto('/contact');
     await expect(page).toHaveURL(/\/contact\/?$/);
 
-    const discord = page.getByRole('link', { name: 'Discord' });
+    const main = page.getByTestId('main-column');
+    const discord = main.getByRole('link', { name: 'Discord' });
     await expect(discord).toBeVisible();
     await expect(discord).toHaveAttribute('href', 'https://discord.example.test');
     await expect(page.getByText('Ask a question or talk with other listeners.')).toBeVisible();
 
-    const matrix = page.getByRole('link', { name: 'Matrix' });
+    const matrix = main.getByRole('link', { name: 'Matrix' });
     await expect(matrix).toBeVisible();
     await expect(matrix).toHaveAttribute('href', 'https://matrix.example.test');
     await expect(

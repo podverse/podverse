@@ -112,7 +112,10 @@ test.describe('Refresh layout jumps', () => {
     await expect(player).toBeVisible();
     const strip = page.getByTestId('media-player-segment-strip-desktop');
     await expect(strip).toBeVisible();
-    await expect(page.getByTestId('media-player-segment-strip-title-desktop')).toHaveText('Intro');
+    // The marquee repeats the title in a hidden measurer; assert on the visible text.
+    await expect(page.getByTestId('media-player-segment-strip-title-desktop')).toContainText(
+      'Intro'
+    );
     await capturePageLoad(
       page,
       testInfo,

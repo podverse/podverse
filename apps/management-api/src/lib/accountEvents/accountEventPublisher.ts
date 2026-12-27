@@ -48,6 +48,7 @@ export function startAccountEventPublisher(): void {
     host: config.keyvaldb.host,
     port: config.keyvaldb.port,
     password: config.keyvaldb.password,
+    db: config.keyvaldb.db ?? 0,
     connectionName: PUBLISHER_CONNECTION_NAME,
     retryStrategy: () => ACCOUNT_EVENT_REDIS_RECONNECT_DELAY_MS,
     enableOfflineQueue: false,

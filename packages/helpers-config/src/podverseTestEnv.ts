@@ -1,7 +1,21 @@
 /**
  * Canonical Podverse test environment for Vitest integration tests and Playwright E2E servers.
- * Ports 5732 (Postgres) and 6679 (Valkey) are Podverse test-only; dev uses 5432/6379.
+ * Shares the repo-local backing infra (Postgres :5432, Valkey :6379, MQ :5684) and isolates
+ * parallel git worktrees via slot-scoped DB names, Valkey DB indices, and host ports.
  */
+
+const envOr = (keys: readonly string[], fallback: string): string => {
+  const proc = typeof process !== 'undefined' ? process.env : undefined;
+  if (proc) {
+    for (const key of keys) {
+      const value = proc[key];
+      if (typeof value === 'string' && value.trim() !== '') {
+        return value.trim();
+      }
+    }
+  }
+  return fallback;
+};
 
 /** Default seconds for most `*_EXPIRATION` keys in test env (1 day). Mobile access stays at 900. */
 export const PODVERSE_TEST_MIN_EXPIRATION = 86400;
@@ -46,25 +60,26 @@ const apiTestEnvBase = (): Record<string, string> => ({
   API_VERSION: '/v2',
   API_RELEASE: 'test-release',
   COOKIE_DOMAIN: 'localhost',
-  DB_HOST: '127.0.0.1',
-  DB_PORT: '5732',
-  DB_APP_NAME: 'podverse_app_test',
+  DB_HOST: envOr(['TEST_DB_HOST'], '127.0.0.1'),
+  DB_PORT: envOr(['TEST_DB_PORT'], '5432'),
+  DB_APP_NAME: envOr(['TEST_DB_NAME'], 'podverse_app_test'),
   DB_APP_READ_USER: 'podverse_app_read',
-  DB_APP_READ_PASSWORD: 'test',
+  DB_APP_READ_PASSWORD: envOr(['TEST_DB_APP_READ_PASSWORD'], 'test'),
   DB_APP_READ_WRITE_USER: 'podverse_app_read_write',
-  DB_APP_READ_WRITE_PASSWORD: 'test',
+  DB_APP_READ_WRITE_PASSWORD: envOr(['TEST_DB_APP_READ_WRITE_PASSWORD'], 'test'),
   WEB_PROTOCOL: 'http',
   WEB_DOMAIN: 'localhost',
   MESSAGE_QUEUE_PROTOCOL: 'tcp',
   MESSAGE_QUEUE_HOST: 'localhost',
-  MESSAGE_QUEUE_USERNAME: 'test',
-  MESSAGE_QUEUE_PASSWORD: 'test',
-  MESSAGE_QUEUE_PORT: '61616',
+  MESSAGE_QUEUE_USERNAME: envOr(['TEST_MQ_USERNAME'], 'test'),
+  MESSAGE_QUEUE_PASSWORD: envOr(['TEST_MQ_PASSWORD'], 'test'),
+  MESSAGE_QUEUE_PORT: envOr(['TEST_MQ_PORT'], '5684'),
   KEYVALDB_HOST: '127.0.0.1',
-  KEYVALDB_PORT: '6679',
+  KEYVALDB_PORT: envOr(['TEST_KEYVALDB_PORT'], '6379'),
+  KEYVALDB_DB: envOr(['TEST_KEYVALDB_DB'], '1'),
   KEYVALDB_CACHE_EXPIRATION: exp,
   MAILER_HOST: 'localhost',
-  MAILER_PORT: '1025',
+  MAILER_PORT: envOr(['MAILER_PORT'], '1025'),
   MAILER_USERNAME: 'test',
   MAILER_PASSWORD: 'test',
   MAILER_FROM: 'test@localhost',
@@ -119,95 +134,103 @@ const apiTestEnvBase = (): Record<string, string> => ({
   CATALOG_PODCAST_INDEX_ID_ALLOWLIST: '',
 });
 
-const apiProfileOverrides: Record<PodverseApiTestEnvProfile, Record<string, string>> = {
-  apiVitest: {
-    SERVER_ENV: 'local',
-    API_PORT: '29999',
-    API_ALLOWED_CORS_ORIGINS: 'http://localhost:3000',
-    KEYVALDB_PASSWORD: 'test',
-    ACCOUNT_SIGNUP_MODE: 'user_signup_email',
-    AUTH_LOGIN_MAX_PER_MINUTE: '100',
-    // POST /account cases in account.test.ts share one IP limiter. The production default
-    // (3 per 10 minutes) 429s the later cases. The dedicated 429 case still walks until the cap.
-    ACCOUNT_CREATE_MAX_PER_10_MINUTES: '30',
-    // The signed-out remote-item resolve 429 case walks to this cap; the production default
-    // (120 per minute) would make that case 121 requests.
-    ACCOUNT_ADD_BY_RSS_REMOTE_ITEM_RESOLVE_ANON_MAX_PER_MINUTE: '10',
-    // Directory match has no 429 case. The cap stays above what the API suite sends from one IP.
-    CHANNEL_ADD_BY_RSS_MATCH_ANON_MAX_PER_MINUTE: '1000',
-    // Legacy podcast lookup has no 429 case. The cap stays above what the API suite sends from one IP.
-    LEGACY_PODCAST_LOOKUP_MAX_PER_MINUTE: '1000',
-    LEGACY_PODCAST_LOOKUP_INSTALL_MAX_PER_MINUTE: '1000',
-    // Episode lookup has no 429 case, so the cap stays above one IP's API-suite calls.
-    LEGACY_EPISODE_LOOKUP_MAX_PER_MINUTE: '1000',
-    LEGACY_EPISODE_LOOKUP_INSTALL_MAX_PER_MINUTE: '1000',
-    API_PUBLIC_BASE_URL: 'http://localhost:29999',
-    PLAYBACK_PRESENCE_LEAVE_GRACE_MS: '5000',
-  },
-  apiWebE2e: {
-    SERVER_ENV: 'local',
-    API_PORT: '4030',
-    // The web app shows this brand from the API public config, over the Next public env.
-    BRAND_NAME: 'PodverseE2E',
-    API_ALLOWED_CORS_ORIGINS: 'http://localhost:4032',
-    KEYVALDB_PASSWORD: 'test',
-    ACCOUNT_SIGNUP_MODE: 'admin_only_email',
-    API_PUBLIC_BASE_URL: 'http://localhost:4030',
-    PODVERSE_STARTUP_VALIDATION_SILENT: '1',
-    // Effectively disable the /auth/login IP limiter for the full web E2E suite: every spec logs
-    // in from the same localhost IP, so the production default (5/min) 429s the whole login-heavy
-    // cluster. Login-429 behavior is covered by auth.test.ts under the apiVitest profile.
-    AUTH_LOGIN_MAX_PER_MINUTE: '100000',
-    // The default of 4 per 10 minutes is what a retry of this spec, or a mobile slot that
-    // changes and restores, would trip. The route's own tests keep the default under apiVitest.
-    ACCOUNT_CHANGE_PASSWORD_MAX_PER_10_MINUTES: '100000',
-    // Every signed-in page load in a fresh browser runs the Add by RSS background refresh, which
-    // first-parses the seeded follows. The default (20/hour per account) 429s later specs.
-    ACCOUNT_ADD_BY_RSS_PARSE_ENQUEUE_MAX_PER_HOUR: '100000',
-    // Same sentinel search / unparsed-feed fixtures as mobile E2E (no live Podcast Index).
-    PODVERSE_E2E_FIXTURES: '1',
-    // Seeded accounts listen in fast bursts across the whole suite. Keep both botted-listener
-    // signals off so no account is flagged out of popularity; API integration tests cover them.
-    STATS_FLAG_TOO_SOON_MINUTES: '0',
-    STATS_FLAG_STORED_CAP_WITHIN_HOURS: '0',
-    PLAYBACK_PRESENCE_LEAVE_GRACE_MS: String(WEB_E2E_PLAYBACK_PRESENCE_LEAVE_GRACE_MS),
-  },
-  apiMobileE2e: {
-    SERVER_ENV: 'local',
-    API_PORT: '4230',
-    API_ALLOWED_CORS_ORIGINS: 'http://localhost:8081,http://localhost:19006,http://127.0.0.1:8081',
-    KEYVALDB_PASSWORD: 'test',
-    ACCOUNT_SIGNUP_MODE: 'admin_only_email',
-    API_PUBLIC_BASE_URL: 'http://localhost:4230',
-    PODVERSE_STARTUP_VALIDATION_SILENT: '1',
-    // Same reason as apiWebE2e: all Maestro flows log in from one host, so keep the login limiter
-    // effectively off (sparse mobile logins only avoided the 5/min default by luck).
-    AUTH_LOGIN_MAX_PER_MINUTE: '100000',
-    // The default of 4 per 10 minutes is what a retry of this spec, or a mobile slot that
-    // changes and restores, would trip. The route's own tests keep the default under apiVitest.
-    ACCOUNT_CHANGE_PASSWORD_MAX_PER_10_MINUTES: '100000',
-    // Multi-flow E2E repeatedly refreshes the seeded account's feeds; keep the enqueue limiter
-    // effectively off so one flow cannot contaminate another through the long-lived API process.
-    ACCOUNT_ADD_BY_RSS_PARSE_ENQUEUE_MAX_PER_HOUR: '100000',
-    // Deterministic Podcast Index search + add-by-RSS parse (no live PI / MQ).
-    PODVERSE_E2E_FIXTURES: '1',
-    // Keep parity with production/default policy. E2E seed now clears OPML hourly
-    // counter state in Valkey, so same-hour reruns remain deterministic at this cap.
-    OPML_IMPORT_MAX_FEEDS_PER_HOUR: '50',
-    // Seeded accounts listen in fast bursts across the whole suite. Keep both botted-listener
-    // signals off so no account is flagged out of popularity; API integration tests cover them.
-    STATS_FLAG_TOO_SOON_MINUTES: '0',
-    STATS_FLAG_STORED_CAP_WITHIN_HOURS: '0',
-    // The product grace: the mobile handoff flow waits it out after relaunch.
-    PLAYBACK_PRESENCE_LEAVE_GRACE_MS: '5000',
-  },
+const getApiProfileOverrides = (): Record<PodverseApiTestEnvProfile, Record<string, string>> => {
+  const vitestApiPort = envOr(['VITEST_API_PORT'], '29999');
+  const e2eWebApiPort = envOr(['E2E_WEB_API_PORT'], '4030');
+  const e2eWebPort = envOr(['E2E_WEB_PORT'], '4032');
+  const e2eMobileApiPort = envOr(['E2E_MOBILE_API_PORT'], '4230');
+  const keyvaldbPassword = envOr(['TEST_KEYVALDB_PASSWORD'], 'test');
+
+  return {
+    apiVitest: {
+      SERVER_ENV: 'local',
+      API_PORT: vitestApiPort,
+      API_ALLOWED_CORS_ORIGINS: `http://localhost:${envOr(['API_PORT'], '3000')}`,
+      KEYVALDB_PASSWORD: keyvaldbPassword,
+      ACCOUNT_SIGNUP_MODE: 'user_signup_email',
+      AUTH_LOGIN_MAX_PER_MINUTE: '100',
+      // POST /account cases in account.test.ts share one IP limiter. The production default
+      // (3 per 10 minutes) 429s the later cases. The dedicated 429 case still walks until the cap.
+      ACCOUNT_CREATE_MAX_PER_10_MINUTES: '30',
+      // The signed-out remote-item resolve 429 case walks to this cap; the production default
+      // (120 per minute) would make that case 121 requests.
+      ACCOUNT_ADD_BY_RSS_REMOTE_ITEM_RESOLVE_ANON_MAX_PER_MINUTE: '10',
+      // Directory match has no 429 case. The cap stays above what the API suite sends from one IP.
+      CHANNEL_ADD_BY_RSS_MATCH_ANON_MAX_PER_MINUTE: '1000',
+      // Legacy podcast lookup has no 429 case. The cap stays above what the API suite sends from one IP.
+      LEGACY_PODCAST_LOOKUP_MAX_PER_MINUTE: '1000',
+      LEGACY_PODCAST_LOOKUP_INSTALL_MAX_PER_MINUTE: '1000',
+      // Episode lookup has no 429 case, so the cap stays above one IP's API-suite calls.
+      LEGACY_EPISODE_LOOKUP_MAX_PER_MINUTE: '1000',
+      LEGACY_EPISODE_LOOKUP_INSTALL_MAX_PER_MINUTE: '1000',
+      API_PUBLIC_BASE_URL: `http://localhost:${vitestApiPort}`,
+      PLAYBACK_PRESENCE_LEAVE_GRACE_MS: '5000',
+    },
+    apiWebE2e: {
+      SERVER_ENV: 'local',
+      API_PORT: e2eWebApiPort,
+      // The web app shows this brand from the API public config, over the Next public env.
+      BRAND_NAME: 'PodverseE2E',
+      API_ALLOWED_CORS_ORIGINS: `http://localhost:${e2eWebPort}`,
+      KEYVALDB_PASSWORD: keyvaldbPassword,
+      ACCOUNT_SIGNUP_MODE: 'admin_only_email',
+      API_PUBLIC_BASE_URL: `http://localhost:${e2eWebApiPort}`,
+      PODVERSE_STARTUP_VALIDATION_SILENT: '1',
+      // Effectively disable the /auth/login IP limiter for the full web E2E suite: every spec logs
+      // in from the same localhost IP, so the production default (5/min) 429s the whole login-heavy
+      // cluster. Login-429 behavior is covered by auth.test.ts under the apiVitest profile.
+      AUTH_LOGIN_MAX_PER_MINUTE: '100000',
+      // The default of 4 per 10 minutes is what a retry of this spec, or a mobile slot that
+      // changes and restores, would trip. The route's own tests keep the default under apiVitest.
+      ACCOUNT_CHANGE_PASSWORD_MAX_PER_10_MINUTES: '100000',
+      // Every signed-in page load in a fresh browser runs the Add by RSS background refresh, which
+      // first-parses the seeded follows. The default (20/hour per account) 429s later specs.
+      ACCOUNT_ADD_BY_RSS_PARSE_ENQUEUE_MAX_PER_HOUR: '100000',
+      // Same sentinel search / unparsed-feed fixtures as mobile E2E (no live Podcast Index).
+      PODVERSE_E2E_FIXTURES: '1',
+      // Seeded accounts listen in fast bursts across the whole suite. Keep both botted-listener
+      // signals off so no account is flagged out of popularity; API integration tests cover them.
+      STATS_FLAG_TOO_SOON_MINUTES: '0',
+      STATS_FLAG_STORED_CAP_WITHIN_HOURS: '0',
+      PLAYBACK_PRESENCE_LEAVE_GRACE_MS: String(WEB_E2E_PLAYBACK_PRESENCE_LEAVE_GRACE_MS),
+    },
+    apiMobileE2e: {
+      SERVER_ENV: 'local',
+      API_PORT: e2eMobileApiPort,
+      API_ALLOWED_CORS_ORIGINS: 'http://localhost:8081,http://localhost:19006,http://127.0.0.1:8081',
+      KEYVALDB_PASSWORD: keyvaldbPassword,
+      ACCOUNT_SIGNUP_MODE: 'admin_only_email',
+      API_PUBLIC_BASE_URL: `http://localhost:${e2eMobileApiPort}`,
+      PODVERSE_STARTUP_VALIDATION_SILENT: '1',
+      // Same reason as apiWebE2e: all Maestro flows log in from one host, so keep the login limiter
+      // effectively off (sparse mobile logins only avoided the 5/min default by luck).
+      AUTH_LOGIN_MAX_PER_MINUTE: '100000',
+      // The default of 4 per 10 minutes is what a retry of this spec, or a mobile slot that
+      // changes and restores, would trip. The route's own tests keep the default under apiVitest.
+      ACCOUNT_CHANGE_PASSWORD_MAX_PER_10_MINUTES: '100000',
+      // Multi-flow E2E repeatedly refreshes the seeded account's feeds; keep the enqueue limiter
+      // effectively off so one flow cannot contaminate another through the long-lived API process.
+      ACCOUNT_ADD_BY_RSS_PARSE_ENQUEUE_MAX_PER_HOUR: '100000',
+      // Deterministic Podcast Index search + add-by-RSS parse (no live PI / MQ).
+      PODVERSE_E2E_FIXTURES: '1',
+      // Keep parity with production/default policy. E2E seed now clears OPML hourly
+      // counter state in Valkey, so same-hour reruns remain deterministic at this cap.
+      OPML_IMPORT_MAX_FEEDS_PER_HOUR: '50',
+      // Seeded accounts listen in fast bursts across the whole suite. Keep both botted-listener
+      // signals off so no account is flagged out of popularity; API integration tests cover them.
+      STATS_FLAG_TOO_SOON_MINUTES: '0',
+      STATS_FLAG_STORED_CAP_WITHIN_HOURS: '0',
+      // The product grace: the mobile handoff flow waits it out after relaunch.
+      PLAYBACK_PRESENCE_LEAVE_GRACE_MS: '5000',
+    },
+  };
 };
 
 export const buildPodverseApiTestEnv = (
   options: BuildPodverseApiTestEnvOptions
 ): Record<string, string> => ({
   ...apiTestEnvBase(),
-  ...apiProfileOverrides[options.profile],
+  ...getApiProfileOverrides()[options.profile],
 });
 
 const managementApiTestEnvBase = (): Record<string, string> => ({
@@ -221,7 +244,7 @@ const managementApiTestEnvBase = (): Record<string, string> => ({
   MANAGEMENT_AUTH_SECOND_FACTOR_MODE: 'optional',
   MANAGEMENT_AUTH_SECOND_FACTOR_KEY: '0123456789abcdef'.repeat(4),
   MAILER_HOST: 'localhost',
-  MAILER_PORT: '1025',
+  MAILER_PORT: envOr(['MAILER_PORT'], '1025'),
   MAILER_USERNAME: 'test',
   MAILER_PASSWORD: 'test',
   MAILER_FROM: 'test@localhost',
@@ -229,21 +252,22 @@ const managementApiTestEnvBase = (): Record<string, string> => ({
   API_VERSION: '/v2',
   API_RELEASE: 'test-release',
   COOKIE_DOMAIN: 'localhost',
-  DB_HOST: '127.0.0.1',
-  DB_PORT: '5732',
-  DB_APP_NAME: 'podverse_app_test',
+  DB_HOST: envOr(['TEST_DB_HOST'], '127.0.0.1'),
+  DB_PORT: envOr(['TEST_DB_PORT'], '5432'),
+  DB_APP_NAME: envOr(['TEST_DB_NAME'], 'podverse_app_test'),
   DB_APP_READ_USER: 'podverse_app_read',
-  DB_APP_READ_PASSWORD: 'test',
+  DB_APP_READ_PASSWORD: envOr(['TEST_DB_APP_READ_PASSWORD'], 'test'),
   DB_APP_READ_WRITE_USER: 'podverse_app_read_write',
-  DB_APP_READ_WRITE_PASSWORD: 'test',
-  DB_MANAGEMENT_NAME: 'podverse_management_test',
+  DB_APP_READ_WRITE_PASSWORD: envOr(['TEST_DB_APP_READ_WRITE_PASSWORD'], 'test'),
+  DB_MANAGEMENT_NAME: envOr(['TEST_MANAGEMENT_DB_NAME'], 'podverse_management_test'),
   DB_MANAGEMENT_READ_USER: 'podverse_management_read',
-  DB_MANAGEMENT_READ_PASSWORD: 'test',
+  DB_MANAGEMENT_READ_PASSWORD: envOr(['TEST_DB_MANAGEMENT_READ_PASSWORD'], 'test'),
   DB_MANAGEMENT_READ_WRITE_USER: 'podverse_management_read_write',
-  DB_MANAGEMENT_READ_WRITE_PASSWORD: 'test',
+  DB_MANAGEMENT_READ_WRITE_PASSWORD: envOr(['TEST_DB_MANAGEMENT_READ_WRITE_PASSWORD'], 'test'),
   KEYVALDB_HOST: '127.0.0.1',
-  KEYVALDB_PORT: '6679',
-  KEYVALDB_PASSWORD: 'test',
+  KEYVALDB_PORT: envOr(['TEST_KEYVALDB_PORT'], '6379'),
+  KEYVALDB_DB: envOr(['TEST_KEYVALDB_DB'], '1'),
+  KEYVALDB_PASSWORD: envOr(['TEST_KEYVALDB_PASSWORD'], 'test'),
   APP_WEB_PROTOCOL: 'http',
   APP_WEB_DOMAIN: 'localhost',
   MANAGEMENT_WEB_PROTOCOL: 'http',
@@ -260,25 +284,25 @@ const managementApiTestEnvBase = (): Record<string, string> => ({
   BILLING_STRIKE_ENABLED: '',
 });
 
-const managementProfileOverrides: Record<
+const getManagementProfileOverrides = (): Record<
   PodverseManagementApiTestEnvProfile,
   Record<string, string>
-> = {
+> => ({
   managementApiVitest: {
     BRAND_NAME: 'VitestBrand',
     USER_AGENT: 'Example Bot test/Management-API/5',
-    API_PORT: '19999',
-    API_ALLOWED_CORS_ORIGINS: 'http://localhost:3000',
+    API_PORT: envOr(['VITEST_MANAGEMENT_API_PORT'], '19999'),
+    API_ALLOWED_CORS_ORIGINS: `http://localhost:${envOr(['API_PORT'], '3000')}`,
   },
   managementApiE2e: {
     SERVER_ENV: 'local',
     BRAND_NAME: 'PodverseTest',
     USER_AGENT: 'Example Bot test/API/5',
-    API_PORT: '4130',
-    API_ALLOWED_CORS_ORIGINS: 'http://localhost:4132',
+    API_PORT: envOr(['E2E_MANAGEMENT_API_PORT'], '4130'),
+    API_ALLOWED_CORS_ORIGINS: `http://localhost:${envOr(['E2E_MANAGEMENT_WEB_PORT'], '4132')}`,
     PODVERSE_STARTUP_VALIDATION_SILENT: '1',
   },
-};
+});
 
 const managementE2eBucketOff: Record<string, string> = {
   BUCKET_PROVIDER: '',
@@ -298,7 +322,7 @@ export const buildPodverseManagementApiTestEnv = (
 ): Record<string, string> => {
   const base = {
     ...managementApiTestEnvBase(),
-    ...managementProfileOverrides[options.profile],
+    ...getManagementProfileOverrides()[options.profile],
   };
   if (options.profile !== 'managementApiE2e') {
     return base;

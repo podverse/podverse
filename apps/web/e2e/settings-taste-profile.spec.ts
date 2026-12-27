@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { E2E_TASTE_PROFILE_EMAIL, E2E_TASTE_PROFILE_PASSWORD } from './helpers/legalConsent';
 import {
   E2E_DIRECTORY_ARTIST_TITLE,
@@ -10,7 +11,7 @@ import {
 } from './helpers/seedConstants';
 import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
 const SETTINGS_RECOMMENDATIONS_URL = '/settings?tab=recommendations';
 const SETTINGS_RECOMMENDATIONS_URL_PATTERN = /\/settings\?tab=recommendations/;
 const PROFILE_EMPTY_TEXT =

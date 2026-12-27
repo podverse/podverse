@@ -28,14 +28,17 @@ import {
 import { seedDescriptionForStorage } from './seed-description.mjs';
 import { seedEmbedFixtures, syncE2eFixtureImageUrls } from './seed-embed-fixtures.mjs';
 
-const DB_HOST = process.env.DB_HOST ?? 'localhost';
-const DB_PORT = Number(process.env.DB_PORT ?? '5732');
+const DB_HOST = process.env.TEST_DB_HOST ?? process.env.DB_HOST ?? 'localhost';
+const DB_PORT = Number(process.env.TEST_DB_PORT ?? process.env.DB_PORT ?? '5432');
 const DB_USER = process.env.SEED_DB_USER ?? 'podverse_app_read_write';
-const DB_PASSWORD = process.env.SEED_DB_PASSWORD ?? 'test';
-const DB_NAME = process.env.DB_APP_NAME ?? 'podverse_app_test';
-const KEYVALDB_HOST = process.env.KEYVALDB_HOST ?? '127.0.0.1';
-const KEYVALDB_PORT = Number(process.env.KEYVALDB_PORT ?? '6679');
-const KEYVALDB_PASSWORD = process.env.KEYVALDB_PASSWORD ?? 'test';
+const DB_PASSWORD =
+  process.env.SEED_DB_PASSWORD ?? process.env.TEST_DB_APP_READ_WRITE_PASSWORD ?? 'test';
+const DB_NAME = process.env.TEST_DB_NAME ?? process.env.DB_APP_NAME ?? 'podverse_app_test';
+const KEYVALDB_HOST = process.env.TEST_KEYVALDB_HOST ?? process.env.KEYVALDB_HOST ?? '127.0.0.1';
+const KEYVALDB_PORT = Number(process.env.TEST_KEYVALDB_PORT ?? process.env.KEYVALDB_PORT ?? '6379');
+const KEYVALDB_DB = Number(process.env.TEST_KEYVALDB_DB ?? process.env.KEYVALDB_DB ?? '1');
+const KEYVALDB_PASSWORD =
+  process.env.TEST_KEYVALDB_PASSWORD ?? process.env.KEYVALDB_PASSWORD ?? 'test';
 
 const TEST_PASSWORD = 'Test!1Aa';
 
@@ -379,7 +382,9 @@ const E2E_ADD_BY_RSS_RESOURCE_FRESH_GUID = 'https://e2e-seed-addbyrss.example/it
 const E2E_ADD_BY_RSS_TEST_ASSETS_FEED_URL = 'http://localhost:2111/feeds/feed-podcast-1.rss';
 const E2E_ADD_BY_RSS_TEST_ASSETS_FEED_TITLE =
   'Vitium amitto volup traho praesentium tantillus totam balbus balbus paulatim.';
-const E2E_ADD_BY_RSS_TEST_ASSETS_FEED_IMAGE_URL = 'http://localhost:2111/images/image-005-300.jpg';
+/** Committed deterministic E2E channel art (generated media-pool images are not in CI). */
+const E2E_ADD_BY_RSS_TEST_ASSETS_FEED_IMAGE_URL =
+  'http://localhost:2111/e2e/images/e2e-embed-channel-art-1400.png';
 
 // Deterministic playback positions in seconds (match the committed fixtures).
 const E2E_PODCAST_ITEM_RESUME_P_POS_SECONDS = 5;
@@ -566,6 +571,7 @@ async function clearOpmlImportKeyvalState(accountId) {
     host: KEYVALDB_HOST,
     port: KEYVALDB_PORT,
     password: KEYVALDB_PASSWORD || undefined,
+    db: KEYVALDB_DB,
     maxRetriesPerRequest: 1,
     enableOfflineQueue: false,
     lazyConnect: true,
@@ -631,6 +637,7 @@ async function clearPlaybackKeyvalState(accountId) {
     host: KEYVALDB_HOST,
     port: KEYVALDB_PORT,
     password: KEYVALDB_PASSWORD || undefined,
+    db: KEYVALDB_DB,
     maxRetriesPerRequest: 1,
     enableOfflineQueue: false,
     lazyConnect: true,

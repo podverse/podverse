@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { E2E_TASTE_PROFILE_EMAIL, E2E_TASTE_PROFILE_PASSWORD } from './helpers/legalConsent';
 import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 import {
@@ -11,7 +12,7 @@ import {
   installWeblnStub,
 } from './helpers/weblnStub';
 
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
 const PAGE_NAME = 'Boosts';
 const BOOSTS_PATH = '/boosts';
 
@@ -60,7 +61,7 @@ test.describe('Boosts settings', () => {
   }, testInfo) => {
     await loginViaApi(page);
     const chrome = page.locator('[data-appearance="web"]');
-    const boosts = chrome.getByRole('link', { name: 'Boosts', exact: true });
+    const boosts = page.getByRole('menuitem', { name: 'Boosts', exact: true });
     await actionAndCapture(
       page,
       testInfo,

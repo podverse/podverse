@@ -3,6 +3,8 @@ export type SearchInputActivationType = 'push' | 'replace' | 'reload' | 'travers
 export type SearchInputArrival = {
   activationType: SearchInputActivationType;
   backNavFlag: boolean;
+  /** An explicit link click started this navigation (not Back/Forward). */
+  linkNavigation?: boolean;
   /**
    * This document was loaded by Back or Forward onto `/search`, and the visitor has not left it yet.
    */
@@ -22,6 +24,9 @@ const isActivationType = (value: unknown): value is Exclude<SearchInputActivatio
  * document load of `/search` via Back or Forward leave it unfocused.
  */
 export function shouldFocusSearchInput(arrival: SearchInputArrival): boolean {
+  if (arrival.linkNavigation === true) {
+    return true;
+  }
   if (
     arrival.activationType === 'traverse' ||
     arrival.backNavFlag ||
@@ -85,11 +90,13 @@ const initialDocumentOpenedSearchViaBackForward = (): boolean => {
  */
 export function readSearchInputArrival(
   backNavFlag: boolean,
-  leftInitialDocument: boolean
+  leftInitialDocument: boolean,
+  linkNavigation = false
 ): SearchInputArrival {
   return {
     activationType: activationTypeFrom(window),
     backNavFlag,
+    linkNavigation,
     documentOpenedSearchViaBackForward:
       !leftInitialDocument && initialDocumentOpenedSearchViaBackForward(),
   };

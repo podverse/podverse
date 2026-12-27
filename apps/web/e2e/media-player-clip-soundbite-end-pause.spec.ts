@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
 import { waitForPlaybackPresenceLeave } from './helpers/crossDevicePlayback';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import {
   clearSeededPodcastQueueResources,
   expectMediaPlayerTitleAbsent,
@@ -19,7 +20,7 @@ import {
   E2E_SOUNDBITE_START_SECONDS,
 } from './helpers/seedConstants';
 
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
 const LOGIN_EMAIL = 'e2e-user@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';
 

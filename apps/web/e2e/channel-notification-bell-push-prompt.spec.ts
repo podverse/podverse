@@ -7,6 +7,7 @@ import {
 } from '@podverse/helpers';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { E2E_PODCAST_CHANNEL_ID_TEXT } from './helpers/seedConstants';
 import { actionAndCapture } from './helpers/stepScreenshots';
 import {
@@ -16,9 +17,9 @@ import {
   stubBrowserNotificationPermission,
 } from './helpers/webPushPermission';
 
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
-const API_ME_URL = 'http://localhost:4030/api/v2/auth/me';
-const API_CHANNEL_NOTIFICATION_URL = `http://localhost:4030/api/v2/account/notification/channel/${E2E_PODCAST_CHANNEL_ID_TEXT}`;
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
+const API_ME_URL = `${E2E_API_V2_BASE_URL}/auth/me`;
+const API_CHANNEL_NOTIFICATION_URL = `${E2E_API_V2_BASE_URL}/account/notification/channel/${E2E_PODCAST_CHANNEL_ID_TEXT}`;
 const LOGIN_EMAIL = 'e2e-user@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';
 const ENABLE_BELL_NAME = 'Enable Notifications for This Podcast';

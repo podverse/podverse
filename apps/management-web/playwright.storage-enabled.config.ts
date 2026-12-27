@@ -6,7 +6,10 @@ import {
   buildManagementSidecarEnvForPlaywright,
   buildManagementSidecarPlaywrightCommand,
   buildManagementWebE2eStartCommand,
+  getManagementE2ePorts,
 } from './playwright.management-api-env';
+
+const { apiPort, sidecarPort, webPort } = getManagementE2ePorts();
 
 const MANAGEMENT_SIDECAR_ENV_FOR_PLAYWRIGHT = buildManagementSidecarEnvForPlaywright();
 
@@ -22,34 +25,34 @@ export default defineConfig({
   testMatch: '**/storage-superuser-crud-enabled.spec.ts',
   fullyParallel: false,
   workers: 1,
-  retries: process.env.CI ? 2 : 0,
+  retries: process.env.CI ? 1 : 0,
   timeout: 10_000,
   reporter: 'list',
   webServer: [
     {
       command: buildManagementApiPlaywrightCommand(MANAGEMENT_API_ENV),
-      port: 4130,
+      port: Number(apiPort),
       cwd: '../..',
       timeout: 420_000,
       reuseExistingServer: false,
     },
     {
       command: buildManagementSidecarPlaywrightCommand(MANAGEMENT_SIDECAR_ENV_FOR_PLAYWRIGHT),
-      port: 4131,
+      port: Number(sidecarPort),
       cwd: '../..',
       timeout: 420_000,
       reuseExistingServer: false,
     },
     {
       command: MANAGEMENT_WEB_START_COMMAND,
-      port: 4132,
+      port: Number(webPort),
       cwd: '../..',
       timeout: 420_000,
       reuseExistingServer: false,
     },
   ],
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:4132',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${webPort}`,
   },
   projects: [
     {

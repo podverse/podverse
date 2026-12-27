@@ -14,6 +14,7 @@ export const CLOUD_WORKFLOWS = ['nightly-e2e.yml', 'on-demand-e2e.yml'];
 export const DEFAULT_MANIFEST_PATH = 'scripts/ci/device-cloud-manifest.json';
 export const DEFAULT_MAESTRO_VERSION = '2.12.0';
 export const DEFAULT_POLL_INTERVAL_MS = 15000;
+export const DEFAULT_HEARTBEAT_INTERVAL_MS = 60000;
 export const DEFAULT_RUN_TIMEOUT_MS = 4 * 60 * 60 * 1000;
 export const DEFAULT_AVAILABILITY_WAIT_MS = 150000;
 export const DEFAULT_AVAILABILITY_POLL_MS = 10000;
@@ -42,6 +43,7 @@ const ARTIFACT_FILES = {
   crashLogs: { fileName: 'crash-logs.json', optional: true },
 };
 export const ARTIFACT_MODES = ['failures-only', 'all'];
+export const SHARD_SPEC_PATTERN = /^([1-9]\d*)\/([1-9]\d*)$/;
 export const DEFAULT_ARTIFACT_MODE = 'failures-only';
 export const DEFAULT_ARTIFACT_DOWNLOAD_CONCURRENCY = 6;
 const FAILURES_ONLY_SKIPPED_ARTIFACTS = new Set([
@@ -58,6 +60,39 @@ export class DeviceCloudError extends Error {
     super(message);
     this.name = 'DeviceCloudError';
   }
+}
+
+export function parseShardSpec(value) {
+  const text = asText(value);
+  if (text === null) return null;
+  const match = SHARD_SPEC_PATTERN.exec(text);
+  if (!match) {
+    throw new DeviceCloudError('--shard must use <index>/<total> with positive integers.');
+  }
+  const index = Number(match[1]);
+  const total = Number(match[2]);
+  if (index > total) {
+    throw new DeviceCloudError(`--shard index ${index} exceeds total ${total}.`);
+  }
+  return { index, total };
+}
+
+/** Split a deterministic ordered selection into disjoint, balanced shards. */
+export function selectShard(items, shard = null) {
+  if (!Array.isArray(items)) {
+    throw new DeviceCloudError('Shard selection requires an array.');
+  }
+  if (shard === null || shard === undefined || shard.total === 1) {
+    return [...items];
+  }
+  return items.filter((_, index) => index % shard.total === shard.index - 1);
+}
+
+export function mobileShardJobName(platform, shard = null) {
+  if (shard === null || shard === undefined || shard.total === 1) {
+    return `mobile-${platform}`;
+  }
+  return `mobile-${platform}-shard-${shard.index}`;
 }
 
 function isPlainObject(value) {
@@ -852,6 +887,99 @@ async function defaultSleep(ms) {
   });
 }
 
+function defaultLog(line) {
+  process.stderr.write(`${line}\n`);
+}
+
+export function formatDeviceCloudLogLine(nowMs, message) {
+  const date = new Date(Number.isFinite(nowMs) ? nowMs : Date.now());
+  return `[${date.toISOString().slice(11, 19)} UTC] ${message}`;
+}
+
+function formatElapsedDuration(ms) {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  if (hours > 0) return `${hours}h${String(minutes).padStart(2, '0')}m`;
+  if (minutes > 0) return `${minutes}m${String(seconds).padStart(2, '0')}s`;
+  return `${seconds}s`;
+}
+
+function countFinishedItems(items) {
+  const finished = new Set(['passed', 'failed', 'skipped', 'cancelled', 'completed', 'success']);
+  return items.filter((item) =>
+    finished.has(
+      String(item?.status ?? '')
+        .trim()
+        .toLowerCase()
+    )
+  ).length;
+}
+
+function summarizeBuildProgress(build) {
+  const directSessions = Array.isArray(build?.sessions) ? build.sessions : [];
+  const nestedSessions = Array.isArray(build?.devices)
+    ? build.devices.flatMap((device) => (Array.isArray(device?.sessions) ? device.sessions : []))
+    : [];
+  const sessions = directSessions.length > 0 ? directSessions : nestedSessions;
+  const flows = [
+    ...(Array.isArray(build?.flows) ? build.flows : []),
+    ...sessions.flatMap((session) => (Array.isArray(session?.flows) ? session.flows : [])),
+  ];
+  const progress = {};
+  if (sessions.length > 0) {
+    progress.sessions = { done: countFinishedItems(sessions), total: sessions.length };
+  }
+  if (flows.length > 0) {
+    progress.flows = { done: countFinishedItems(flows), total: flows.length };
+  }
+  return progress;
+}
+
+export function formatBuildHeartbeat({ buildId, build, elapsedMs, nowMs }) {
+  const progress = summarizeBuildProgress(build);
+  const status = String(build?.status ?? 'unknown').trim() || 'unknown';
+  const parts = [
+    'HEARTBEAT',
+    `elapsed=${formatElapsedDuration(elapsedMs)}`,
+    `buildId=${buildId}`,
+    `status=${status}`,
+  ];
+  if (progress.sessions) {
+    parts.push(`sessions=${progress.sessions.done}/${progress.sessions.total}`);
+  }
+  if (progress.flows) {
+    parts.push(`flows=${progress.flows.done}/${progress.flows.total}`);
+  }
+  return formatDeviceCloudLogLine(nowMs, parts.join(' '));
+}
+
+export function formatDeviceCloudSummary(result) {
+  const counts = result?.counts ?? {};
+  const durationSeconds = Math.max(0, Math.round(Number(result?.durationSeconds) || 0));
+  const failedFlows = Array.isArray(result?.failures)
+    ? result.failures.map((failure) => failure?.flow ?? failure?.testName ?? 'unknown')
+    : [];
+  const lines = [
+    `DEVICE-CLOUD | status=${result?.status ?? 'unknown'} | provider=${
+      result?.provider ?? 'unknown'
+    } | platform=${result?.platform ?? 'unknown'} | device=${
+      result?.device ?? 'unknown'
+    } | build=${result?.buildId ?? 'none'} | duration=${durationSeconds}s`,
+    `COUNTS | total=${counts.total ?? 0} passed=${counts.passed ?? 0} failed=${
+      counts.failed ?? 0
+    } skipped=${counts.skipped ?? 0}`,
+    `FAILED FLOWS | ${failedFlows.length > 0 ? failedFlows.join(', ') : 'none'}`,
+    'RESULT | device-cloud-result.json',
+  ];
+  const error = asText(result?.error);
+  if (error) {
+    lines.push(`ERROR | ${error.replace(/\s+/g, ' ')}`);
+  }
+  return `${lines.join('\n')}\n`;
+}
+
 export async function waitForProviderAvailability({
   provider,
   waitMs = DEFAULT_AVAILABILITY_WAIT_MS,
@@ -883,10 +1011,31 @@ export async function pollBuild({
   sleep = defaultSleep,
   now = () => Date.now(),
   signal = null,
+  heartbeatIntervalMs = DEFAULT_HEARTBEAT_INTERVAL_MS,
+  log = defaultLog,
 }) {
   const startedAt = now();
+  const heartbeatMs =
+    Number.isFinite(heartbeatIntervalMs) && heartbeatIntervalMs > 0
+      ? heartbeatIntervalMs
+      : DEFAULT_HEARTBEAT_INTERVAL_MS;
+  const logLine = typeof log === 'function' ? log : () => {};
   let build = await provider.getBuild(buildId);
-  while (!TERMINAL_BUILD_STATUSES.has(build.status)) {
+  let lastStatus = null;
+  let lastHeartbeatAt = null;
+  const emitHeartbeat = () => {
+    const nowMs = now();
+    const elapsedMs = Math.max(0, nowMs - startedAt);
+    const status = String(build?.status ?? 'unknown').trim() || 'unknown';
+    const statusChanged = status !== lastStatus;
+    const intervalElapsed = lastHeartbeatAt === null || elapsedMs - lastHeartbeatAt >= heartbeatMs;
+    if (lastHeartbeatAt !== null && !statusChanged && !intervalElapsed) return;
+    lastStatus = status;
+    lastHeartbeatAt = elapsedMs;
+    logLine(formatBuildHeartbeat({ buildId, build, elapsedMs, nowMs }));
+  };
+  emitHeartbeat();
+  while (!TERMINAL_BUILD_STATUSES.has(build?.status)) {
     if (signal?.aborted) {
       throw new DeviceCloudError('Device-cloud run was cancelled.');
     }
@@ -895,6 +1044,7 @@ export async function pollBuild({
     }
     await sleep(intervalMs);
     build = await provider.getBuild(buildId);
+    emitHeartbeat();
   }
   return build;
 }
@@ -951,6 +1101,7 @@ export async function downloadFlowArtifacts({
   skipArtifacts = false,
   artifactMode = DEFAULT_ARTIFACT_MODE,
   concurrency = DEFAULT_ARTIFACT_DOWNLOAD_CONCURRENCY,
+  log = () => {},
 }) {
   const artifactErrors = [];
   const mode = normalizeArtifactMode(artifactMode);
@@ -958,6 +1109,8 @@ export async function downloadFlowArtifacts({
     throw new DeviceCloudError('Artifact download concurrency must be a positive integer.');
   }
   if (skipArtifacts) return artifactErrors;
+  const startLabel = `ARTIFACTS download start: flows=${flowRecords.length}`;
+  log(startLabel);
   const rawRoot = path.join(outputDir, 'raw');
   fs.mkdirSync(rawRoot, { recursive: true });
   const tasks = [];
@@ -984,7 +1137,14 @@ export async function downloadFlowArtifacts({
         const target = path.join(outputDir, ...task.relative.split('/'));
         fs.mkdirSync(path.dirname(target), { recursive: true });
         fs.writeFileSync(target, buffer);
-        task.outcome = { ok: true };
+        task.outcome = {
+          ok: true,
+          bytes: Buffer.isBuffer(buffer)
+            ? buffer.length
+            : typeof buffer === 'string'
+              ? Buffer.byteLength(buffer)
+              : 0,
+        };
       } catch (error) {
         task.outcome = {
           ok: false,
@@ -995,10 +1155,14 @@ export async function downloadFlowArtifacts({
   }
   const workerCount = Math.min(concurrency, tasks.length);
   await Promise.all(Array.from({ length: workerCount }, () => downloadWorker()));
+  let downloadedFiles = 0;
+  let downloadedBytes = 0;
   for (const task of tasks) {
     if (!task.outcome) continue;
     if (task.outcome.ok) {
       task.flow.artifacts[task.artifactName] = task.relative;
+      downloadedFiles += 1;
+      downloadedBytes += task.outcome.bytes;
     } else if (!task.spec.optional) {
       artifactErrors.push({
         flow: task.flow.name,
@@ -1007,6 +1171,10 @@ export async function downloadFlowArtifacts({
       });
     }
   }
+  const megabytes = (downloadedBytes / (1024 * 1024)).toFixed(2);
+  log(
+    `ARTIFACTS download done: flows=${flowRecords.length} files=${downloadedFiles} mb=${megabytes} errors=${artifactErrors.length}`
+  );
   return artifactErrors;
 }
 
@@ -1224,7 +1392,7 @@ ${failureList ? `<h2>Failures</h2><ul>${failureList}</ul>` : ''}
 `;
 }
 
-export function writeDeviceCloudOutputs(outputDir, result) {
+export function writeDeviceCloudOutputs(outputDir, result, { shard = null } = {}) {
   const resolved = path.resolve(outputDir);
   const reportDir = path.join(resolved, 'reports', 'mobile');
   fs.mkdirSync(reportDir, { recursive: true });
@@ -1245,7 +1413,7 @@ export function writeDeviceCloudOutputs(outputDir, result) {
     'utf8'
   );
   const manifest = {
-    job: `mobile-${result.platform}`,
+    job: mobileShardJobName(result.platform, shard),
     platform: result.platform,
     provider: result.provider,
     fragments: [
@@ -1289,17 +1457,24 @@ export async function runDeviceCloud({
   envVariables = {},
   outputDir,
   pollIntervalMs = DEFAULT_POLL_INTERVAL_MS,
+  heartbeatIntervalMs = DEFAULT_HEARTBEAT_INTERVAL_MS,
   timeoutMs = DEFAULT_RUN_TIMEOUT_MS,
   skipArtifacts = false,
   artifactMode = DEFAULT_ARTIFACT_MODE,
+  shard = null,
   sleep = defaultSleep,
   now = () => Date.now(),
   signal = null,
   prepareSuite = prepareMobileSuite,
+  log = defaultLog,
 } = {}) {
   if (!outputDir) throw new DeviceCloudError('outputDir is required.');
   const startedAt = new Date(now()).toISOString();
   const providerLabel = providerName ?? provider?.name ?? 'provider';
+  const logLine = (message) => {
+    const line = formatDeviceCloudLogLine(now(), message);
+    if (typeof log === 'function') log(line);
+  };
   let app = null;
   let suite = null;
   let build = null;
@@ -1326,17 +1501,28 @@ export async function runDeviceCloud({
         now,
       });
     }
-    app = appFile
-      ? await provider.uploadApp({ filePath: path.resolve(root, appFile) })
-      : { url: requireNonEmptyString(appUrl, 'appUrl') };
+    if (appFile) {
+      const resolvedAppFile = path.resolve(root, appFile);
+      logLine(`APP upload start: file=${path.basename(resolvedAppFile)}`);
+      app = await provider.uploadApp({ filePath: resolvedAppFile });
+      logLine(`APP upload ready: id=${app?.id ?? 'none'} url=${app?.url ?? 'none'}`);
+    } else {
+      logLine('APP cache hit: reusing existing provider upload');
+      app = { url: requireNonEmptyString(appUrl, 'appUrl') };
+    }
 
     if (suiteUrl) {
-      suite = { url: requireNonEmptyString(suiteUrl, 'suiteUrl') };
+      const resolvedSuiteUrl = requireNonEmptyString(suiteUrl, 'suiteUrl');
+      logLine('SUITE reuse: using existing provider test suite upload');
+      suite = { url: resolvedSuiteUrl };
     } else if (suiteZip) {
       const zipFile = path.resolve(root, suiteZip);
+      logLine(`SUITE upload start: file=${path.basename(zipFile)}`);
       suite = await provider.uploadTestSuite({ filePath: zipFile });
+      logLine(`SUITE upload ready: id=${suite?.id ?? 'none'} url=${suite?.url ?? 'none'}`);
     } else {
       tempWorkDir = fs.mkdtempSync(path.join(os.tmpdir(), 'device-cloud-suite-'));
+      logLine(`SUITE prepare: flows=${Array.isArray(flows) ? flows.length : 'all'}`);
       const prepared = await prepareSuite({
         root,
         manifest,
@@ -1345,7 +1531,9 @@ export async function runDeviceCloud({
         workDir: tempWorkDir,
         flows,
       });
+      logLine(`SUITE upload start: zip=${path.basename(prepared.zipPath)}`);
       suite = await provider.uploadTestSuite({ filePath: prepared.zipPath });
+      logLine(`SUITE upload ready: id=${suite?.id ?? 'none'} url=${suite?.url ?? 'none'}`);
     }
 
     if (local) {
@@ -1357,10 +1545,12 @@ export async function runDeviceCloud({
           'tunnelBinary is required for local runs (pass --tunnel-binary).'
         );
       }
+      logLine(`TUNNEL start: identifier=${localIdentifier}`);
       tunnel = await provider.startTunnel({
         binaryPath: path.resolve(root, tunnelBinary),
         localIdentifier,
       });
+      logLine(`TUNNEL ready: identifier=${localIdentifier}`);
     }
 
     const startRequest = {
@@ -1376,6 +1566,11 @@ export async function runDeviceCloud({
       envVariables,
     };
     buildId = await provider.startBuild(startRequest);
+    logLine(
+      `BUILD start: buildId=${buildId} platform=${platform} device=${device} flows=${
+        Array.isArray(flows) ? flows.length : 'unknown'
+      }`
+    );
     build = await pollBuild({
       provider,
       buildId,
@@ -1384,22 +1579,39 @@ export async function runDeviceCloud({
       sleep,
       now,
       signal,
+      heartbeatIntervalMs,
+      log: (line) => {
+        if (typeof log === 'function') log(line);
+      },
     });
-    if (build.id && build.id !== buildId) buildId = build.id;
+    if (build.id && build.id !== buildId) {
+      buildId = build.id;
+      logLine(`BUILD id updated: buildId=${buildId}`);
+    }
+    logLine(
+      `BUILD finished: buildId=${buildId} status=${build.status ?? 'unknown'} duration=${
+        build.durationSeconds ?? 0
+      }s`
+    );
 
     const sessionRefs = Array.isArray(build.sessions) ? build.sessions : [];
+    if (sessionRefs.length > 0) {
+      logLine(`SESSIONS fetch start: count=${sessionRefs.length}`);
+    }
     for (const sessionRef of sessionRefs) {
       if (!sessionRef || !asText(sessionRef.id)) continue;
       const session = await provider.getSession(buildId, sessionRef.id);
       sessions.push(session);
     }
     flowRecords = collectFlowRecords(sessions);
+    logLine(`FLOWS collected: sessions=${sessions.length} flows=${flowRecords.length}`);
     artifactErrors = await downloadFlowArtifacts({
       provider,
       flowRecords,
       outputDir: path.resolve(outputDir),
       skipArtifacts,
       artifactMode,
+      log: logLine,
     });
     const result = createNormalizedRunResult({
       providerName: providerLabel,
@@ -1414,7 +1626,7 @@ export async function runDeviceCloud({
       startedAt,
       finishedAt: new Date(now()).toISOString(),
     });
-    writeDeviceCloudOutputs(outputDir, result);
+    writeDeviceCloudOutputs(outputDir, result, { shard });
     return { exitCode: result.status === 'passed' ? 0 : 1, result };
   } catch (error) {
     if (buildId) {
@@ -1447,7 +1659,7 @@ export async function runDeviceCloud({
       startedAt,
       finishedAt: new Date(now()).toISOString(),
     });
-    if (outputDir) writeDeviceCloudOutputs(outputDir, result);
+    if (outputDir) writeDeviceCloudOutputs(outputDir, result, { shard });
     return { exitCode: 1, result, error };
   } finally {
     if (tunnel) {
@@ -1601,11 +1813,13 @@ function planDeviceCloud(args) {
       '--browser-ref',
       '--provider',
       '--root',
+      '--shard',
     ]),
     repeatable: new Set(['--flow', '--spec', '--selector']),
     booleans: new Set(['--all-flows', '--help']),
   });
   if (options['--help']) return { exitCode: 0, output: PLAN_USAGE };
+  const shard = parseShardSpec(options['--shard']);
   const manifestPath = resolveManifestPath(options['--manifest']);
   const manifest = loadDeviceCloudManifest(manifestPath);
   const root = resolveRoot(options['--root']);
@@ -1621,9 +1835,10 @@ function planDeviceCloud(args) {
     if (specTokens.length > 0) {
       throw new DeviceCloudError('Use --flow for mobile selections, not --spec.');
     }
-    const flows = options['--all-flows']
+    const selectedFlows = options['--all-flows']
       ? discoverMobileFlows({ root, manifest })
       : validateFlowSelection({ flows: flowTokens, root, manifest, enforceCaps: true });
+    const flows = selectShard(selectedFlows, shard);
     if (flows.length === 0) {
       throw new DeviceCloudError('No mobile flows were selected.');
     }
@@ -1635,6 +1850,7 @@ function planDeviceCloud(args) {
       deviceRef: target.deviceRef,
       device: target.device,
       tunnelHost: target.providerEntry.tunnelHost ?? null,
+      shard,
       flows,
       capabilities: target.capabilities,
       caps: manifest.caps,
@@ -1702,10 +1918,12 @@ async function runMobileDeviceCloud(args) {
       '--timeout-file',
       '--output-dir',
       '--poll-interval-ms',
+      '--heartbeat-interval-ms',
       '--timeout-ms',
       '--availability-wait-ms',
       '--availability-poll-ms',
       '--artifact-mode',
+      '--shard',
     ]),
     repeatable: new Set(['--flow', '--spec', '--selector', '--timeout']),
     booleans: new Set([
@@ -1717,6 +1935,7 @@ async function runMobileDeviceCloud(args) {
     ]),
   });
   if (options['--help']) return { exitCode: 0, output: RUN_USAGE };
+  const shard = parseShardSpec(options['--shard']);
   const artifactMode = normalizeArtifactMode(options['--artifact-mode'], '--artifact-mode');
   const manifestPath = resolveManifestPath(options['--manifest']);
   const manifest = loadDeviceCloudManifest(manifestPath);
@@ -1735,7 +1954,7 @@ async function runMobileDeviceCloud(args) {
   if (specTokens.length > 0) {
     throw new DeviceCloudError('Use --flow for mobile selections, not --spec.');
   }
-  const flows = options['--all-flows']
+  const selectedFlows = options['--all-flows']
     ? discoverMobileFlows({ root, manifest })
     : validateFlowSelection({
         flows: flowTokens,
@@ -1743,6 +1962,7 @@ async function runMobileDeviceCloud(args) {
         manifest,
         enforceCaps: Boolean(options['--enforce-caps']),
       });
+  const flows = selectShard(selectedFlows, shard);
   if (flows.length === 0) throw new DeviceCloudError('No mobile flows were selected.');
   if (!options['--output-dir']) throw new DeviceCloudError('--output-dir is required for run.');
   const timeoutFile = options['--timeout-file']
@@ -1807,6 +2027,11 @@ async function runMobileDeviceCloud(args) {
         '--poll-interval-ms',
         DEFAULT_POLL_INTERVAL_MS
       ),
+      heartbeatIntervalMs: parsePositiveIntOption(
+        options['--heartbeat-interval-ms'],
+        '--heartbeat-interval-ms',
+        DEFAULT_HEARTBEAT_INTERVAL_MS
+      ),
       timeoutMs: parsePositiveIntOption(
         options['--timeout-ms'],
         '--timeout-ms',
@@ -1814,11 +2039,12 @@ async function runMobileDeviceCloud(args) {
       ),
       skipArtifacts: Boolean(options['--skip-artifacts']),
       artifactMode,
+      shard,
       signal: controller.signal,
     });
     return {
       exitCode: outcome.exitCode,
-      output: `${JSON.stringify(outcome.result, null, 2)}\n`,
+      output: formatDeviceCloudSummary(outcome.result),
       error: outcome.error?.message ?? null,
     };
   } finally {
@@ -2019,6 +2245,7 @@ Options:
   --spec <path>           Spec path or basename (repeatable; web/management-web)
   --selector <value>      Generic selector alias for --flow/--spec (repeatable)
   --all-flows             Use all non-excluded mobile flows (still cap-checked by plan)
+  --shard <index>/<total> Run only one disjoint slice of the selected flows
   --root <dir>            Repository root (default cwd)
 `;
 
@@ -2035,6 +2262,7 @@ Options:
   --flow <id>             Flow id/filename (repeatable)
   --selector <id>         Generic selector alias for --flow (repeatable)
   --all-flows             Use all non-excluded mobile flows
+  --shard <index>/<total> Run only one disjoint slice of the selected flows
   --root <dir>            Repository root (default cwd)
   --app-url <bs://...>    Existing provider app reference
   --app-file <path>       App binary to upload
@@ -2053,6 +2281,7 @@ Options:
   --timeout <NAME=value>  Override one TIMEOUT_* variable (repeatable)
   --output-dir <dir>      Required output directory for artifacts/reports
   --poll-interval-ms <n>  Build poll interval (default 15000)
+  --heartbeat-interval-ms <n>  Progress heartbeat interval (default 60000)
   --timeout-ms <n>        Build polling timeout (default 14400000)
   --skip-artifacts        Do not download provider artifacts
   --artifact-mode <mode>  Artifact policy: failures-only (default) or all

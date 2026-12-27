@@ -12,6 +12,18 @@ if [[ "$PLATFORM" != "ios" && "$PLATFORM" != "android" ]]; then
   echo "Usage: NIGHTLY_PLATFORM=ios|android bash scripts/ci/run-nightly-mobile-cloud.sh" >&2
   exit 2
 fi
+SHARD_SPEC="${NIGHTLY_MOBILE_SHARD:-1/1}"
+if [[ ! "$SHARD_SPEC" =~ ^[1-9][0-9]*/[1-9][0-9]*$ ]]; then
+  echo "NIGHTLY_MOBILE_SHARD must use <index>/<total> with positive integers; got: $SHARD_SPEC" >&2
+  exit 2
+fi
+SHARD_INDEX="${SHARD_SPEC%%/*}"
+SHARD_TOTAL="${SHARD_SPEC##*/}"
+if (( SHARD_INDEX > SHARD_TOTAL )); then
+  echo "NIGHTLY_MOBILE_SHARD index ${SHARD_INDEX} exceeds total ${SHARD_TOTAL}." >&2
+  exit 2
+fi
+SHARD_SLUG="${SHARD_SPEC//\//-}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -36,7 +48,7 @@ case "$BROWSERSTACK_LOCAL_BINARY" in
 esac
 FINGERPRINT="${DEVICE_CLOUD_NATIVE_FINGERPRINT:-}"
 PROJECT="${DEVICE_CLOUD_PROJECT:-podverse-nightly}"
-LOCAL_IDENTIFIER="${DEVICE_CLOUD_LOCAL_IDENTIFIER:-pv-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}-${PLATFORM}}"
+LOCAL_IDENTIFIER="${DEVICE_CLOUD_LOCAL_IDENTIFIER:-pv-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}-${PLATFORM}-${SHARD_SLUG}}"
 TIMEOUT_SLOWEST="${DEVICE_CLOUD_TIMEOUT_SLOWEST:-120000}"
 ARTIFACT_MODE="${DEVICE_CLOUD_ARTIFACT_MODE:-failures-only}"
 EAS_CLI_VERSION="${EAS_CLI_VERSION:-28.5.0}"
@@ -58,11 +70,39 @@ run_logged() {
   local name="$1"
   shift
   local log_file="$LOG_DIR/${name}.log"
-  echo "--- ${name}"
+  local started elapsed rc
+  started="$(date +%s)"
+  printf '[%s UTC] Starting %s\n' "$(date -u +%H:%M:%S)" "$name"
   ("$@") 2>&1 | tee "$log_file"
-  local rc=${PIPESTATUS[0]}
+  rc=${PIPESTATUS[0]}
+  elapsed=$(($(date +%s) - started))
   if [[ "$rc" -ne 0 ]]; then
+    printf 'FAIL | %s | %ss\n' "$name" "$elapsed" >&2
+    printf '::error title=%s::%s failed (exit %s); full log: %s\n' \
+      "$name" "$name" "$rc" "${log_file#"$REPO_ROOT"/}" >&2
     echo "--- ${name} failed (exit ${rc}); log: ${log_file#"$REPO_ROOT"/}" >&2
+  fi
+  return "$rc"
+}
+
+run_grouped() {
+  local name="$1"
+  shift
+  local log_file="$LOG_DIR/${name}.log"
+  local started elapsed rc
+  started="$(date +%s)"
+  printf '[%s UTC] Starting %s\n' "$(date -u +%H:%M:%S)" "$name"
+  printf '::group::%s\n' "$name"
+  ("$@") 2>&1 | tee "$log_file"
+  rc=${PIPESTATUS[0]}
+  printf '::endgroup::\n'
+  elapsed=$(($(date +%s) - started))
+  if [[ "$rc" -eq 0 ]]; then
+    printf 'PASS | %s | setup | %ss\n' "$name" "$elapsed"
+  else
+    printf 'FAIL | %s | setup | %ss\n' "$name" "$elapsed" >&2
+    printf '::error title=%s::%s failed (exit %s); full log: %s\n' \
+      "$name" "$name" "$rc" "${log_file#"$REPO_ROOT"/}" >&2
   fi
   return "$rc"
 }
@@ -78,12 +118,12 @@ run_eas() {
 
 write_failure_report() {
   local message="$1"
-  node --input-type=module - "$REPO_ROOT" "$PLATFORM" "$ARTIFACT_DIR" "$message" << 'NODE'
+  node --input-type=module - "$REPO_ROOT" "$PLATFORM" "$ARTIFACT_DIR" "$message" "$SHARD_SPEC" << 'NODE'
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [root, platform, outDir, message] = process.argv.slice(2);
+const [root, platform, outDir, message, shardSpec] = process.argv.slice(2);
 const moduleUrl = pathToFileURL(path.join(root, 'scripts/ci/device-cloud.mjs')).href;
 const mod = await import(moduleUrl);
 const manifest = JSON.parse(
@@ -98,7 +138,7 @@ const result = mod.createNormalizedRunResult({
   errorMessage: message,
   finishedAt: new Date().toISOString(),
 });
-mod.writeDeviceCloudOutputs(outDir, result);
+mod.writeDeviceCloudOutputs(outDir, result, { shard: mod.parseShardSpec(shardSpec) });
 NODE
 }
 
@@ -173,10 +213,10 @@ wait_for_metro() {
 }
 
 start_services() {
-  run_logged "deps" make mobile_e2e_deps || return 1
-  run_logged "seed" make mobile_e2e_seed || return 1
-  run_logged "mobile-api" npm run mobile:e2e:api:bg || return 1
-  run_logged "mobile-test-assets" npm run mobile:e2e:test-assets:bg || return 1
+  run_grouped "deps" make mobile_e2e_deps || return 1
+  run_grouped "seed" make mobile_e2e_seed || return 1
+  run_grouped "mobile-api" npm run mobile:e2e:api:bg || return 1
+  run_grouped "mobile-test-assets" npm run mobile:e2e:test-assets:bg || return 1
 
   echo "--- mobile-metro"
   nohup env EXPO_NO_METRO_LAZY=1 \
@@ -292,7 +332,9 @@ run_device_cloud() {
     --tunnel-binary "$BROWSERSTACK_LOCAL_BINARY" --project "$PROJECT" \
     --artifact-mode "$ARTIFACT_MODE" \
     --timeout "TIMEOUT_SLOWEST=${TIMEOUT_SLOWEST}" \
+    --shard "$SHARD_SPEC" \
     --output-dir "$ARTIFACT_DIR" --poll-interval-ms "${DEVICE_CLOUD_POLL_INTERVAL_MS:-15000}" \
+    --heartbeat-interval-ms "${DEVICE_CLOUD_HEARTBEAT_INTERVAL_MS:-60000}" \
     --timeout-ms "${DEVICE_CLOUD_RUN_TIMEOUT_MS:-14400000}" || rc=$?
   if [[ "$rc" -ne 0 ]]; then
     OVERALL_RC=1

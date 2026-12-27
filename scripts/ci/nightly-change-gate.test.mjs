@@ -242,6 +242,27 @@ test('baseline selection ignores cancelled, skipped, and web-only runs for mobil
   assert.equal(baselines.lastMobileSha, 'a'.repeat(40));
 });
 
+test('classifies split nightly web/API jobs as suite runs', () => {
+  const splitRun = {
+    databaseId: 11,
+    headSha: '1'.repeat(40),
+    headBranch: 'develop',
+    conclusion: 'success',
+    createdAt: '2026-07-17T09:00:00Z',
+    jobs: [
+      { name: 'unit-tests', conclusion: 'skipped' },
+      { name: 'api-integration', conclusion: 'skipped' },
+      { name: 'web-e2e-shard-2', conclusion: 'success' },
+      { name: 'web-variants-and-mgmt-e2e', conclusion: 'skipped' },
+      { name: 'mobile-ios', conclusion: 'skipped' },
+    ],
+  };
+  const classified = classifyWorkflowRun(splitRun);
+  assert.equal(classified.suiteRan, true);
+  assert.equal(classified.mobileRan, false);
+  assert.equal(selectBaselinesFromRuns([splitRun], 'develop').lastTestedSha, '1'.repeat(40));
+});
+
 test('classifies device-cloud mobile jobs as mobile runs for baselines', () => {
   const cloudRun = {
     databaseId: 9,
@@ -251,14 +272,31 @@ test('classifies device-cloud mobile jobs as mobile runs for baselines', () => {
     createdAt: '2026-07-15T09:00:00Z',
     jobs: [
       { name: 'web-api', conclusion: 'skipped' },
-      { name: 'mobile-cloud-ios', conclusion: 'success' },
-      { name: 'mobile-cloud-android', conclusion: 'skipped' },
+      { name: 'mobile-cloud-ios-shard-1', conclusion: 'success' },
+      { name: 'mobile-cloud-ios-shard-2', conclusion: 'skipped' },
+      { name: 'mobile-cloud-android-shard-1', conclusion: 'cancelled' },
+      { name: 'mobile-cloud-android-shard-2', conclusion: 'skipped' },
     ],
   };
   const classified = classifyWorkflowRun(cloudRun);
   assert.equal(classified.suiteRan, false);
   assert.equal(classified.mobileRan, true);
   assert.equal(selectBaselinesFromRuns([cloudRun], 'develop').lastMobileSha, 'e'.repeat(40));
+});
+
+test('still classifies legacy unsharded mobile-cloud job names as mobile runs', () => {
+  const cloudRun = {
+    databaseId: 11,
+    headSha: '1'.repeat(40),
+    headBranch: 'develop',
+    conclusion: 'success',
+    createdAt: '2026-07-15T09:00:00Z',
+    jobs: [
+      { name: 'mobile-cloud-ios', conclusion: 'success' },
+      { name: 'mobile-cloud-android', conclusion: 'skipped' },
+    ],
+  };
+  assert.equal(classifyWorkflowRun(cloudRun).mobileRan, true);
 });
 
 test('ignores setup-only runs when selecting last-tested and last-mobile baselines', () => {

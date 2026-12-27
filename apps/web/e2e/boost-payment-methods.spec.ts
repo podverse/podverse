@@ -2,10 +2,11 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { E2E_BOOST_CHANNEL_ID_TEXT } from './helpers/seedConstants';
 import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
 const LOGIN_EMAIL = 'e2e-user@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';
 
@@ -24,13 +25,13 @@ test.describe('Boost payment methods', () => {
     await test.step('Open the seeded boost channel.', async () => {
       await page.goto(`/podcast/${E2E_BOOST_CHANNEL_ID_TEXT}`);
       await expect(page).toHaveURL(new RegExp(`/podcast/${E2E_BOOST_CHANNEL_ID_TEXT}`));
-      const boost = page.getByRole('button', { name: 'Boost' });
+      const boost = page.locator('header').getByRole('button', { name: 'Boost', exact: true });
       await expect(boost).toHaveCount(1);
       await capturePageLoad(page, testInfo, 'The seeded boost channel shows Boost.', boost);
     });
 
     await test.step('Open the boost dialog and see WebLN, a wallet status, and Set Up.', async () => {
-      await page.getByRole('button', { name: 'Boost' }).click();
+      await page.locator('header').getByRole('button', { name: 'Boost', exact: true }).click();
       const dialog = page.getByRole('dialog', { name: 'Boost' });
       await expect(dialog).toBeVisible();
       const webln = dialog.getByRole('button', { name: 'WebLN' });
@@ -118,7 +119,7 @@ test.describe('Boost payment methods', () => {
     await test.step('Open the seeded boost channel.', async () => {
       await page.goto(`/podcast/${E2E_BOOST_CHANNEL_ID_TEXT}`);
       await expect(page).toHaveURL(new RegExp(`/podcast/${E2E_BOOST_CHANNEL_ID_TEXT}`));
-      const boost = page.getByRole('button', { name: 'Boost' });
+      const boost = page.locator('header').getByRole('button', { name: 'Boost', exact: true });
       await expect(boost).toBeVisible();
       await capturePageLoad(
         page,
@@ -129,7 +130,7 @@ test.describe('Boost payment methods', () => {
     });
 
     await test.step('Open the boost dialog and see WebLN without a login sentence.', async () => {
-      await page.getByRole('button', { name: 'Boost' }).click();
+      await page.locator('header').getByRole('button', { name: 'Boost', exact: true }).click();
       const dialog = page.getByRole('dialog', { name: 'Boost' });
       await expect(dialog).toBeVisible();
       const webln = dialog.getByRole('button', { name: 'WebLN' });

@@ -241,7 +241,14 @@ function jobRan(job) {
 }
 
 function isWebApiJob(job) {
-  return jobName(job) === 'web-api';
+  const name = jobName(job);
+  return (
+    name === 'web-api' ||
+    name === 'unit-tests' ||
+    name === 'api-integration' ||
+    name === 'web-variants-and-mgmt-e2e' ||
+    /^web-e2e-shard-\d+$/.test(name)
+  );
 }
 
 function isReportJob(job) {
@@ -253,8 +260,7 @@ function isMobileJob(job) {
   return (
     name === 'mobile-ios' ||
     name === 'mobile-android' ||
-    name === 'mobile-cloud-ios' ||
-    name === 'mobile-cloud-android' ||
+    name.startsWith('mobile-cloud-') ||
     /^mobile \(/.test(name) ||
     /^mobile-cloud \(/.test(name)
   );

@@ -6,6 +6,7 @@ import {
   writeAnonymousSnapshotBeforeNavigation,
 } from './helpers/anonymousSnapshot';
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import {
   expectMediaPlayerTitleAbsent,
   expectMediaPlayerTitleVisible,
@@ -30,7 +31,7 @@ import {
 } from './helpers/seedConstants';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
-const API_BASE_URL = 'http://localhost:4030/api/v2';
+const API_BASE_URL = E2E_API_V2_BASE_URL;
 const API_LOGIN_URL = `${API_BASE_URL}/auth/login`;
 const LOGIN_EMAIL = 'e2e-user@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';

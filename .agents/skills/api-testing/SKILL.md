@@ -45,7 +45,7 @@ Use this skill when adding or changing auth endpoints, routes, or any API behavi
 
 ## Requirements
 
-- **Before tests:** Postgres and Valkey must be up and test DBs created. Run `make test_deps` from repo root (starts Postgres on **5732**, Valkey on **6679**, creates `podverse_app_test` and `podverse_management_test`).
+- **Before tests:** Shared Postgres (`5432`) and Valkey (`6379`, 32 DBs) must be up and this worktree slot's test DBs created. Run `make test_deps` from repo root (reuses `podverse_local_db` and `podverse_local_keyvaldb`, creates `podverse_app_test[_sN]` and `podverse_management_test[_sN]`).
 - **Check requirements:** `node scripts/check-test-requirements.mjs` verifies ports are reachable; exits with instructions if not.
 - **Root command:** `npm run test:e2e:api` runs check-requirements then both API test suites.
 
@@ -60,4 +60,4 @@ Use this skill when adding or changing auth endpoints, routes, or any API behavi
 - Run all API tests: `npm run test:e2e:api` from repo root.
 - Run one API test file: `npm run test -w apps/api -- src/test/<file>.test.ts`
 - Run management-api tests: `npm run test -w apps/management-api`
-- Test env: `packages/helpers-config/src/podverseTestEnv.ts` (ports 5732/6679, DB names `podverse_app_test`/`podverse_management_test`).
+- Test env: `packages/helpers-config/src/podverseTestEnv.ts` (shared local backing infra `5432`/`6379`, slot-isolated DB names `podverse_app_test[_sN]`/`podverse_management_test[_sN]` and Valkey DB index `TEST_KEYVALDB_DB`).

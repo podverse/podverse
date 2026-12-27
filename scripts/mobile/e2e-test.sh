@@ -11,6 +11,7 @@
 #   bash scripts/mobile/e2e-test.sh --reset-data --platform ios subscriptions-anonymous
 #   bash scripts/mobile/e2e-test.sh --parallel all   # iOS and Android slots at the same time
 #   bash scripts/mobile/e2e-test.sh --skip-seed --platform ios home   # debug loop, keeps DB state
+#   bash scripts/mobile/e2e-test.sh --open-report home   # open the HTML report when done
 #
 # Exit codes: 0 pass, 1 flow failure, 78 blocked by the test environment (wedged device,
 # missing/stale/unmanaged E2E API, and other env blocks) — see MOBILE_E2E_ENV_BLOCKED_EXIT below.
@@ -142,6 +143,8 @@ MOBILE_E2E_DEVICE_CANARY_TIMEOUT_SECONDS="${MOBILE_E2E_DEVICE_CANARY_TIMEOUT_SEC
 MOBILE_E2E_PARALLEL_SLOTS="${MOBILE_E2E_PARALLEL_SLOTS:-0}"
 # Debug-loop escape hatch: reuse the database as it stands instead of reseeding.
 MOBILE_E2E_SKIP_SEED="${MOBILE_E2E_SKIP_SEED:-0}"
+# Report auto-open is opt-in; `--open-report` sets this to 1 for a single run.
+E2E_OPEN_REPORT="${E2E_OPEN_REPORT:-0}"
 
 ANDROID_RECOVERIES_USED=0
 IOS_RECOVERIES_USED=0
@@ -168,6 +171,10 @@ while [[ "$#" -gt 0 ]]; do
     MOBILE_E2E_SKIP_SEED=1
     shift
     ;;
+  --open-report)
+    E2E_OPEN_REPORT=1
+    shift
+    ;;
   --platform)
     if [[ "$#" -lt 2 ]]; then
       echo "Missing value for --platform. Expected ios, android, or both." >&2
@@ -182,7 +189,7 @@ while [[ "$#" -gt 0 ]]; do
     ;;
   -*)
     echo "Unknown option: $1" >&2
-    echo "Usage: bash scripts/mobile/e2e-test.sh [--reset-data] [--parallel] [--skip-seed] [--platform ios|android|both] [flow|all]" >&2
+    echo "Usage: bash scripts/mobile/e2e-test.sh [--reset-data] [--parallel] [--skip-seed] [--open-report] [--platform ios|android|both] [flow|all]" >&2
     exit 1
     ;;
   *)
@@ -427,11 +434,7 @@ finalize_report() {
   echo "Latest symlink: $LATEST_LINK"
 
   if [[ "$REPORT_INTERRUPTED" -eq 0 ]]; then
-    if command -v open >/dev/null 2>&1; then
-      [[ -f "$REPORT_DIR/index.html" ]] && open "$REPORT_DIR/index.html" 2>/dev/null || true
-    elif command -v xdg-open >/dev/null 2>&1; then
-      [[ -f "$REPORT_DIR/index.html" ]] && xdg-open "$REPORT_DIR/index.html" >/dev/null 2>&1 || true
-    fi
+    E2E_OPEN_REPORT="$E2E_OPEN_REPORT" bash "$REPO_ROOT/scripts/e2e-open-report.sh" "$REPORT_DIR/index.html" || true
   fi
 }
 

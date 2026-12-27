@@ -95,6 +95,7 @@ type Config = {
     host: string;
     port: number;
     password: string;
+    db?: number;
   };
   /** Main app web origin: user invite / set-password links */
   appWeb: {
@@ -239,6 +240,12 @@ export const config: Config = {
     host: process.env.KEYVALDB_HOST!,
     port: parseInt(process.env.KEYVALDB_PORT!, 10),
     password: process.env.KEYVALDB_PASSWORD!,
+    db: (() => {
+      const raw = process.env.KEYVALDB_DB;
+      if (!raw || raw.trim() === '') return 0;
+      const parsed = Number.parseInt(raw, 10);
+      return Number.isInteger(parsed) && parsed >= 0 ? parsed : 0;
+    })(),
   },
   appWeb: {
     protocol: process.env.APP_WEB_PROTOCOL!,

@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 
 import { expectCenteredOrScrollsFromTop } from './helpers/centeredScrollFrame';
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { readOptionalStringField } from './helpers/jsonFields';
 import {
   E2E_CONFIGURED_TERMS_VERSION,
@@ -11,7 +12,7 @@ import {
 } from './helpers/legalConsent';
 import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
 const TERMS_SCREEN_NAME = 'Terms of Service';
 const TERMS_CHECKBOX_NAME = 'I have read and agree to the Terms of Service.';
 const TERMS_DATE = `In effect as of ${E2E_CONFIGURED_TERMS_VERSION}`;
@@ -78,7 +79,7 @@ test.describe('Terms version acceptance', () => {
           await expect(
             accessScreen.getByRole('button', { name: 'Download My Data' })
           ).toBeVisible();
-          const meResponse = await page.request.get('http://localhost:4030/api/v2/auth/me');
+          const meResponse = await page.request.get(`${E2E_API_V2_BASE_URL}/auth/me`);
           expect(meResponse.ok(), await meResponse.text()).toBeTruthy();
         },
         page.getByRole('main', { name: 'Account Access' })
@@ -112,7 +113,7 @@ test.describe('Terms version acceptance', () => {
     });
 
     await test.step('Verify auth/me reflects the current terms version', async () => {
-      const meResponse = await page.request.get('http://localhost:4030/api/v2/auth/me');
+      const meResponse = await page.request.get(`${E2E_API_V2_BASE_URL}/auth/me`);
       expect(meResponse.ok(), await meResponse.text()).toBeTruthy();
       const meBody: unknown = await meResponse.json();
       expect(readOptionalStringField(meBody, 'account_terms_acceptance', 'terms_version')).toBe(

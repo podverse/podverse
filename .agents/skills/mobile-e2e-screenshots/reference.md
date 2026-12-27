@@ -24,9 +24,12 @@ Each run writes a **hub**, a compact **`failures.json`**, plus **slot summaries*
   android-tablet/...
 ```
 
-`latest` symlinks to the newest timestamp. Flow pages keep web-parity screenshot chrome
-(**Prev/Next Shot | Test | Error**). Slot index stays concise for scanning; do **not** dump full
-Maestro accessibility hierarchies into HTML (raw `commands-*.json` remains for deep dive).
+`latest` symlinks to the newest timestamp. Local runner reports do not open a browser by default;
+pass `--open-report` or set `E2E_OPEN_REPORT=1` to open the hub. Device-cloud runs download
+`failures-only` artifacts by default, so passing flows skip screenshots and video. Flow pages
+keep web-parity screenshot chrome (**Prev/Next Shot | Test | Error**). Slot index stays concise
+for scanning; do **not** dump full Maestro accessibility hierarchies into HTML (raw
+`commands-*.json` remains for deep dive).
 
 Do **not** collapse platforms into a single screenshot page. Open the slot / flow that failed.
 

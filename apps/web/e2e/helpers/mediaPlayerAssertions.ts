@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 
 import { withCookieWriteIntent } from './cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './e2eUrls';
 import { readQueueIdTexts } from './jsonFields';
 import {
   E2E_ADD_BY_RSS_RESOURCE_FRESH_HASH_ID,
@@ -26,7 +27,7 @@ import {
   E2E_SOUNDBITE_ID_TEXT,
 } from './seedConstants';
 
-const API_BASE_URL = 'http://localhost:4030/api/v2';
+const API_BASE_URL = E2E_API_V2_BASE_URL;
 
 /**
  * The media player aside renders the same title in both the desktop and

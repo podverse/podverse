@@ -33,6 +33,7 @@ import {
   E2E_MUSIC_TRACK_ONE_ID_TEXT,
   E2E_PODCAST_ITEM_CHAPTERED_ID_TEXT,
   E2E_PODCAST_ITEM_RESUME_NONE_ID_TEXT,
+  E2E_PODCAST_RESUME_ENCLOSURE_URL,
 } from './helpers/seedConstants';
 import { capturePageLoad, captureVerifiedElement } from './helpers/stepScreenshots';
 
@@ -632,13 +633,39 @@ test.describe('Media player across two signed-in browsers', () => {
 
       const deviceA = await openSignedInDevice(browser);
       devicesToClose.push(deviceA);
-      await openEpisodeAndPlay(
+      await deviceA.page.goto(`/episode/${E2E_PODCAST_ITEM_CHAPTERED_ID_TEXT}`);
+      await expectEpisodeLoaded(
         deviceA.page,
         E2E_PODCAST_ITEM_CHAPTERED_ID_TEXT,
         CHAPTERED_EPISODE_TITLE
       );
+      // Wait for browser B's paused playback to make A remote, then take over on A before
+      // playing the episode A opened.
+      await expect(playerDeviceCaption(deviceA.page)).toContainText('Paused on', {
+        timeout: 20_000,
+      });
+      await expect(playerDevicesButton(deviceA.page)).toBeVisible({ timeout: 20_000 });
+      await playerDevicesButton(deviceA.page).click();
+      const thisDeviceItem = deviceA.page
+        .getByRole('menuitemradio')
+        .filter({ hasText: 'This Device' });
+      await expect(thisDeviceItem).toHaveCount(1);
+      await thisDeviceItem.click();
+      await expect(playerDeviceCaption(deviceA.page)).toHaveCount(0);
+      await expect(deviceA.page.locator('audio').first()).toHaveAttribute(
+        'src',
+        E2E_PODCAST_RESUME_ENCLOSURE_URL
+      );
+
+      await clickDetailPagePlayButton(deviceA.page);
       await expectPersistentPlayerPlaying(deviceA.page, true);
-      await expect(playerDeviceCaption(deviceB.page)).toContainText('Playing on');
+      await expectAudioPlaying(deviceA.page);
+      await expect(playerDeviceCaption(deviceB.page)).toContainText('Playing on', {
+        timeout: 20_000,
+      });
+      await expectMediaPlayerTitleVisible(deviceA.page, CHAPTERED_EPISODE_TITLE, {
+        timeout: 20_000,
+      });
       await deviceA.page
         .locator('audio')
         .first()
@@ -720,6 +747,12 @@ test.describe('Media player across two signed-in browsers', () => {
       });
       await expect
         .poll(async () => (await playerSegmentStripTitle(deviceB.page).textContent()) ?? '', {
+          timeout: 20_000,
+        })
+        .toContain('Intro');
+      // Wait until the active browser has chapters before sending a chapter-aware next command.
+      await expect
+        .poll(async () => (await playerSegmentStripTitle(deviceA.page).textContent()) ?? '', {
           timeout: 20_000,
         })
         .toContain('Intro');
@@ -867,8 +900,16 @@ test.describe('Media player across two signed-in browsers', () => {
         playerButton(deviceB.page, JUMP_FORWARD_LABEL)
       );
 
+      const autoQueueLoaded = deviceA.page.waitForResponse(
+        (response) =>
+          response.ok() &&
+          response.request().method() === 'GET' &&
+          response.url().includes(`/item/queue/season/${E2E_MUSIC_TRACK_ONE_ID_TEXT}`)
+      );
       await openTrackAndPlay(deviceA.page, E2E_MUSIC_TRACK_ONE_ID_TEXT, TRACK_ONE_TITLE);
       await expectTrackLoaded(deviceA.page, E2E_MUSIC_TRACK_ONE_ID_TEXT, TRACK_ONE_TITLE);
+      await (await autoQueueLoaded).finished();
+      await deviceA.page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
       await expectMediaPlayerTitleVisible(deviceB.page, TRACK_ONE_TITLE, { timeout: 20_000 });
       await expect(playerButton(deviceB.page, JUMP_BACK_LABEL)).toBeVisible();
       await expect(playerButton(deviceB.page, JUMP_FORWARD_LABEL)).toBeVisible();

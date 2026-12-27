@@ -182,6 +182,9 @@ test.describe('Embed responsive player', () => {
     await expect(page.getByTestId('embed-responsive-stage')).toBeVisible();
     await expect(page.getByTestId('embed-segment-info-bar')).toBeVisible();
     await expect(page.getByTestId('embed-title-toggle')).toHaveCount(0);
+    // Chapter markers render once the fetched chapters and duration are known; hover before
+    // that has no chapter to find under the pointer.
+    await expect(page.locator('[class*="chapterMarker"]').first()).toBeVisible();
     await hoverProgressBarCenter(page);
     await expect(page.getByRole('tooltip')).toBeVisible();
   });

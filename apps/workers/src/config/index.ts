@@ -251,14 +251,18 @@ export type KeyvaldbConfig = {
   host: string;
   port: number;
   password: string;
+  db?: number;
   cacheExpiration: number;
 };
 
 export function getKeyvaldbConfig(): KeyvaldbConfig {
+  const rawDb = process.env.KEYVALDB_DB;
+  const parsedDb = rawDb && rawDb.trim() !== '' ? Number.parseInt(rawDb, 10) : 0;
   return {
     host: process.env.KEYVALDB_HOST!,
     port: Number(process.env.KEYVALDB_PORT!),
     password: process.env.KEYVALDB_PASSWORD!,
+    db: Number.isInteger(parsedDb) && parsedDb >= 0 ? parsedDb : 0,
     cacheExpiration: readRequiredPositiveExpirationEnv('KEYVALDB_CACHE_EXPIRATION'),
   };
 }

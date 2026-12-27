@@ -71,7 +71,9 @@ make e2e_test_report
 ```
 
 `e2e_test_report` runs API integration tests plus all web and management-web E2E variants, then
-opens the generated report hub automatically on macOS.
+writes the HTML reports. It does not open a browser by default; add `E2E_OPEN_REPORT=1` to open
+the report hub on macOS or Linux, or set `E2E_STEP_SCREENSHOTS=false` to skip per-step
+screenshots for a faster run.
 
 ## 5. Mobile native dependency sync
 

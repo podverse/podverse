@@ -42,6 +42,12 @@ describe('shouldFocusSearchInput', () => {
       false
     );
   });
+
+  it('focuses an explicit link click even after a stale traversal activation type', () => {
+    expect(
+      shouldFocusSearchInput({ ...arrival, activationType: 'traverse', linkNavigation: true })
+    ).toBe(true);
+  });
 });
 
 describe('documentOpenedSearchViaBackForward', () => {

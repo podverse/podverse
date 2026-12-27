@@ -2,10 +2,11 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { E2E_BOOST_CHANNEL_ID_TEXT } from './helpers/seedConstants';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
-const API_BASE_URL = 'http://localhost:4030/api/v2';
+const API_BASE_URL = E2E_API_V2_BASE_URL;
 const API_LOGIN_URL = `${API_BASE_URL}/auth/login`;
 const LOGIN_EMAIL = 'e2e-user@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';
@@ -48,11 +49,13 @@ test.describe('Boost form without sign-in', () => {
     await test.step('Open the seeded boost channel.', async () => {
       await page.goto(`/podcast/${E2E_BOOST_CHANNEL_ID_TEXT}`);
       await expect(page).toHaveURL(new RegExp(`/podcast/${E2E_BOOST_CHANNEL_ID_TEXT}`));
-      await expect(page.getByRole('button', { name: 'Boost' })).toHaveCount(1);
+      await expect(
+        page.locator('header').getByRole('button', { name: 'Boost', exact: true })
+      ).toHaveCount(1);
     });
 
     await test.step('Open the boost dialog and verify the preview is locked, Set Up sits above the hairline, and the login sentence is absent.', async () => {
-      await page.getByRole('button', { name: 'Boost' }).click();
+      await page.locator('header').getByRole('button', { name: 'Boost', exact: true }).click();
       const dialog = page.getByRole('dialog', { name: 'Boost' });
       await expect(dialog).toBeVisible();
 
@@ -97,11 +100,13 @@ test.describe('Boost form without sign-in', () => {
     await test.step('Open the seeded boost channel.', async () => {
       await page.goto(`/podcast/${E2E_BOOST_CHANNEL_ID_TEXT}`);
       await expect(page).toHaveURL(new RegExp(`/podcast/${E2E_BOOST_CHANNEL_ID_TEXT}`));
-      await expect(page.getByRole('button', { name: 'Boost' })).toBeVisible();
+      await expect(
+        page.locator('header').getByRole('button', { name: 'Boost', exact: true })
+      ).toBeVisible();
     });
 
     await test.step('Open the boost dialog and verify the locked preview.', async () => {
-      await page.getByRole('button', { name: 'Boost' }).click();
+      await page.locator('header').getByRole('button', { name: 'Boost', exact: true }).click();
       const dialog = page.getByRole('dialog', { name: 'Boost' });
       const name = dialog.getByRole('textbox', { name: 'Your Name' });
       const message = dialog.getByRole('textbox', { name: 'Message' });

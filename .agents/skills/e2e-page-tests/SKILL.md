@@ -49,7 +49,7 @@ Many Podverse features behave differently based on membership state. When testin
 
 ## Step screenshots (HTML report)
 
-Report targets (`make e2e_test_report`, `make e2e_test_*_report_spec`) set `E2E_STEP_SCREENSHOTS=true`. Specs attach PNGs via `e2e/helpers/stepScreenshots.ts`:
+Report targets (`make e2e_test_report`, `make e2e_test_*_report_spec`) default to `E2E_STEP_SCREENSHOTS=true`; set `E2E_STEP_SCREENSHOTS=false` to skip step capture for a faster run. Reports do not open a browser unless `E2E_OPEN_REPORT=1`. Specs attach PNGs via `e2e/helpers/stepScreenshots.ts`:
 
 - **`capturePageLoad(page, testInfo, label, scrollToElement?)`** — after assertions on a stable page state.
 - **`actionAndCapture(page, testInfo, label, action, scrollToElement?)`** — run navigation/interaction, then capture.
