@@ -910,6 +910,8 @@ test.describe('Media player across two signed-in browsers', () => {
       await expectTrackLoaded(deviceA.page, E2E_MUSIC_TRACK_ONE_ID_TEXT, TRACK_ONE_TITLE);
       await (await autoQueueLoaded).finished();
       await deviceA.page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+      await expectPersistentPlayerPlaying(deviceA.page, true);
+      await expectAudioPlaying(deviceA.page);
       await expectMediaPlayerTitleVisible(deviceB.page, TRACK_ONE_TITLE, { timeout: 20_000 });
       await expect(playerButton(deviceB.page, JUMP_BACK_LABEL)).toBeVisible();
       await expect(playerButton(deviceB.page, JUMP_FORWARD_LABEL)).toBeVisible();

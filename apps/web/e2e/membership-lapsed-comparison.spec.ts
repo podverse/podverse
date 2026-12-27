@@ -62,7 +62,8 @@ test.describe('Lapsed membership comparison', () => {
       toaster.getByRole('link', { name: 'Go to Membership Page', exact: true })
     ).toHaveAttribute('href', '/membership');
 
-    await moreInfo.click();
+    // The expired toast overlay covers the banner's trailing actions at this viewport.
+    await moreInfo.press('Enter');
     await expect(page).toHaveURL(/\/membership\/lapsed\/?$/);
 
     const table = page.getByTestId('lapsed-comparison-table');
