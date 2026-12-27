@@ -70,5 +70,5 @@ Every single variant's Playwright `webServer` config (`apps/web/playwright.e2e-w
 - **Done:** Plan authored, unblocked, and implemented in [PR #1151](https://github.com/podverse/podverse/pull/1151) (merged); issue [#1146](https://github.com/podverse/podverse/issues/1146) closed. Plan moved to `.llm/plans/completed/nightly-web-e2e-reuse-build/00-overview.md`.
 - **Next agent work:** After the next nightly run, compare `web-api` duration and per-variant logs against baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304) and confirm the prebuild log plus clean per-variant restarts.
 - **Operator decisions:** none.
-- **Operator actions:** Run one focused local variant with and without `E2E_SKIP_BUILD=1` if not already verified before the next nightly; plan-only draft PR stays draft and is never merged.
+- **Operator actions:** none. Focused local `web` smoke variant passed with and without `E2E_SKIP_BUILD=1` (`2 passed (1.0m)` on rebuild vs `2 passed (6.5s)` on reuse). Plan-only draft PR stays draft and is never merged.
 - **Open questions and blockers:** none.
