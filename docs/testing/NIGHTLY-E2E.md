@@ -24,11 +24,11 @@ has two crons (`0 9 * * *` and `0 10 * * *` UTC); `guard` continues only when
 `full` runs the full suite and mobile jobs; it bypasses the change gate and does not require
 `PODVERSE_MOBILE_E2E_ENABLED` to skip. `setup` is a fast initial-setup check only: it targets
 the workflow ref/default branch, skips the web/API suite jobs, `mobile`, `mobile-cloud`,
-`cloud-gate`, and `report`, and runs a `setup-check` job that loads BrowserStack and Expo credentials through
-OpenBao OIDC and validates their read-only provider API auth without starting a stack or device
-run. Setup runs use a separate concurrency group from full runs and do not affect the change
-gate's last-tested commit tracking. Use `setup` while debugging CI plumbing, then run `full`
-after the setup checks pass.
+`cloud-gate`, and `report`, and runs a `setup-check` job that loads BrowserStack and Expo
+credentials through OpenBao OIDC and validates their read-only provider API auth without
+starting a stack or device run. Setup runs use a separate concurrency group from full runs and
+do not affect the change gate's last-tested commit tracking. Use `setup` while debugging CI
+plumbing, then run `full` after the setup checks pass.
 
 ```bash
 gh workflow run nightly-e2e.yml --ref develop
@@ -98,10 +98,11 @@ Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
    - **`web-variants-and-mgmt-e2e`** — runs the 7 small web variant suites and both
      management-web suites via `scripts/ci/run-nightly-web-api.sh web-variants-mgmt`. Uploads
      `nightly-web-variants-mgmt`.
-   - Playwright slices use the custom HTML reporter, which also writes a `playwright.json`
-     sidecar for the normalizer. Nightly sets `E2E_STEP_SCREENSHOTS=false` and relies on
-     Playwright `screenshot: 'only-on-failure'` and `trace: 'retain-on-failure'`; local report
-     targets keep `E2E_STEP_SCREENSHOTS=true`.
+   - Playwright slices prebuild the needed API/sidecar/Next app artifacts once, then start
+     variants with `E2E_SKIP_BUILD=1` and their own runtime env vars. They use the custom HTML
+     reporter, which also writes a `playwright.json` sidecar for the normalizer. Nightly sets
+     `E2E_STEP_SCREENSHOTS=false` and relies on Playwright `screenshot: 'only-on-failure'` and
+     `trace: 'retain-on-failure'`; local report targets keep `E2E_STEP_SCREENSHOTS=true`.
 4. **`mobile`** matrix (`mobile-ios`, `mobile-android`, one at a time) — the self-hosted
    fallback when the cloud runner is not enabled. It runs on the self-hosted macOS runner label
    `podverse-mobile-e2e`. `scripts/ci/run-nightly-mobile.sh` starts the mobile E2E API,
