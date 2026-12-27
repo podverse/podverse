@@ -441,7 +441,7 @@ jobs:
     environment: nightly-e2e
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 2
       matrix:
         platform: [ios, android]
     permissions:
