@@ -98,7 +98,12 @@ test.describe('Music off media list chips', () => {
     await expect(chipButton(page, 'Albums')).toHaveCount(0);
     await expect(chipButton(page, 'Artists')).toHaveCount(0);
     await expect(chipButton(page, 'Tracks')).toHaveCount(0);
-    await expect(page.getByText('Log in to use this feature.')).toBeVisible();
+    await expect(
+      page.getByText(
+        'Turn on Taste Profile in Settings to get recommendations from people with similar listening habits.'
+      )
+    ).toBeVisible();
+    await expect(page.getByText('Log in to use this feature.')).toHaveCount(0);
 
     await capturePageLoad(
       page,
