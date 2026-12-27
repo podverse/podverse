@@ -84,7 +84,11 @@ async function startVideoEpisodePlayback(page: Page): Promise<void> {
 async function startMusicTrackPlayback(page: Page): Promise<void> {
   await page.goto(`/track/${E2E_MUSIC_TRACK_ONE_ID_TEXT}`);
   await expect(page.getByRole('heading', { name: 'E2E Music Track One' })).toBeVisible();
-  await page.getByRole('button', { name: 'Play' }).first().click();
+  // Wait for the restored video episode to settle into the player bar and mount the video
+  // orchestrator before switching to audio, so queue hydration cannot race later and raise
+  // the handoff dialog over the progress bar.
+  await expect(floatingVideoPortalLocator(page)).toBeVisible();
+  await page.locator('main').getByRole('button', { name: 'Play' }).first().click();
   // Switching to audio unmounts the video orchestrator (the regression trigger): its cleanup must
   // not strand the controls on the no-op bridge.
   await expect(floatingVideoPortalLocator(page)).toHaveCount(0);
@@ -113,6 +117,18 @@ test.describe('Media player seek after video unmount', () => {
     await startVideoEpisodePlayback(page);
     await startMusicTrackPlayback(page);
 
+    // Wait for explicit Play to get past loadedmetadata (which applies the seek to 0) and start
+    // before pausing; a pending metadata seek can otherwise overwrite the progress-bar seek.
+    await expect
+      .poll(async () =>
+        audioLocator(page).evaluate((el) => {
+          if (!(el instanceof HTMLAudioElement)) {
+            return null;
+          }
+          return el.paused;
+        })
+      )
+      .toBe(false);
     // Pause so the playhead does not drift while we measure the seek, then confirm we start near 0
     // (explicit Play on a music track seeks to 0).
     await audioLocator(page).evaluate((el) => {
@@ -120,6 +136,16 @@ test.describe('Media player seek after video unmount', () => {
         el.pause();
       }
     });
+    await expect
+      .poll(async () =>
+        audioLocator(page).evaluate((el) => {
+          if (!(el instanceof HTMLAudioElement)) {
+            return null;
+          }
+          return el.paused;
+        })
+      )
+      .toBe(true);
     await expect.poll(async () => readAudioCurrentTime(page)).toBeLessThan(3);
     // The bar can still show the previous item until this file's duration is published.
     await expect
@@ -138,7 +164,9 @@ test.describe('Media player seek after video unmount', () => {
     if (box === null) {
       throw new Error('Expected the progress bar to have a bounding box.');
     }
-    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height / 2);
+    await progressBar.click({
+      position: { x: box.width * 0.5, y: box.height / 2 },
+    });
 
     // The element's currentTime must actually jump to roughly the clicked position (~50% of the
     // 30s track). With the regression, it stayed near 0 while only the UI moved.
