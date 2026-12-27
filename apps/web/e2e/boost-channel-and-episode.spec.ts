@@ -14,9 +14,7 @@ import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 
 // The section chip uses the same name. The header control carries it as aria-label.
 const headerBoostButton = (page: Page): Locator =>
-  page
-    .getByRole('button', { name: 'Boost', exact: true })
-    .and(page.locator('[aria-label="Boost"]'));
+  page.locator('header').getByRole('button', { name: 'Boost', exact: true });
 
 test.describe('Boost on channel and episode pages', () => {
   test('When a visitor opens the seeded podcast, the page shows a Boost button.', async ({

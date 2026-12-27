@@ -19,21 +19,25 @@ export type ApiKeyPermissionSummary =
   | { kind: 'preset'; presetId: ApiKeyPresetId }
   | { kind: 'custom'; lines: { resource: ApiKeyResource; actions: CrudAction[] }[] };
 
-export type ApiKeyPresetLabelKey = 'preset_read_only' | 'preset_full_access';
+export type ApiKeyPresetLabelKey =
+  'settings.developer.preset_read_only' | 'settings.developer.preset_full_access';
 
 export type ApiKeyResourceLabelKey =
-  | 'resources.account'
-  | 'resources.settings'
-  | 'resources.subscriptions'
-  | 'resources.add_by_rss'
-  | 'resources.playlists'
-  | 'resources.queue'
-  | 'resources.history'
-  | 'resources.clips'
-  | 'resources.notifications';
+  | 'settings.account.account'
+  | 'misc.settings'
+  | 'subscriptions.subscriptions'
+  | 'settings.developer.resources.add_by_rss'
+  | 'settings.developer.resources.playlists'
+  | 'media_player.queue.queue'
+  | 'settings.developer.resources.history'
+  | 'settings.developer.resources.clips'
+  | 'misc.notifications';
 
 export type ApiKeyActionLabelKey =
-  'actions.create' | 'actions.read' | 'actions.update' | 'actions.delete';
+  | 'misc.create'
+  | 'settings.developer.actions.read'
+  | 'settings.developer.actions.update'
+  | 'misc.delete';
 
 /**
  * Preset when the mask matches one exactly, including bits no route checks. Otherwise one line
@@ -62,9 +66,9 @@ export function summarizeApiKeyPermissions(
 export function apiKeyPresetLabelKey(presetId: ApiKeyPresetId): ApiKeyPresetLabelKey {
   switch (presetId) {
     case 'read_only':
-      return 'preset_read_only';
+      return 'settings.developer.preset_read_only';
     case 'full_access':
-      return 'preset_full_access';
+      return 'settings.developer.preset_full_access';
     default: {
       const unexpected: never = presetId;
       throw new Error(`Unknown API key preset: ${String(unexpected)}`);
@@ -75,23 +79,23 @@ export function apiKeyPresetLabelKey(presetId: ApiKeyPresetId): ApiKeyPresetLabe
 export function apiKeyResourceLabelKey(resource: ApiKeyResource): ApiKeyResourceLabelKey {
   switch (resource) {
     case 'account':
-      return 'resources.account';
+      return 'settings.account.account';
     case 'settings':
-      return 'resources.settings';
+      return 'misc.settings';
     case 'subscriptions':
-      return 'resources.subscriptions';
+      return 'subscriptions.subscriptions';
     case 'add_by_rss':
-      return 'resources.add_by_rss';
+      return 'settings.developer.resources.add_by_rss';
     case 'playlists':
-      return 'resources.playlists';
+      return 'settings.developer.resources.playlists';
     case 'queue':
-      return 'resources.queue';
+      return 'media_player.queue.queue';
     case 'history':
-      return 'resources.history';
+      return 'settings.developer.resources.history';
     case 'clips':
-      return 'resources.clips';
+      return 'settings.developer.resources.clips';
     case 'notifications':
-      return 'resources.notifications';
+      return 'misc.notifications';
     default: {
       const unexpected: never = resource;
       throw new Error(`Unknown API key resource: ${String(unexpected)}`);
@@ -102,13 +106,13 @@ export function apiKeyResourceLabelKey(resource: ApiKeyResource): ApiKeyResource
 export function apiKeyActionLabelKey(action: CrudAction): ApiKeyActionLabelKey {
   switch (action) {
     case 'create':
-      return 'actions.create';
+      return 'misc.create';
     case 'read':
-      return 'actions.read';
+      return 'settings.developer.actions.read';
     case 'update':
-      return 'actions.update';
+      return 'settings.developer.actions.update';
     case 'delete':
-      return 'actions.delete';
+      return 'misc.delete';
     default: {
       const unexpected: never = action;
       throw new Error(`Unknown API key action: ${String(unexpected)}`);

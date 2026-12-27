@@ -69,6 +69,19 @@ describe('buildContentSecurityPolicy', () => {
     expect(styles).toContain('https://*.paypal.com');
   });
 
+  it('allows framing only for chromeless embed routes', () => {
+    const embedPolicy = buildContentSecurityPolicy({
+      apiOrigin: null,
+      frameAncestors: '*',
+    });
+    expect(sources(embedPolicy, 'frame-ancestors')).toEqual(['*']);
+    const builderPolicy = buildContentSecurityPolicy({
+      apiOrigin: null,
+      frameAncestors: "'none'",
+    });
+    expect(sources(builderPolicy, 'frame-ancestors')).toEqual(["'none'"]);
+  });
+
   it('adds a safe API origin and drops a value that would change another directive', () => {
     const withApi = buildContentSecurityPolicy({ apiOrigin: 'https://api.example.test' });
     expect(sources(withApi, 'connect-src')).toContain('https://api.example.test');

@@ -40,7 +40,9 @@ test.describe('Boost action without a MetaBoost tag', () => {
     await test.step('Open the seeded lightning-node channel.', async () => {
       await page.goto(`/podcast/${E2E_BOOST_NODE_CHANNEL_ID_TEXT}`);
       await expect(page).toHaveURL(new RegExp(`/podcast/${E2E_BOOST_NODE_CHANNEL_ID_TEXT}`));
-      await expect(page.getByRole('button', { name: 'Boost' })).toHaveCount(1);
+      await expect(
+        page.locator('header').getByRole('button', { name: 'Boost', exact: true })
+      ).toHaveCount(1);
       const chips = page.getByTestId('podcast-detail-chips');
       await expect(chips).toBeVisible();
       await expect(chips.getByText('Boost', { exact: true })).toHaveCount(0);
@@ -49,12 +51,12 @@ test.describe('Boost action without a MetaBoost tag', () => {
         page,
         testInfo,
         'The lightning-node channel shows a Boost button and no Boost chip.',
-        page.getByRole('button', { name: 'Boost' })
+        page.locator('header').getByRole('button', { name: 'Boost', exact: true })
       );
     });
 
     await test.step('Open the boost dialog and verify the amount, name, and message stay locked.', async () => {
-      await page.getByRole('button', { name: 'Boost' }).click();
+      await page.locator('header').getByRole('button', { name: 'Boost', exact: true }).click();
       const dialog = page.getByRole('dialog', { name: 'Boost' });
       await expect(dialog).toBeVisible();
 
@@ -105,11 +107,13 @@ test.describe('Boost action without a MetaBoost tag', () => {
     await test.step('Open the seeded lightning-node channel.', async () => {
       await page.goto(`/podcast/${E2E_BOOST_NODE_CHANNEL_ID_TEXT}`);
       await expect(page).toHaveURL(new RegExp(`/podcast/${E2E_BOOST_NODE_CHANNEL_ID_TEXT}`));
-      await expect(page.getByRole('button', { name: 'Boost' })).toBeVisible();
+      await expect(
+        page.locator('header').getByRole('button', { name: 'Boost', exact: true })
+      ).toBeVisible();
     });
 
     await test.step('Open the boost dialog and verify the name and message stay locked until wallet setup.', async () => {
-      await page.getByRole('button', { name: 'Boost' }).click();
+      await page.locator('header').getByRole('button', { name: 'Boost', exact: true }).click();
       const dialog = page.getByRole('dialog', { name: 'Boost' });
       await expect(dialog).toBeVisible();
 
@@ -135,7 +139,9 @@ test.describe('Boost action without a MetaBoost tag', () => {
     await test.step('Open the seeded PayPal channel.', async () => {
       await page.goto(`/podcast/${E2E_BOOST_PAYPAL_CHANNEL_ID_TEXT}`);
       await expect(page).toHaveURL(new RegExp(`/podcast/${E2E_BOOST_PAYPAL_CHANNEL_ID_TEXT}`));
-      await expect(page.getByRole('button', { name: 'Boost' })).toHaveCount(1);
+      await expect(
+        page.locator('header').getByRole('button', { name: 'Boost', exact: true })
+      ).toHaveCount(1);
       const chips = page.getByTestId('podcast-detail-chips');
       await expect(chips).toBeVisible();
 
@@ -143,12 +149,12 @@ test.describe('Boost action without a MetaBoost tag', () => {
         page,
         testInfo,
         'The PayPal channel shows Boost.',
-        page.getByRole('button', { name: 'Boost' })
+        page.locator('header').getByRole('button', { name: 'Boost', exact: true })
       );
     });
 
     await test.step('Open the boost dialog and see that PayPal sending is not available yet.', async () => {
-      await page.getByRole('button', { name: 'Boost' }).click();
+      await page.locator('header').getByRole('button', { name: 'Boost', exact: true }).click();
       const dialog = page.getByRole('dialog', { name: 'Boost' });
       await expect(dialog).toBeVisible();
       await expect(dialog.getByRole('button', { name: 'PayPal' })).toBeVisible();

@@ -11,7 +11,7 @@
 .summaryDivider {
   margin: var(--spacing-xl) 0 var(--spacing-md);
   border: 0;
-  border-top: 1px solid var(--form-element-border-color);
+  border-top: 1px solid var(--border-color-opaque);
 }
 
 .summaryTotals {
@@ -106,7 +106,7 @@
 .paymentMethodHairline {
   margin: 0;
   border: 0;
-  border-top: 1px solid var(--form-element-border-color);
+  border-top: 1px solid var(--border-color-opaque);
 }
 
 .boostAmountInputs {
@@ -229,7 +229,7 @@
   grid-template-columns: 1fr auto;
   gap: var(--spacing-md) var(--spacing-xl);
   padding: var(--spacing-md) 0;
-  border: 1px solid var(--form-element-border-color);
+  border: 1px solid var(--border-color-tertiary);
   border-radius: var(--border-radius);
 }
 
@@ -281,7 +281,7 @@
 .paymentErrorSummary {
   margin-top: var(--spacing-lg);
   padding: var(--spacing-md);
-  border: 1px solid var(--form-element-border-color);
+  border: 1px solid var(--border-color-tertiary);
   border-radius: var(--border-radius);
   background: var(--background-color-secondary);
 }

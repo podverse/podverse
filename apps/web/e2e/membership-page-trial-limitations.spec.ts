@@ -31,14 +31,14 @@ test.describe('Web membership page trial limitations and renew route', () => {
     const tableCapped = await page.getByRole('table').evaluate((element) => {
       const box = element.getBoundingClientRect();
       const mainColumn = element.closest('[data-testid="main-column"]');
-      const wrap = element.parentElement;
-      if (mainColumn === null || wrap === null) {
+      const section = element.closest('section');
+      if (mainColumn === null || section === null) {
         return false;
       }
       const columnBox = mainColumn.getBoundingClientRect();
       const expected = Math.min(columnBox.width, 800);
       return (
-        getComputedStyle(wrap).maxWidth === '800px' &&
+        getComputedStyle(section).maxWidth === '800px' &&
         Math.abs(box.left - columnBox.left) < 2 &&
         Math.abs(box.width - expected) < 2
       );

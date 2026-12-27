@@ -41,10 +41,14 @@ async function openNodeBoost(page: Page, mode: WeblnStubMode): Promise<void> {
   await acceptBoostsAgreement(page);
   await page.goto(`/podcast/${E2E_BOOST_NODE_CHANNEL_ID_TEXT}`);
   await expect(page).toHaveURL(new RegExp(`/podcast/${E2E_BOOST_NODE_CHANNEL_ID_TEXT}`));
-  await page.getByRole('button', { name: 'Boost', exact: true }).click();
+  await page.locator('header').getByRole('button', { name: 'Boost', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Boost' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByTestId('boost-payment-method-balance')).toHaveText('Balance: 1234 sats');
+  // The node fixture splits evenly between two recipients; one sat floors to zero for both.
+  const amount = dialog.getByRole('spinbutton', { name: 'Send to Creator' });
+  await amount.fill('100');
+  await expect(amount).toHaveValue('100');
 }
 
 test.describe('Boost send summary', () => {

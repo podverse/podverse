@@ -10,7 +10,7 @@ const ARTIST_TITLE = 'E2E Directory Artist';
 const PERSON_NAME = E2E_PERSON_HOST_NAME;
 const PROFILE_NAME = 'E2E SEO Public Profile';
 
-const searchField = (page: Page) => page.getByLabel('Search', { exact: true });
+const searchField = (page: Page) => page.getByRole('textbox', { name: 'Search', exact: true });
 
 const searchGlobal = (page: Page) => page.getByRole('link', { name: 'Search Global', exact: true });
 

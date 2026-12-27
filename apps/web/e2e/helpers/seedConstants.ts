@@ -232,8 +232,9 @@ export const E2E_ADD_BY_RSS_TEST_ASSETS_FEED_URL = 'http://localhost:2111/feeds/
 /** The seeded account follows the test-assets feed with this title and artwork. */
 export const E2E_ADD_BY_RSS_TEST_ASSETS_FEED_TITLE =
   'Vitium amitto volup traho praesentium tantillus totam balbus balbus paulatim.';
+/** Committed deterministic E2E channel art (generated media-pool images are not in CI). */
 export const E2E_ADD_BY_RSS_TEST_ASSETS_FEED_IMAGE_URL =
-  'http://localhost:2111/images/image-005-300.jpg';
+  'http://localhost:2111/e2e/images/e2e-embed-channel-art-1400.png';
 export const E2E_ADD_BY_RSS_RESOURCE_WITH_POSITION_HASH_ID = getAddByRSSHashId({
   feed_url: E2E_ADD_BY_RSS_TEST_ASSETS_FEED_URL,
   channel_id_text: E2E_ADD_BY_RSS_CHANNEL_ID_TEXT,
