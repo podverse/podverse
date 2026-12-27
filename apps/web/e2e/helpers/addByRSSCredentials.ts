@@ -4,8 +4,9 @@ import { expect } from '@playwright/test';
 import type { AddByRSSParseCacheEntry, AddByRSSPublisherListedFeed } from '@podverse/helpers';
 
 import { withCookieWriteIntent } from './cookieWriteIntent';
+import { E2E_API_V2_BASE_URL, E2E_WEB_ORIGIN } from './e2eUrls';
 
-export const E2E_API_BASE_URL = 'http://localhost:4030/api/v2';
+export const E2E_API_BASE_URL = E2E_API_V2_BASE_URL;
 
 const LOGIN_EMAIL = 'e2e-user@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';
@@ -75,7 +76,7 @@ export type StubbedParseRequests = {
 const REQUEST_ID_PREFIX = 'e2e-credentials-';
 
 export const corsHeaders = (route: Route): Record<string, string> => ({
-  'Access-Control-Allow-Origin': route.request().headers()['origin'] ?? 'http://localhost:4032',
+  'Access-Control-Allow-Origin': route.request().headers()['origin'] ?? E2E_WEB_ORIGIN,
   'Access-Control-Allow-Credentials': 'true',
 });
 

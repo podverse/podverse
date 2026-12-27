@@ -130,9 +130,15 @@ Use `run <slug>` instead of `plan <slug>` when the set is already planned. Use
   rebases, renumbers its migration, moves the readiness marker, and runs
   `make db_regen_linear_baseline` and `make db_verify_linear_baseline`. Mobile SQLite migration
   versions follow the same rule. Never hand-merge the `.sql.gz` baselines.
-- Unit tests, type-check, and lint run in any worktree at any time. API integration, web E2E, and
-  Maestro share fixed ports, containers, test databases, and simulators, so they run in one
-  worktree at a time, after rebasing on `develop`.
+- Unit tests, type-check, lint, API integration (`npm run test:e2e:api`), and web/management-web
+  Playwright E2E (`make e2e_test_*`) can all run in parallel across worktrees. Each linked worktree
+  acquires a sticky slot (`1..WORKTREE_MAX_SLOTS`, default `4`) via `org-shared/worktree-env`,
+  receiving isolated Postgres databases (`*_s<N>`, `*_test_s<N>`), isolated Valkey logical DB
+  indices (`KEYVALDB_DB`), and non-overlapping `+100` port blocks (`13000 + N*100`) against the
+  single shared Podverse backing stack (`podverse_local_db` `:5432`, `podverse_local_keyvaldb`
+  `:6379`, `podverse_local_mq` `:5684`). Playwright targets also enforce the machine-wide
+  `WORKTREE_MAX_CONCURRENT_E2E` (default `2`) concurrency semaphore.
+- Mobile Maestro still needs one simulator/emulator per concurrent worktree.
 - Merge in dependency order and rebase the open worktrees after each merge.
 
 ## Primary checkout has uncommitted work

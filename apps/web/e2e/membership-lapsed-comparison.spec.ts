@@ -2,12 +2,13 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
 const ACTIVE_TRIAL_EMAIL = 'e2e-api-keys@example.com';
 const EXPIRED_EMAIL = 'e2e-api-keys-expired@example.com';
 const LOGIN_PASSWORD = 'Test!1Aa';
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
 
 async function login(page: Page, email: string): Promise<void> {
   const loginResponse = await page.request.post(API_LOGIN_URL, {

@@ -7,6 +7,7 @@ import { Client } from 'pg';
 import { buildPodverseApiTestEnv } from '@podverse/helpers-config';
 
 import { withCookieWriteIntent } from './cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './e2eUrls';
 
 /**
  * Account-session E2E helpers. The sessions account is dedicated to these specs so ending its
@@ -16,7 +17,7 @@ export const E2E_SESSIONS_EMAIL = 'e2e-sessions@example.com';
 
 export const E2E_SESSIONS_PASSWORD = 'Test!1Aa';
 
-export const E2E_API_BASE_URL = 'http://localhost:4030/api/v2';
+export const E2E_API_BASE_URL = E2E_API_V2_BASE_URL;
 
 export const FIREFOX_WINDOWS_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0';

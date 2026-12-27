@@ -40,6 +40,7 @@ export function startAccountEventPublisher(config: {
   host: string;
   port: number;
   password: string;
+  db?: number;
 }): void {
   if (publisher !== null) {
     return;
@@ -52,6 +53,7 @@ export function startAccountEventPublisher(config: {
     host: config.host,
     port: config.port,
     password: config.password,
+    db: config.db ?? 0,
     connectionName: PUBLISHER_CONNECTION_NAME,
     retryStrategy: () => ACCOUNT_EVENT_REDIS_RECONNECT_DELAY_MS,
     enableOfflineQueue: false,

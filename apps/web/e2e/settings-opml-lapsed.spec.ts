@@ -4,9 +4,10 @@ import type { APIResponse, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
-const API_BASE_URL = 'http://localhost:4030/api/v2';
+const API_BASE_URL = E2E_API_V2_BASE_URL;
 const LOGIN_URL = `${API_BASE_URL}/auth/login`;
 const LOGIN_PASSWORD = 'Test!1Aa';
 const SAMPLE_OPML_PATH = path.join(__dirname, 'fixtures/sample-opml-import.opml');

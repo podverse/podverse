@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { E2E_WEB_ORIGIN } from './helpers/e2eUrls';
 import {
   E2E_MERGED_OLD_CHANNEL_ID_TEXT,
   E2E_MERGED_SURVIVOR_CHANNEL_ID_TEXT,
@@ -33,7 +34,7 @@ test.describe('Merged channel redirects', () => {
     const baseURL =
       typeof testInfo.project.use.baseURL === 'string'
         ? testInfo.project.use.baseURL
-        : 'http://localhost:4032';
+        : E2E_WEB_ORIGIN;
     await page.context().addCookies([
       {
         name: 'local-settings',

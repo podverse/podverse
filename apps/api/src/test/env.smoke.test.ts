@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 describe('API test environment', () => {
-  it('has test DB port configured (not dev port 5432)', () => {
-    expect(process.env.DB_PORT).toBe('5732');
-    expect(process.env.DB_APP_NAME).toBe('podverse_app_test');
+  it('has test DB configured with test database name (isolated from dev DB)', () => {
+    expect(process.env.DB_PORT).toBeDefined();
+    expect(process.env.DB_APP_NAME).toMatch(/^podverse_app_test(_s\d+)?$/);
+    expect(process.env.KEYVALDB_DB).toBeDefined();
+    expect(Number(process.env.KEYVALDB_DB)).toBeGreaterThanOrEqual(1);
   });
 
   it('has test env vars set', () => {

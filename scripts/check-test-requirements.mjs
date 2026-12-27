@@ -7,10 +7,13 @@
 
 import net from 'net';
 
-const DB_HOST = process.env.DB_HOST ?? 'localhost';
-const DB_PORT = Number(process.env.DB_PORT ?? '5732', 10);
-const VALKEY_HOST = process.env.VALKEY_HOST ?? 'localhost';
-const VALKEY_PORT = Number(process.env.VALKEY_PORT ?? '6679', 10);
+const DB_HOST = process.env.TEST_DB_HOST ?? process.env.DB_HOST ?? 'localhost';
+const DB_PORT = Number(process.env.TEST_DB_PORT ?? process.env.DB_PORT ?? '5432', 10);
+const VALKEY_HOST = process.env.TEST_KEYVALDB_HOST ?? process.env.VALKEY_HOST ?? 'localhost';
+const VALKEY_PORT = Number(
+  process.env.TEST_KEYVALDB_PORT ?? process.env.VALKEY_PORT ?? process.env.KEYVALDB_PORT ?? '6379',
+  10
+);
 
 function checkPort(host, port) {
   return new Promise((resolve) => {
@@ -49,7 +52,7 @@ async function main() {
   console.error('  make test_deps');
   console.error('');
   console.error(
-    'This starts Postgres on port 5732 and Valkey on 6679, creates podverse_app_test and podverse_management_test, and applies their schemas.'
+    `This ensures shared Postgres (${DB_PORT}) and Valkey (${VALKEY_PORT}) are running, creates this worktree slot's test databases, and applies their schemas.`
   );
   console.error('See: make help_test');
   process.exit(1);

@@ -223,6 +223,7 @@ type Config = {
     host: string;
     port: number;
     password: string;
+    db?: number;
     cacheExpiration: number;
   };
   playback: {
@@ -639,6 +640,12 @@ export const config: Config = {
     host: process.env.KEYVALDB_HOST!,
     port: Number(process.env.KEYVALDB_PORT!),
     password: process.env.KEYVALDB_PASSWORD!,
+    db: (() => {
+      const raw = process.env.KEYVALDB_DB;
+      if (!raw || raw.trim() === '') return 0;
+      const parsed = Number.parseInt(raw, 10);
+      return Number.isInteger(parsed) && parsed >= 0 ? parsed : 0;
+    })(),
     cacheExpiration: readRequiredPositiveExpirationEnv('KEYVALDB_CACHE_EXPIRATION'),
   },
   playback: {

@@ -2,9 +2,10 @@ import type { APIRequestContext, Locator, Page, PlaywrightWorkerArgs } from '@pl
 import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { capturePageLoad } from './helpers/stepScreenshots';
 
-const E2E_API_BASE_URL = 'http://localhost:4030/api/v2';
+const E2E_API_BASE_URL = E2E_API_V2_BASE_URL;
 
 /** Dedicated account. Sync the email with tools/web/seed-e2e.mjs (`E2E_CHANGE_PASSWORD_WEB_EMAIL`). */
 const CHANGE_PASSWORD_EMAIL = 'e2e-change-password-web@example.com';

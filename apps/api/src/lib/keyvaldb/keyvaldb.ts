@@ -11,6 +11,7 @@ const keyvaldb = new Redis({
   host: config.keyvaldb.host,
   port: config.keyvaldb.port,
   password: config.keyvaldb.password,
+  db: config.keyvaldb.db ?? 0,
   retryStrategy: () => {
     // Never return null — keep reconnecting at a steady, low frequency.
     return RECONNECT_DELAY_MS;

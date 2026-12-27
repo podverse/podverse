@@ -2,12 +2,13 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { withCookieWriteIntent } from './helpers/cookieWriteIntent';
+import { E2E_API_V2_BASE_URL } from './helpers/e2eUrls';
 import { E2E_TASTE_PROFILE_EMAIL, E2E_TASTE_PROFILE_PASSWORD } from './helpers/legalConsent';
 import { E2E_HLS_CHANNEL_ID_TEXT, E2E_HLS_CHANNEL_TITLE } from './helpers/seedConstants';
 import { actionAndCapture, capturePageLoad } from './helpers/stepScreenshots';
 
-const API_LOGIN_URL = 'http://localhost:4030/api/v2/auth/login';
-const API_BASE = 'http://localhost:4030/api/v2';
+const API_LOGIN_URL = `${E2E_API_V2_BASE_URL}/auth/login`;
+const API_BASE = E2E_API_V2_BASE_URL;
 const CHECK_BACK_TEXT =
   'Shows appear here when other listeners who follow what you follow enjoy something new.';
 
