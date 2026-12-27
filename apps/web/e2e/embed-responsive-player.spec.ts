@@ -173,11 +173,16 @@ test.describe('Embed responsive player', () => {
   }) => {
     await page.goto(`/embed/episode/${EMBED_FIXTURE_PODCAST_EPISODE_AUDIO_ID_TEXT}?player=compact`);
     await expect(page.getByTestId('embed-single-shell')).toBeVisible();
+    // Chapter markers render once the fetched chapters and duration are known; hover before
+    // that has no chapter to find under the pointer.
+    await expect(page.locator('[class*="chapterMarker"]').first()).toBeVisible();
     await hoverProgressBarCenter(page);
     await expect(page.getByRole('tooltip')).toHaveCount(0);
 
+    // Keep the 60s episode audio so the progress bar center sits inside chapter two; the
+    // video alternate enclosure is 120s and these chapters end at 60s.
     await page.goto(
-      `/embed/episode/${EMBED_FIXTURE_PODCAST_EPISODE_AUDIO_ID_TEXT}?presentation=video&player=responsive&t=${EMBED_SAMPLE_CHAPTER_TWO_START_SECONDS + 6}`
+      `/embed/episode/${EMBED_FIXTURE_PODCAST_EPISODE_AUDIO_ID_TEXT}?presentation=audio&player=responsive&t=${EMBED_SAMPLE_CHAPTER_TWO_START_SECONDS + 6}`
     );
     await expect(page.getByTestId('embed-responsive-stage')).toBeVisible();
     await expect(page.getByTestId('embed-segment-info-bar')).toBeVisible();
