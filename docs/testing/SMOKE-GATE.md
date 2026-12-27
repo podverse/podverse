@@ -48,7 +48,9 @@ npm run test:smoke
 ```
 
 `npm run test:smoke` prepares test dependencies and builds packages unless
-`SMOKE_SKIP_DEPS=1` or `SMOKE_SKIP_BUILD=1` is set. Reports land in `.artifacts/smoke/`:
+`SMOKE_SKIP_DEPS=1` or `SMOKE_SKIP_BUILD=1` is set. Report targets accept
+`E2E_STEP_SCREENSHOTS=false` to skip per-step images; `run-smoke.sh` defaults to enabled and honors
+the same env var. Reports land in `.artifacts/smoke/`:
 `test-run-summary.json`, `test-run-summary.md`, `reports/`, `logs/`, and `fragments/`.
 
 ## What blocks deploy

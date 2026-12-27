@@ -42,7 +42,7 @@ esac
 export CI="${CI:-true}"
 export NO_COLOR=1
 export PLAYWRIGHT_HTML_OPEN=never
-export E2E_STEP_SCREENSHOTS=true
+export E2E_STEP_SCREENSHOTS="${E2E_STEP_SCREENSHOTS:-true}"
 
 STARTED_AT="${ON_DEMAND_E2E_STARTED_AT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
 REPO_NAME="${ON_DEMAND_E2E_REPO:-${GITHUB_REPOSITORY:-podverse/podverse}}"
@@ -183,7 +183,7 @@ run_playwright_group() {
     env CI="$CI" \
       PLAYWRIGHT_HTML_OUTPUT_DIR="$out_dir" \
       PLAYWRIGHT_HTML_OPEN=never \
-      E2E_STEP_SCREENSHOTS=true \
+      E2E_STEP_SCREENSHOTS="$E2E_STEP_SCREENSHOTS" \
       E2E_REPORT_SPEC="$spec_env" \
       npm run "$script_name" -w "$workspace" -- \
       --reporter=../../scripts/e2e-html-steps-reporter.ts "${specs[@]}"

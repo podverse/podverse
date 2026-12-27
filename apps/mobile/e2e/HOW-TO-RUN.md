@@ -52,7 +52,8 @@ make e2e_test_report
 ```
 
 `e2e_test_report` starts the web E2E servers, runs API integration tests, then all web and
-management-web variants. On macOS it opens the report hub when it finishes.
+management-web variants. Reports stay closed by default; add `E2E_OPEN_REPORT=1` to open the
+report hub when the run finishes, or `E2E_STEP_SCREENSHOTS=false` to skip per-step screenshots.
 
 API integration only (still needs `make test_deps`):
 
@@ -234,7 +235,8 @@ npm run mobile:e2e:test -- --platform android <area>
 ```
 
 A comma-separated list runs several areas in one invocation and writes **one** report hub
-(`latest` points at that hub):
+(`latest` points at that hub). Reports do not open automatically; pass `--open-report` or set
+`E2E_OPEN_REPORT=1` only when you want the browser opened:
 
 ```bash
 npm run mobile:e2e:test -- --platform ios hello-world,locale-switch-home-smoke

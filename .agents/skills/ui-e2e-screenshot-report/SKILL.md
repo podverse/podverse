@@ -44,6 +44,7 @@ End the implementation response with:
 
 1. A fenced `bash` block with the exact command for the operator to run.
 2. The expected report hub under `.artifacts/e2e-reports/latest/index.html` (slot links open in new tabs).
+3. Reports do not open a browser automatically. Include `E2E_OPEN_REPORT=1` only when the operator asked for the browser to open, and `E2E_STEP_SCREENSHOTS=false` when screenshots are not needed.
 
 ## When this skill does not apply
 
