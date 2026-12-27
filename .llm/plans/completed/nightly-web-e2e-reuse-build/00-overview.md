@@ -8,9 +8,9 @@ When opening or summarizing the implementation PR, include a **large bold headin
 
 ## Gate
 
-**Unblocked (2026-12-26):** Ready for implementation now. Nightly E2E [run 52018064551](https://github.com/podverse/podverse/actions/runs/52018064551) was cancelled so we can land these efficiency improvements before the next full nightly run. Use completed full baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304) for timing comparison.
+**Completed (2026-12-26):** Implemented and merged in [PR #1151](https://github.com/podverse/podverse/pull/1151); issue [#1146](https://github.com/podverse/podverse/issues/1146) filed and closed. Nightly E2E [run 52018064551](https://github.com/podverse/podverse/actions/runs/52018064551) was cancelled so these efficiency improvements could land before the next full nightly run. Baseline timing reference: completed full run [51931977304](https://github.com/podverse/podverse/actions/runs/51931977304).
 
-File a GitHub issue before the first product edit and land the implementation on a `chore/nightly-web-e2e-reuse-build` branch. This `llm/nightly-web-e2e-reuse-build` PR is plan-only and stays draft.
+Implemented on `chore/nightly-web-e2e-reuse-build` off `origin/develop`. This `llm/nightly-web-e2e-reuse-build` PR is plan-only, stays draft, and is never merged.
 
 ## Problem
 
@@ -64,3 +64,11 @@ Every single variant's Playwright `webServer` config (`apps/web/playwright.e2e-w
 
 - Do not share a running Next.js/API process across variants with different runtime configs.
 - Do not skip builds for any variant that depends on build-time `NEXT_PUBLIC_*` inlining.
+
+## Handoff
+
+- **Done:** Plan authored, unblocked, and implemented in [PR #1151](https://github.com/podverse/podverse/pull/1151) (merged); issue [#1146](https://github.com/podverse/podverse/issues/1146) closed. Plan moved to `.llm/plans/completed/nightly-web-e2e-reuse-build/00-overview.md`.
+- **Next agent work:** After the next nightly run, compare `web-api` duration and per-variant logs against baseline [run 51931977304](https://github.com/podverse/podverse/actions/runs/51931977304) and confirm the prebuild log plus clean per-variant restarts.
+- **Operator decisions:** none.
+- **Operator actions:** Run one focused local variant with and without `E2E_SKIP_BUILD=1` if not already verified before the next nightly; plan-only draft PR stays draft and is never merged.
+- **Open questions and blockers:** none.
