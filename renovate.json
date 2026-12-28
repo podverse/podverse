@@ -2,7 +2,6 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>podverse/renovate-config", ":semanticCommits", ":preserveSemverRanges"],
   "assignees": ["mitchdowney"],
-  "ignoreDeps": ["podverse-partytime"],
   "ignorePaths": [
     "**/node_modules/**",
     "**/bower_components/**",
