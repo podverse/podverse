@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Regenerate package-lock.json under Linux (Docker) so optional deps match CI.
+# Host-side Docker helper kept for release/bump/sync scripts; normal dependency
+# edits happen inside the Linux org-sandbox container.
 # Copies the working tree to a temporary directory, installs there, and copies
-# back only package-lock.json. Host node_modules is not touched.
-# Run from repo root when adding or updating deps, or from bump-version.sh.
-# Requires: Docker.
+# back only package-lock.json. Worktree node_modules (root and apps/mobile) is not touched.
+# Run from repo root. Requires: Docker.
 
 set -euo pipefail
 
@@ -83,4 +84,4 @@ fi
 cp "$TEMP_WORKTREE/package-lock.json" "$REPO_ROOT/package-lock.json"
 
 echo "Done. package-lock.json is now Linux-canonical; commit it so CI uses it."
-echo "Host node_modules was not changed."
+echo "Worktree node_modules was not changed."

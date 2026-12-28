@@ -15,6 +15,15 @@ This is **not** the test verification ladder and **not** the Maestro E2E stack
 All commands are from the **monorepo root**. Use the named tabs in
 `org-shared/.vscode/terminals.json`.
 
+## Where commands run
+
+Normal development runs inside the Linux `org-sandbox` container (org-shared
+`org-agent-sandbox`): root workspace dependency installs, package builds,
+lint, type-check, tests, and Node dev processes. Do not install root workspace `node_modules`
+on the macOS host. Docker infrastructure commands (`make local_*`) run on the host with Docker
+access. The macOS host is only for the native mobile exception (Xcode / iOS Simulator / Android
+/ Maestro / BrowserStack and the standalone `apps/mobile` install).
+
 ## Terminals
 
 | Tab                | Use in this walkthrough                                        | Leave running?        |
@@ -50,7 +59,10 @@ running `dev:workers:parsers`.
 
 - **Docker Desktop** — [Install Docker](https://docs.docker.com/get-docker/).
   Verify with `docker info`.
-- **Node.js 24 LTS** — repo flake via direnv / `./scripts/nix/with-env`, or
+- **Linux `org-sandbox` container** — normal Node/workspace dev flow
+  (org-shared `org-agent-sandbox`).
+- **Node.js 24 LTS** — inside `org-sandbox`, or the repo flake via direnv /
+  `./scripts/nix/with-env` for native mobile tooling, or
   [nvm](https://github.com/nvm-sh/nvm) (see root `.nvmrc`).
   [CURSOR-NIX-WITH-ENV.md](development/tooling/CURSOR-NIX-WITH-ENV.md)
 - **Git**
@@ -70,9 +82,10 @@ git submodule update --init --recursive
 ```
 
 That last command checks out shared Cursor guidance. The symlinks under `.cursor/` are
-already in the clone. `org-shared/llm/MARKER` should be readable. `npm install` installs git
-hooks and enables `submodule.recurse`, which keep `org-shared` updated on later pulls and new
-worktrees. Details: [DOCS-DEVELOPMENT-LLM.md](development/llm/DOCS-DEVELOPMENT-LLM.md).
+already in the clone. `org-shared/llm/MARKER` should be readable. Running the root dependency
+install inside Linux `org-sandbox` (`npm run deps:init` or `npm ci`) installs git hooks and
+enables `submodule.recurse`, which keep `org-shared` updated on later pulls and new worktrees.
+Details: [DOCS-DEVELOPMENT-LLM.md](development/llm/DOCS-DEVELOPMENT-LLM.md).
 
 Then start at [step 2](#2-env-overrides-and-generation) (nothing to tear down).
 `nvm use` is optional if direnv already loads the flake.
@@ -184,24 +197,43 @@ stack is up.
 
 ## 4. Install JS deps and native trees
 
-**Root** (or **Mobile** for the mobile-only lines). First clone / wiped
-`node_modules` / missing `ios/` + `android/`:
+### Linux `org-sandbox` (root workspaces and shared packages)
+
+Run inside the Linux `org-sandbox` container. First clone, wiped root `node_modules`, or after
+dependency changes:
 
 ```bash
-npm run deps:init:native
+npm run deps:init
 ```
 
-That **includes** root `npm install` (do not run `npm install` first). It then
-builds packages, installs standalone `apps/mobile`, and runs Expo prebuild +
-CocoaPods. Root `npm install` alone never installs mobile (outside workspaces).
+This cleans root workspace `node_modules` (and standalone mobile deps unless `--skip-mobile`),
+runs root `npm install` (or `npm ci` with `--ci`), builds shared packages, and installs standalone
+`apps/mobile` JS. Do not run root `npm install` on the macOS host.
 
-If root + mobile JS are already installed and you only need packages:
+If root workspace deps are already installed and you only need packages:
 
 ```bash
 npm run build:packages
 ```
 
-If native trees already exist and you only need a JS reinstall:
+Root workspace `node_modules` created inside `org-sandbox` is Linux-canonical; do not restore a
+root `node_modules` tree on macOS.
+
+### macOS host (native mobile exception only)
+
+Xcode / iOS Simulator / Android emulator / Maestro / BrowserStack and the standalone
+`apps/mobile` install stay on macOS. From **Root** on macOS:
+
+```bash
+npm run deps:init:native
+```
+
+On macOS `deps:init:native` installs standalone `apps/mobile` deps, runs Expo prebuild, and runs
+CocoaPods. It does not install root workspace deps or rebuild shared packages; run
+`npm run deps:init` inside `org-sandbox` so `packages/*/dist` exists for Metro. Root `npm install`
+never installs mobile (outside workspaces).
+
+If native trees already exist and you only need a standalone mobile JS reinstall on macOS:
 
 ```bash
 npm run deps:init
@@ -769,6 +801,9 @@ make local_env_prepare
 make local_env_link
 make local_setup
 make local_management_superuser_create
+# In Linux org-sandbox:
+npm run deps:init
+# On macOS for native mobile only:
 npm run deps:init:native
 ```
 

@@ -137,8 +137,8 @@ grep pattern="@types/node" glob="package.json"
 
 1. **Identify affected files**: Search for the package across all workspaces
 2. **Update versions**: Change all instances to the target version
-3. **Verify**: Run `npm install` to update lock files
-4. **Test**: Run `npm run lint` and `npm run type-check`
+3. **Verify**: Inside Linux `org-sandbox`, run `npm install` to update lock files (root workspaces are Linux-canonical; do not install root `node_modules` on macOS)
+4. **Test**: Run `npm run lint` and `npm run type-check` inside `org-sandbox`
 5. **Commit**: Use conventional commit format
 
 ## Git History for PRs

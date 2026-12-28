@@ -157,10 +157,13 @@ optional issue numbers), then:
   secrets, sync Postgres passwords when the local DB container is running)
 - Runs `direnv allow` in the work tree (if direnv is installed) so the first terminal there loads
   the Nix flake
-- Runs `npm install` in the work tree (via Nix when available) so `node_modules` is ready
+- Does **not** install root workspace `node_modules` on the macOS host. Start the work tree in the
+  Linux `org-sandbox` container (org-shared `org-agent-sandbox`) and run
+  `npm run deps:init` there for root workspace deps and shared package builds.
 
-Optional: set `PODVERSE_NIX_DEV_SHELL` (e.g. `.#fish`) so the Nix shell used for `npm install`
-matches your preferred interactive shell. Example: `PODVERSE_NIX_DEV_SHELL=.#fish make start_feature_worktree`.
+For the macOS-native mobile exception only, install standalone `apps/mobile` deps on the host with
+`npm run deps:init` (or `npm run deps:init:native` for prebuild/CocoaPods). Root workspace
+`node_modules` stays out of the macOS host workflow.
 
 You can then `cd` into the new work tree and start working immediately. See
 [QUICKSTART.md](/docs/QUICKSTART.md) and [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow.

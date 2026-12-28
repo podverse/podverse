@@ -5,8 +5,9 @@
 # so you can start working immediately without re-entering override values.
 # The primary checkout stays on its current branch.
 #
-# Optional: set PODVERSE_NIX_DEV_SHELL (e.g. .#fish) to use a non-default Nix dev shell
-# for npm install and so the environment matches your preferred interactive shell.
+# Root workspace dependencies install inside the Linux org-sandbox container
+# (org-shared org-agent-sandbox), not on the macOS host. On macOS only the
+# standalone apps/mobile install lives on the host for the native mobile exception.
 # The repo uses Nix + direnv; see docs/development/tooling/CURSOR-NIX-WITH-ENV.md.
 
 set -euo pipefail
@@ -118,7 +119,7 @@ else
 fi
 WORKTREE_PATH="$WORKTREE_ABS"
 
-# 7b. Populate org-shared so shared guidance is readable before npm install.
+# 7b. Populate org-shared so shared guidance is readable before work starts.
 echo ""
 echo -e "${CYAN}Checking out org-shared in the work tree...${NC}"
 git -C "$WORKTREE_PATH" submodule update --init --recursive
@@ -128,19 +129,11 @@ echo ""
 echo -e "${CYAN}Setting up work tree env (home secrets + DB password sync)...${NC}"
 make -C "$WORKTREE_PATH" local_env_worktree_setup
 
-# 9. direnv allow and npm install so the work tree is ready when the directory opens
+# 9. direnv allow so the work tree is ready when the directory opens
 if command -v direnv >/dev/null 2>&1; then
   echo ""
   echo -e "${CYAN}Allowing direnv in work tree...${NC}"
   (cd "$WORKTREE_PATH" && direnv allow)
-fi
-echo ""
-echo -e "${CYAN}Running npm install in work tree...${NC}"
-if command -v nix >/dev/null 2>&1; then
-  (cd "$WORKTREE_PATH" && nix develop . ${PODVERSE_NIX_DEV_SHELL:+"$PODVERSE_NIX_DEV_SHELL"} -c npm install)
-else
-  (cd "$WORKTREE_PATH" && npm install)
-  echo -e "${YELLOW}Nix not in PATH; used system npm. For flake tools, run 'direnv allow' and use the Nix shell.${NC}"
 fi
 
 echo ""
@@ -166,7 +159,8 @@ fi
 echo ""
 echo -e "${CYAN}Next steps:${NC}"
 echo "  cd $WORKTREE_PATH"
-echo "  npm run dev:all   (runs build:packages and app builds on first run)"
-echo "  Or to build only: npm run build:packages"
-echo "  For a custom Nix shell (e.g. fish): nix develop .#fish"
+echo "  Start the work tree in Linux org-sandbox and run: npm run deps:init"
+echo "  (Builds packages and installs Linux root workspace deps; do not run root npm install on macOS.)"
+echo "  On macOS for native mobile only: npm run deps:init:native"
+echo "  Then: npm run dev:all   (runs build:packages and app builds on first run)"
 echo ""

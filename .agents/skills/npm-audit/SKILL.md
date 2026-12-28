@@ -40,6 +40,10 @@ non-empty.
 
 ## Investigation Process
 
+Run root workspace `npm` commands below inside the Linux `org-sandbox` container (org-shared
+`org-agent-sandbox`); do not install root workspace `node_modules` on the macOS host. The
+standalone `apps/mobile` install is the only macOS-host exception.
+
 ### Step 1: Understand the Vulnerability
 
 ```bash
@@ -114,7 +118,7 @@ podverse@5.4.12
        }
      }
      ```
-   - **Then:** `npm install` and re-audit
+   - **Then:** `npm install` inside Linux `org-sandbox` and re-audit
 
 4. **Nested optional dependency bug** (hardest case)
    - npm's resolver installs optional dependencies into their own node_modules folder
@@ -184,9 +188,10 @@ old entries after a pin is removed so the next sweep does not repeat a failed re
 `npm install`.
 
 **Fix:** Declare the patched versions as **root `dependencies`**, reference them with `$postcss` /
-`$sharp` in `overrides` (including under `"next": { ... }`), then **regenerate the lockfile**
-(`rm package-lock.json` + `npm install`, or `./scripts/development/update-lockfile-linux.sh`).
-Incremental installs often leave nested paths stale.
+`$sharp` in `overrides` (including under `"next": { ... }`), then **regenerate the lockfile** inside
+Linux `org-sandbox` (`rm package-lock.json` + `npm install`). `./scripts/development/update-lockfile-linux.sh`
+stays available for host-side release/sync/bump scripts. Incremental installs often leave nested
+paths stale.
 
 ### Pattern: npm audit fix --force Causes Regressions
 

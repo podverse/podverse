@@ -12,7 +12,9 @@
 #   3. CocoaPods via pod-install-macos.sh (Nix/direnv stripped)
 #
 # Prefer this over bare `prebuild:clean` + `mobile:pod-install` when ios/android were wiped
-# mid-failure. For a full monorepo clean (root + mobile + packages build), use deps:init:native.
+# mid-failure. Root workspace deps and shared package builds run in Linux org-sandbox
+# (`npm run deps:init` there); on macOS `deps:init:native` handles standalone mobile JS
+# plus prebuild/CocoaPods.
 
 set -euo pipefail
 
