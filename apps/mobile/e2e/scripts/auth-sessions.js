@@ -1,13 +1,15 @@
 // Prepares account sessions for the signed-in devices flow. Maestro drives one device, so the
 // other session, and the sign-out of this device, come from the API.
 //
-// Runs on the host JVM (not the device), so `localhost` is correct for both iOS and Android runs.
-// Requires the Mobile E2E API on :4230 and the web E2E seed fixtures.
+// Runs on the host JVM (not the device). Local runs reach the API at localhost; cloud runs receive
+// E2E_API_BASE_URL (the BrowserStackLocal tunnel host, http://bs-local.com:4230/api/v2) from the
+// device-cloud runner's Maestro env variables.
 //
 // iOS and Android slots run at once against one seeded account. Each action only touches the
 // labels that slot owns.
 //
-// Env (via `runScript: { env: ... }`):
+// Env (via `runScript: { env: ... }` or BrowserStack `setEnvVariables`):
+//   E2E_API_BASE_URL         optional. Mobile API base URL; default http://localhost:4230/api/v2.
 //   E2E_SESSION_ACTION       create-other or end-device. Required.
 //   E2E_OTHER_DEVICE_LABEL   label for create-other. Required for that action.
 //   E2E_DEVICE_LABEL_SUFFIX  " · iOS" or " · Android". Required for end-device.

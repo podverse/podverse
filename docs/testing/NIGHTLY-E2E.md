@@ -127,8 +127,9 @@ Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
    screenshots/video/logs, always tears services/containers/tunnel down, and uploads the same
    `nightly-mobile-<platform>` artifact and `manifest.json` fragment layout as the fallback.
    Metro runs with `EXPO_NO_METRO_LAZY=1`, API base URLs use
-   `http://bs-local.com:4230/api/v2`, and BrowserStack Maestro `TIMEOUT_SLOWEST` is raised to
-   `120000` through `setEnvVariables`.
+   `http://bs-local.com:4230/api/v2`, and BrowserStack Maestro `setEnvVariables` carries
+   `TIMEOUT_SLOWEST=120000` plus `E2E_API_BASE_URL=http://bs-local.com:4230/api/v2` for the
+   host-JVM `runScript` helpers.
 7. **`report`** — downloads all `nightly-*` artifacts (normalizing a single flattened artifact
    back into its named directory when only one suite artifact ran), runs
    `org-shared/scripts/testing/test-report/normalize.mjs` with `--tier full` and the collected

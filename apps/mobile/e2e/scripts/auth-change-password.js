@@ -1,13 +1,15 @@
 // Puts a change-password E2E account back on its stable password before the app logs in,
 // and checks that the screen left it there at the end of the flow.
 //
-// Runs on the host JVM (not the device), so `localhost` is correct for both iOS and Android runs.
-// Requires the Mobile E2E API on :4230 and the web E2E seed fixtures.
+// Runs on the host JVM (not the device). Local runs reach the API at localhost; cloud runs receive
+// E2E_API_BASE_URL (the BrowserStackLocal tunnel host, http://bs-local.com:4230/api/v2) from the
+// device-cloud runner's Maestro env variables.
 //
 // A stable login means the account is already on the stable password. This script does not call
 // change-password in that case: this token is not the app's session, and a change would end it.
 //
-// Env (via `runScript: { env: ... }`):
+// Env (via `runScript: { env: ... }` or BrowserStack `setEnvVariables`):
+//   E2E_API_BASE_URL                  optional. Mobile API base URL; default http://localhost:4230/api/v2.
 //   E2E_ACCOUNT_EMAIL                 required. Refuses the shared seeded emails.
 //   E2E_ACCOUNT_PASSWORD              required. The stable password.
 //   E2E_ACCOUNT_TEMP_PASSWORD         required. Used only when the stable login is 401.

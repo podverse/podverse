@@ -844,6 +844,13 @@ org-shared device-cloud plan/docs, [NIGHTLY-E2E.md](/docs/testing/NIGHTLY-E2E.md
 - **Cloud Maestro timeouts:** set `TIMEOUT_SLOWEST` to at least `120000` in the build
   `setEnvVariables` for cloud runs. The cold iOS dev bundle is ~26 MB and takes tens of seconds
   through BrowserStack Local; the 20s local default can fail during `Downloading X%...`.
+- **Cloud `runScript` API URL:** host-JVM `runScript` helpers (auth sessions, change-password,
+  cross-device playback, now-playing seed/assert, push fixture) read `E2E_API_BASE_URL`. The
+  device-cloud runner derives it from the manifest `tunnelHost` and sends
+  `http://bs-local.com:4230/api/v2` through BrowserStack `setEnvVariables`, so cloud script HTTP
+  calls use the BrowserStackLocal tunnel instead of `localhost:4230`. Local Maestro runs leave
+  it unset and use the script fallback `http://localhost:4230/api/v2`. Override with
+  `--e2e-api-base-url` on `scripts/ci/device-cloud.mjs run`.
 - **Start the full host stack even for `hello-world`:** `npm run mobile:e2e:api:bg`,
   `npm run mobile:e2e:test-assets:bg`, then Metro with `EXPO_NO_METRO_LAZY=1` and
   `EXPO_PUBLIC_MOBILE_API_BASE_URL_IOS`/`..._ANDROID` set to

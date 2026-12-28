@@ -23,6 +23,7 @@ import {
   pollBuild,
   prepareMobileSuite,
   resolveBrowserTarget,
+  resolveMobileE2eApiBaseUrl,
   resolveMobileTarget,
   runCli,
   runDeviceCloud,
@@ -254,6 +255,32 @@ test('parses timeout files and validates timeout overrides', (t) => {
   assert.throws(() => parseTimeoutOverrides(['BAD=1']), DeviceCloudError);
   fs.writeFileSync(file, 'TIMEOUT_FAST=abc\n');
   assert.throws(() => parseTimeoutEnvFile(file), /milliseconds/);
+});
+
+test('resolves mobile cloud API base URL from tunnel host with override', () => {
+  assert.equal(
+    resolveMobileE2eApiBaseUrl({ providerEntry: MANIFEST.providers.browserstack }),
+    'http://bs-local.com:4230/api/v2'
+  );
+  assert.equal(
+    resolveMobileE2eApiBaseUrl({
+      providerEntry: MANIFEST.providers.browserstack,
+      override: 'https://api.example.test/api/v2/',
+    }),
+    'https://api.example.test/api/v2'
+  );
+  assert.throws(
+    () => resolveMobileE2eApiBaseUrl({ providerEntry: {} }),
+    /without a provider tunnelHost/
+  );
+  assert.throws(
+    () =>
+      resolveMobileE2eApiBaseUrl({
+        providerEntry: MANIFEST.providers.browserstack,
+        override: 'ftp://example.test/api/v2',
+      }),
+    /absolute http\(s\) URL/
+  );
 });
 
 test('prepares a filtered cloud suite copy with tunnel-host dev-client URLs', (t) => {
@@ -1470,7 +1497,8 @@ export function createFixtureProvider({ env }) {
   let polls = 0;
   return {
     name: 'fixture',
-    async startBuild() {
+    async startBuild(request) {
+      globalThis.__fixtureStartBuildRequest = request;
       return 'build-cli-1';
     },
     async getBuild() {
@@ -1572,7 +1600,11 @@ export function createFixtureProvider({ env }) {
     process.stderr.write = originalStderrWrite;
   }
 
+  const startRequest = globalThis.__fixtureStartBuildRequest;
+  delete globalThis.__fixtureStartBuildRequest;
   assert.equal(result.exitCode, 1);
+  assert.equal(startRequest.envVariables.E2E_API_BASE_URL, 'http://bs-local.com:4230/api/v2');
+  assert.equal(startRequest.envVariables.TIMEOUT_SLOWEST, '20000');
   assert.match(
     result.output,
     /^DEVICE-CLOUD \| status=failed \| provider=browserstack \| platform=ios \| device=iPhone 17 Pro-26 \| build=build-cli-1 \| duration=75s/m
