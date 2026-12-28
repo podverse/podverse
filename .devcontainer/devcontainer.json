@@ -1,0 +1,26 @@
+{
+  "name": "Podverse Org Sandbox",
+  "image": "org-sandbox:local",
+  "remoteUser": "agent",
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
+  "runArgs": [
+    "--cap-drop=ALL",
+    "--security-opt=no-new-privileges:true",
+    "--read-only",
+    "--tmpfs=/tmp:rw,nosuid,nodev,size=512m",
+    "--tmpfs=/run/secrets:rw,noexec,nosuid,nodev,size=16m,uid=1000,gid=1000,mode=0700",
+    "--tmpfs=/home/agent/.cache:rw,nosuid,nodev,size=512m,uid=1000,gid=1000",
+    "--tmpfs=/home/agent/.config:rw,nosuid,nodev,size=64m,uid=1000,gid=1000",
+    "--tmpfs=/home/agent/.local:rw,nosuid,nodev,size=256m,uid=1000,gid=1000",
+    "--tmpfs=/home/agent/.npm:rw,nosuid,nodev,size=512m,uid=1000,gid=1000"
+  ],
+  "remoteEnv": {
+    "HOME": "/home/agent",
+    "XDG_CACHE_HOME": "/home/agent/.cache",
+    "XDG_CONFIG_HOME": "/home/agent/.config",
+    "XDG_DATA_HOME": "/home/agent/.local/share",
+    "ORG_SANDBOX_REPO": "podverse",
+    "NO_PROXY": "localhost,127.0.0.1,.local,podverse_local_db,podverse_local_keyvaldb,podverse_local_mq,podverse_local_directory_filter,podverse_e2e_mailpit"
+  }
+}
