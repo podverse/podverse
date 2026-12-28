@@ -638,6 +638,636 @@
     },
     {
       "action": "shell",
+      "resource": "*github-app-command.py* git push --force*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * --force*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push -*f *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * -f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push --no-verify*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * --no-verify*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push --delete*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * --delete*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * :*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push --all*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * --all*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push --mirror*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * --mirror*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push --tags*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * --tags*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push --follow-tags*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * --follow-tags*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * refs/tags/*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * tag *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * v*.*.*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * main *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push main *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *:main *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *refs/heads/main *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * develop *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push develop *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *:develop *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *refs/heads/develop *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * staging *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push staging *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *:staging *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *refs/heads/staging *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push * master *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push master *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *:master *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *refs/heads/master *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *+main *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *+develop *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *+staging *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *+master *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *'main'*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *\"main\"*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *'develop'*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *\"develop\"*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *'staging'*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *\"staging\"*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *'master'*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git push *\"master\"*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push * main *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push * develop *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push * staging *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push * master *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *refs/heads/main *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *refs/heads/develop *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *refs/heads/staging *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *refs/heads/master *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *+main *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *+develop *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *+staging *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *+master *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *'main'*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *\"main\"*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *'develop'*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *\"develop\"*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *'staging'*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *\"staging\"*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *'master'*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *\"master\"*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push --force*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push * --force*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push --no-verify*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push * --no-verify*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push --delete*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push * --delete*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push --tags*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push * --tags*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push --follow-tags*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push * --follow-tags*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *:main *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *:develop *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *:staging *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * push *:master *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* gh pr merge *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* gh * pr merge *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* gh issue delete *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* gh * issue delete *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* gh release create *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* gh * release create *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* npm publish *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* pnpm publish *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* yarn publish *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* bun publish *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* ./*sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* ../*sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* scripts/publish/sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* /*/scripts/publish/sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* bash *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* sh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* zsh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* dash *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* /bin/*sh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* /usr/bin/*sh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* /usr/local/bin/*sh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* /opt/homebrew/bin/*sh *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* env *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* sudo *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* command *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* time *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* nice *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* nohup *sync-*-to-*.sh*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git worktree remove *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * worktree remove *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git checkout *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * checkout *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git switch *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * switch *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git stash *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * stash *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git reset *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * reset *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git clean *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * clean *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git restore *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*github-app-command.py* git * restore *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*alpha-deploy/cli.py ship*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
       "resource": "git add *",
       "effect": "allow"
     },
@@ -844,6 +1474,21 @@
     {
       "action": "shell",
       "resource": "gh api *",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*alpha-deploy/cli.py preflight*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*alpha-deploy/cli.py prepare-notes*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*alpha-deploy/cli.py ship --dry-run*",
       "effect": "allow"
     },
     {
