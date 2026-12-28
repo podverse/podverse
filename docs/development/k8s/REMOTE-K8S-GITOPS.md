@@ -72,7 +72,7 @@ Public Podverse alpha web/API and `mcp-alpha` are intentional Cloudflare Tunnel 
 alpha web/API exposure: public while alpha web/API are public, Tailscale-only if they move.
 Admin, OpenBao, Argo CD, Grafana, Forgejo, and S3 hosts must never be added to a public tunnel.
 The canonical homelab hostname matrix, Tailscale ACL baseline, LAN policy, and billing-local tunnel
-decision live in the `k.podcastdj.com` [network exposure record](https://github.com/mitchdowney/k.podcastdj.com/blob/main/docs/k8s/NETWORK-EXPOSURE.md);
+decision live in the `k.podcastdj.com` [network exposure record](https://github.com/podverse/k.podcastdj.com/blob/main/docs/k8s/NETWORK-EXPOSURE.md);
 update that record when exposure changes.
 
 ## Encrypted secrets (GitOps repository)
