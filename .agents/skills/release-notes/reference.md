@@ -21,12 +21,12 @@ GitHub file into a store unless they are intentionally the same.
 The web app does not display it yet, and no script requires it. Write it when a version has
 web-facing changes.
 
-**abcdeployrun podverse alpha** runs `./scripts/publish/sync-develop-to-staging.sh` and the
-alpha GitOps pin. It does not draft notes, promote `main`, or run store steps. If the notes
-file or the scratchpad would make the sync refuse, it stops.
-
 **abcpodversemetaboostalphadeploy** writes the notes the sync needs, commits them on
-`develop`, fast-forward pushes `develop`, and runs that sync for Podverse and MetaBoost.
+`develop`, fast-forward pushes `develop`, and runs that sync for Podverse and MetaBoost
+through `scripts/alpha-deploy/cli.py`. It does not promote `main` or run store steps. If the
+notes file or the scratchpad would make the sync refuse, it stops.
+
+**abcdeploysteps** writes a checklist and does not deploy.
 
 When the destination file exists, quote it. Otherwise run **abcreleasenotes**. With a blank
 scratchpad it drafts from the commits since the last formal tag:

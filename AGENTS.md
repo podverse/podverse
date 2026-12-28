@@ -35,7 +35,7 @@ do not hand-edit baselines.
 One Cursor window: do not open another or run abcplan unless asked. Worktrees are required for
 writes; `abcwtpr` runs only when named.
 
-`abcdeploysteps`/`abcdeployrun` need `podverse`/`metaboost` and `alpha`/`beta`/`production`;
+`abcdeploysteps` needs `podverse`/`metaboost` and `alpha`/`beta`/`production`;
 `abcreleasenotes` needs the repo; `abcworktreesclean` the GitHub org/user;
 `abcplan`/`abctestall` the checkout with the work. Ask if any is missing.
 
