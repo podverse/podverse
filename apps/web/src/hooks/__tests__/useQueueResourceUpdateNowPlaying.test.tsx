@@ -9,6 +9,7 @@ import {
 } from '@podverse/helpers';
 
 import { crossDevicePlaybackStore } from '../../lib/crossDevicePlayback/crossDevicePlaybackStore';
+import type { QueueResourceStoredKeys } from '../../lib/queue/queuePlaybackWrite';
 import { useQueueResourcesUpdateNowPlaying } from '../useQueueResourceUpdateNowPlaying';
 import { makeChannel, makeItem } from './hookDtoFixtures';
 
@@ -59,19 +60,40 @@ const hoisted = vi.hoisted(() => {
     },
   };
 
-  const abridgedIndex: QueueResourcesAbridgedIndex = {
-    add_by_rss_resource_datas: {},
-    clips: {},
-    item_soundbites: {},
-    items: {},
+  const state: {
+    abridgedIndex: QueueResourcesAbridgedIndex;
+    serverKnownKeys: QueueResourceStoredKeys;
+  } = {
+    abridgedIndex: {
+      add_by_rss_resource_datas: {},
+      clips: {},
+      item_soundbites: {},
+      items: {},
+    },
+    serverKnownKeys: {
+      clips: new Set(),
+      item_soundbites: new Set(),
+      items: new Set(),
+      add_by_rss_resource_datas: new Set(),
+    },
   };
 
   return {
     api,
-    abridgedIndex,
+    state,
     loggedInAccount,
     setActiveQueue: vi.fn(),
-    setQueueResourcesAbridgedIndex: vi.fn(),
+    setQueueResourcesAbridgedIndex: vi.fn((next: QueueResourcesAbridgedIndex) => {
+      state.abridgedIndex = next;
+    }),
+    setServerKnownQueueResourceKeys: vi.fn(
+      (
+        next:
+          QueueResourceStoredKeys | ((current: QueueResourceStoredKeys) => QueueResourceStoredKeys)
+      ) => {
+        state.serverKnownKeys = typeof next === 'function' ? next(state.serverKnownKeys) : next;
+      }
+    ),
     updateAbridgedIndex: vi.fn(),
     writePlaybackHandoffLocalState: vi.fn(),
   };
@@ -118,8 +140,10 @@ vi.mock('../../contexts/Queue', () => ({
 
 vi.mock('../../contexts/QueueResourcesAbridgedIndex', () => ({
   useQueueResourcesAbridgedIndex: () => ({
-    queueResourcesAbridgedIndex: hoisted.abridgedIndex,
+    queueResourcesAbridgedIndex: hoisted.state.abridgedIndex,
     setQueueResourcesAbridgedIndex: hoisted.setQueueResourcesAbridgedIndex,
+    serverKnownQueueResourceKeys: hoisted.state.serverKnownKeys,
+    setServerKnownQueueResourceKeys: hoisted.setServerKnownQueueResourceKeys,
   }),
 }));
 
@@ -144,6 +168,15 @@ const item: DTOItem = makeItem({
   title: 'Test item',
   channel_id: 1,
 });
+
+function setServerKnownItem(): void {
+  hoisted.state.serverKnownKeys = {
+    clips: new Set(),
+    item_soundbites: new Set(),
+    items: new Set([item.id]),
+    add_by_rss_resource_datas: new Set(),
+  };
+}
 
 /** Puts this tab in the remote role: checked in as `session-this` while `session-other` plays. */
 function setRoleRemote() {
@@ -185,7 +218,13 @@ describe('useQueueResourcesUpdateNowPlaying', () => {
 
   beforeEach(() => {
     Object.assign(hoisted.loggedInAccount, memberAccount());
-    Object.assign(hoisted.abridgedIndex, emptyAbridgedIndex());
+    hoisted.state.abridgedIndex = emptyAbridgedIndex();
+    hoisted.state.serverKnownKeys = {
+      clips: new Set(),
+      item_soundbites: new Set(),
+      items: new Set(),
+      add_by_rss_resource_datas: new Set(),
+    };
     hoisted.api.reqQueueUpdateIsActiveQueue.mockReset();
     hoisted.api.reqQueueResourceClipAddNowPlaying.mockReset();
     hoisted.api.reqQueueResourceClipAddNowPlaying.mockResolvedValue(undefined);
@@ -196,6 +235,7 @@ describe('useQueueResourcesUpdateNowPlaying', () => {
     hoisted.setActiveQueue.mockClear();
     hoisted.updateAbridgedIndex.mockClear();
     hoisted.setQueueResourcesAbridgedIndex.mockClear();
+    hoisted.setServerKnownQueueResourceKeys.mockClear();
     hoisted.writePlaybackHandoffLocalState.mockClear();
   });
 
@@ -318,7 +358,8 @@ describe('useQueueResourcesUpdateNowPlaying', () => {
 
   it('posts now-playing for a stored item after membership ends and skips the handoff record', async () => {
     Object.assign(hoisted.loggedInAccount, lapsedAccount());
-    hoisted.abridgedIndex.items[item.id] = { d: '30', p: '1', z: true };
+    setServerKnownItem();
+    hoisted.state.abridgedIndex.items[item.id] = { d: '30', p: '1', z: true };
     const { result } = renderHook(() => useQueueResourcesUpdateNowPlaying());
 
     await act(async () => {
@@ -344,7 +385,8 @@ describe('useQueueResourcesUpdateNowPlaying', () => {
 
   it('keeps playing in the browser when a stored-row now-playing post is refused for membership', async () => {
     Object.assign(hoisted.loggedInAccount, lapsedAccount());
-    hoisted.abridgedIndex.items[item.id] = { d: '30', p: '1' };
+    setServerKnownItem();
+    hoisted.state.abridgedIndex.items[item.id] = { d: '30', p: '1' };
     hoisted.api.reqQueueResourceItemAddNowPlaying.mockRejectedValueOnce({
       response: {
         status: 403,
@@ -374,7 +416,8 @@ describe('useQueueResourcesUpdateNowPlaying', () => {
 
   it('propagates a stored-row now-playing failure that is not a membership refusal', async () => {
     Object.assign(hoisted.loggedInAccount, lapsedAccount());
-    hoisted.abridgedIndex.items[item.id] = { d: '30', p: '1' };
+    setServerKnownItem();
+    hoisted.state.abridgedIndex.items[item.id] = { d: '30', p: '1' };
     hoisted.api.reqQueueResourceItemAddNowPlaying.mockRejectedValueOnce(new Error('offline'));
     const { result } = renderHook(() => useQueueResourcesUpdateNowPlaying());
 
@@ -391,5 +434,86 @@ describe('useQueueResourcesUpdateNowPlaying', () => {
       ).rejects.toThrow('offline');
     });
     expect(hoisted.setQueueResourcesAbridgedIndex).not.toHaveBeenCalled();
+  });
+
+  it('keeps a lapsed account local-only after a local snapshot writes the item into the abridged index', async () => {
+    Object.assign(hoisted.loggedInAccount, lapsedAccount());
+    const { result, rerender } = renderHook(() => useQueueResourcesUpdateNowPlaying());
+
+    await act(async () => {
+      await result.current({
+        mpChannel: channel,
+        mpClip: null,
+        mpItem: item,
+        mpItemSoundbite: null,
+        mpCurrentTime: 12,
+        eventKind: 'play',
+      });
+    });
+
+    expect(Object.prototype.hasOwnProperty.call(hoisted.state.abridgedIndex.items, item.id)).toBe(
+      true
+    );
+    expect(hoisted.api.reqQueueResourceItemAddNowPlaying).not.toHaveBeenCalled();
+    expect(hoisted.api.reqQueueUpdateIsActiveQueue).not.toHaveBeenCalled();
+
+    rerender();
+
+    await act(async () => {
+      await result.current({
+        mpChannel: channel,
+        mpClip: null,
+        mpItem: item,
+        mpItemSoundbite: null,
+        mpCurrentTime: 20,
+        eventKind: 'progress_tick',
+        isPlaying: true,
+      });
+    });
+
+    expect(hoisted.api.reqQueueResourceItemAddNowPlaying).not.toHaveBeenCalled();
+    expect(hoisted.api.reqQueueUpdateIsActiveQueue).not.toHaveBeenCalled();
+    expect(hoisted.writePlaybackHandoffLocalState).not.toHaveBeenCalled();
+    expect(hoisted.setQueueResourcesAbridgedIndex).toHaveBeenCalledTimes(2);
+  });
+
+  it('remembers a server-accepted now-playing row for a later lapsed play', async () => {
+    const { result, rerender } = renderHook(() => useQueueResourcesUpdateNowPlaying());
+
+    await act(async () => {
+      await result.current({
+        mpChannel: channel,
+        mpClip: null,
+        mpItem: item,
+        mpItemSoundbite: null,
+        mpCurrentTime: 12,
+        eventKind: 'play',
+      });
+    });
+
+    expect(hoisted.state.serverKnownKeys.items.has(item.id)).toBe(true);
+
+    Object.assign(hoisted.loggedInAccount, lapsedAccount());
+    rerender();
+    hoisted.api.reqQueueResourceItemAddNowPlaying.mockClear();
+    hoisted.api.reqQueueUpdateIsActiveQueue.mockClear();
+
+    await act(async () => {
+      await result.current({
+        mpChannel: channel,
+        mpClip: null,
+        mpItem: item,
+        mpItemSoundbite: null,
+        mpCurrentTime: 20,
+        eventKind: 'pause',
+      });
+    });
+
+    expect(hoisted.api.reqQueueResourceItemAddNowPlaying).toHaveBeenCalledWith(
+      'queue-1',
+      'item-10',
+      expect.objectContaining({ playback_event_kind: 'pause' })
+    );
+    expect(hoisted.api.reqQueueUpdateIsActiveQueue).toHaveBeenCalledWith('queue-1', true);
   });
 });

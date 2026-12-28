@@ -25,7 +25,11 @@ import { getApiRequestService } from '../factories/apiRequestService';
 import { cookieConsentAllowsAnonymousFeatureStorage } from '../lib/cookieConsent/cookieConsentPolicy';
 import { crossDevicePlaybackStore } from '../lib/crossDevicePlayback/crossDevicePlaybackStore';
 import { clampPlaybackPositionForStorage } from '../lib/playback';
-import { queuePlaybackWrite, queueResourceAlreadyStored } from '../lib/queue/queuePlaybackWrite';
+import {
+  queuePlaybackWrite,
+  queueResourceAlreadyStored,
+  rememberQueueResourceStoredKey,
+} from '../lib/queue/queuePlaybackWrite';
 import { writeAnonymousPlaybackSnapshotFromPlayerState } from '../utils/anonymousPlaybackStorage';
 import { buildQueueResourceAbridgedUpdatesFromNowPlayingLike } from '../utils/nowPlayingParamsToAbridgedUpdates';
 import {
@@ -59,14 +63,19 @@ export function useQueueResourcesUpdateNowPlaying() {
   const { loggedInAccount } = useAccount();
   const { queues, setActiveQueue } = useQueues();
   const updateAbridgedIndex = useQueueResourcesAbridgedIndexUpdate();
-  const { queueResourcesAbridgedIndex, setQueueResourcesAbridgedIndex } =
-    useQueueResourcesAbridgedIndex();
+  const {
+    queueResourcesAbridgedIndex,
+    setQueueResourcesAbridgedIndex,
+    serverKnownQueueResourceKeys,
+    setServerKnownQueueResourceKeys,
+  } = useQueueResourcesAbridgedIndex();
 
   const queuesRef = useRef(queues);
   const queueSyncAllowedRef = useRef(
     evaluateFeatureAccess('queue_history_sync', deriveMembershipState(loggedInAccount)).allowed
   );
   const queueResourcesAbridgedIndexRef = useRef(queueResourcesAbridgedIndex);
+  const serverKnownQueueResourceKeysRef = useRef(serverKnownQueueResourceKeys);
   const allowsAnonymousFeatureStorageRef = useRef(
     cookieConsentAllowsAnonymousFeatureStorage(
       config.public.cookieConsent.bannerEnabled,
@@ -91,6 +100,9 @@ export function useQueueResourcesUpdateNowPlaying() {
   useEffect(() => {
     queueResourcesAbridgedIndexRef.current = queueResourcesAbridgedIndex;
   }, [queueResourcesAbridgedIndex]);
+  useEffect(() => {
+    serverKnownQueueResourceKeysRef.current = serverKnownQueueResourceKeys;
+  }, [serverKnownQueueResourceKeys]);
   useEffect(() => {
     allowsAnonymousFeatureStorageRef.current = cookieConsentAllowsAnonymousFeatureStorage(
       config.public.cookieConsent.bannerEnabled,
@@ -129,13 +141,17 @@ export function useQueueResourcesUpdateNowPlaying() {
       );
     });
 
+    const storedLookup = {
+      clipId: mpClip?.id ?? null,
+      soundbiteId: mpItemSoundbite?.id ?? null,
+      itemId: mpItem?.id ?? null,
+    };
     const playbackWrite = queuePlaybackWrite({
       queueSyncAllowed: queueSyncAllowedRef.current,
-      resourceAlreadyStored: queueResourceAlreadyStored(queueResourcesAbridgedIndexRef.current, {
-        clipId: mpClip?.id ?? null,
-        soundbiteId: mpItemSoundbite?.id ?? null,
-        itemId: mpItem?.id ?? null,
-      }),
+      resourceAlreadyStored: queueResourceAlreadyStored(
+        serverKnownQueueResourceKeysRef.current,
+        storedLookup
+      ),
     });
 
     const writeLocalSnapshot = (): void => {
@@ -212,6 +228,9 @@ export function useQueueResourcesUpdateNowPlaying() {
           nowPlayingBody
         );
       }
+      setServerKnownQueueResourceKeys((current) =>
+        rememberQueueResourceStoredKey(current, storedLookup)
+      );
     } catch (error: unknown) {
       if (playbackWrite === 'stored_row_server' && parseMembershipGateError(error) !== null) {
         writeLocalSnapshot();
