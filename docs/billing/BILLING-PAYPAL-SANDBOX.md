@@ -12,7 +12,7 @@ The operator keeps the named `podverse-local` tunnel and the `billing-local.podc
 record for rare sandbox vendor-webhook testing. It is **not** part of the k3s cluster or its
 `podcastdj` Cloudflare Tunnel, and it returns HTTP 530 when the connector is stopped. Start the
 connector only for an active test window and stop it immediately when testing ends; never point it
-at alpha/production data or a cluster origin. See the canonical [network exposure record](https://github.com/mitchdowney/k.podcastdj.com/blob/main/docs/k8s/NETWORK-EXPOSURE.md).
+at alpha/production data or a cluster origin. See the canonical [network exposure record](https://github.com/podverse/k.podcastdj.com/blob/main/docs/k8s/NETWORK-EXPOSURE.md).
 
 One-time setup, from **Root**, after `cloudflared tunnel login` on the Cloudflare account
 that owns the DNS zone:
