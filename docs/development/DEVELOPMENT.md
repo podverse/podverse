@@ -9,6 +9,12 @@ Use this page as a quick map for development documentation.
 - [QUICKSTART.md](/docs/QUICKSTART.md) — teardown, env, seed, watch stack, admin, mobile
 - [API-CLIENT-BOUNDARIES.md](./API-CLIENT-BOUNDARIES.md)
 
+## Coding agent sandbox
+
+Coding agents run inside `org-sandbox` containers. See
+[AGENT-SANDBOX.md](/org-shared/docs/AGENT-SANDBOX.md) and
+[org-shared/sandbox/README.md](/org-shared/sandbox/README.md).
+
 ## White-label / rebranding
 
 - [REBRANDING-CDN.md](./REBRANDING-CDN.md) — bundled asset checklist (filenames, dimensions), then CDN-hosted icons, manifest, and `NEXT_PUBLIC_*` env map
