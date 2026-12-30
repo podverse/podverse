@@ -24,6 +24,10 @@ matching mobile E2E coverage in the same change.
   - `.artifacts/mobile-e2e-reports/latest/android-phone/index.html`
   - tablet slots (`ios-tablet`, `android-tablet`) when those devices are in the matrix
 
+Before reporting complete or handing off, run the completion health check in
+**response-ending-make-verify** (guidance check after guidance edits, PR checks after any push
+or update, fix agent-fixable failures, clean/pushed/current handoff).
+
 ## Debug with reports
 
 When diagnosing a mobile E2E failure, read the failing slot report (error text and screenshots)

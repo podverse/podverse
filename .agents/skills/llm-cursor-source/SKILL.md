@@ -57,6 +57,13 @@ this checkout unchanged.
 - Do not add duplicate guidance elsewhere; keep one source of truth under `.cursor/`.
 - Name the branch per **branch-naming**. An LLM-only change uses `llm/<slug>`. See [DOCS-DEVELOPMENT-LLM.md](/docs/development/llm/DOCS-DEVELOPMENT-LLM.md) § Branch naming.
 
+## After editing guidance
+
+After editing any always-on guidance, skill, rule, `AGENTS.md`, or opencode instructions, run
+`node org-shared/agent-tools/guidance-inventory/check.mjs --name podverse` and fix byte-budget
+or other check failures in the same change. Keep always-on guidance within the 4096-byte
+Podverse budget. See **response-ending-make-verify** § Completion health check.
+
 ## Skill file hygiene
 
 - Skill frontmatter `name` should match the skill folder name.

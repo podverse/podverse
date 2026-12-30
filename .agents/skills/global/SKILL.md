@@ -177,6 +177,10 @@ Only use eslint-disable when:
 1. There's a documented reason (comment explaining why)
 2. The pattern is intentional (e.g., startup logging module)
 
+Before declaring a task complete or handing off, run the completion health check in
+**response-ending-make-verify** (guidance check after guidance edits, PR checks after any PR
+push/update, clean/pushed/current handoff).
+
 ## Related Skills
 
 - **[Plan Completion](/.agents/skills/plan-completion/SKILL.md)** - Auto-archive completed plans (and full set when last)

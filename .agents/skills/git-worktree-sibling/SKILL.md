@@ -98,6 +98,9 @@ closing it ends its terminal and the run.
   `## Handoff` section: **Done**, **Next agent work**, **Operator decisions**, **Operator
   actions**, and **Open questions and blockers** (write `none` when empty). Leave the worktree
   clean and pushed; no remaining work or operator step lives only in chat or a worktree.
+  Before declaring complete or marking a PR ready, run the completion health check in
+  **response-ending-make-verify** (guidance check after guidance edits, PR checks after pushing
+  or updating, fix agent-fixable failures).
 - A completion gate such as live OpenBao only blocks completion. Keep startable slices in
   Next agent work and say where the session must stop. Plan-only draft PRs stay draft.
 

@@ -13,3 +13,7 @@ End an implementation response with a fenced `bash` block only for checks you di
 integration, web E2E, and mobile Maestro. Omit lint, type-check, and unit tests you already ran.
 The command catalog is **response-ending-make-verify**. A plan-set prompt that is not the last
 omits the block.
+
+Before reporting complete or handing off, run the completion health check in
+**response-ending-make-verify**: run the guidance check after guidance edits, check PR status
+after any push/update, fix agent-fixable failures, and verify clean/pushed/current handoff.
