@@ -41,6 +41,29 @@ commands in a fenced `bash` block.
   `.artifacts/mobile-e2e-reports/latest/`. Keep a leave-running Metro or API server out of
   that block. Tab names come from `org-shared/.vscode/terminals.json`.
 
+## Completion health check (required)
+
+At a safe completion point — immediately after editing always-on guidance, skills, rules,
+`AGENTS.md`, or opencode instructions; after every push, open, or update of a PR before
+reporting complete or handing off; and before marking a PR ready — check repo and PR health
+yourself and fix agent-fixable failures while context is loaded:
+
+- **Guidance:** after any always-on guidance, skill, rule, `AGENTS.md`, or opencode instruction
+  change, run `node org-shared/agent-tools/guidance-inventory/check.mjs --name podverse`. Fix
+  byte-budget and other check failures in the same change; keep always-on guidance under 4096
+  bytes.
+- **PR checks:** after pushing or updating a PR, run `gh pr checks <number>` or
+  `gh pr view <number> --json statusCheckRollup`. Fix failing agent-fixable required checks
+  (guidance, lint, type, test, label) while context is loaded. If truly blocked on CI or the
+  operator, record the pending or failing check names and exact follow-up in the PR `## Handoff`
+  section or top blocked line. Do not report done while a fixable required check is failing or
+  a guidance check is unrun.
+- **Repo state:** verify a clean worktree (`git status --short`), pushed commits, a current PR
+  `## Handoff`, and no unrecorded open questions or operator steps before declaring complete.
+
+This is normal safe agent work, not automatic invocation of `@abcrunbyagent`. `@abcarchive`
+readiness checks stay read-only and operator-invoked; do not run `@abcarchive` automatically.
+
 ## Required response behavior
 
 1. End with runnable verification commands in a fenced `bash` block only for checks the agent

@@ -32,6 +32,10 @@ If the sandbox or consumer test stack lacks a required capability, report the ex
 capability as a setup gap to fix/report, not an automatic operator handoff. Hand off the command
 only when the check is genuinely operator-only or unsupported, and say why.
 
+Before reporting complete or handing off, run the completion health check in
+**response-ending-make-verify**: run the guidance check after guidance edits, inspect PR checks
+after pushing or updating, fix agent-fixable failures, and verify clean/pushed/current handoff.
+
 ## Commands
 
 - Web: `make e2e_test_web_report_spec SPEC=e2e/<spec>.spec.ts`

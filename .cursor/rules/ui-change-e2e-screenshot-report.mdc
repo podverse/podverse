@@ -20,3 +20,6 @@ When you edit files matched by this rule:
 4. If the check cannot run because of a missing sandbox/consumer test-stack capability, report the
    exact missing capability as a setup gap and give the unrun command in a fenced `bash` block
    only when it remains genuinely operator-only or unsupported.
+5. Before reporting complete or handing off, run the completion health check in
+   **response-ending-make-verify** (guidance check after guidance edits, PR checks after pushing
+   or updating, clean/pushed/current handoff).

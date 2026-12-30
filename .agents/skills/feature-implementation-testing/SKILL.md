@@ -35,6 +35,7 @@ gap to fix/report instead of claiming operator-only.
 
 - **Plan creation phase:** Do not implement product code or tests. Include explicit testing work in the plan steps (integration tests for api/management-api changes, E2E tests for web/management-web changes).
 - **Implementation phase:** Add or update the actual test files as required by this policy.
+- **Completion:** Before reporting complete or handing off, run the completion health check in **response-ending-make-verify**: run the guidance check after guidance edits, inspect PR checks after pushing or updating the PR, fix agent-fixable failures, and verify clean/pushed/current handoff.
 
 Apply the relevant skill for _how_ to write the tests (api-testing for integration tests, e2e-page-tests for Playwright specs).
 

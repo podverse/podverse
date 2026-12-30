@@ -22,3 +22,7 @@ genuinely operator-only or unsupported checks such as mobile Maestro. Omit lint,
 unit tests, and supported API integration or web/management-web E2E you already ran. The command
 catalog is **response-ending-make-verify**. A plan-set prompt that is not the last omits the
 block.
+
+Before reporting complete or handing off, run the completion health check in
+**response-ending-make-verify**: run the guidance check after guidance edits, check PR status
+after any push/update, fix agent-fixable failures, and verify clean/pushed/current handoff.

@@ -55,6 +55,13 @@ a setup gap instead of claiming it is operator-only.
 - **Check requirements:** `node scripts/check-test-requirements.mjs` verifies the backing service hosts/ports are reachable; exits with instructions if not (including container-safe shared-service guidance inside `org-sandbox`).
 - **Root command:** `npm run test:e2e:api` (or `make e2e_test_api`) runs check-requirements then both API test suites. Inside `org-sandbox` this uses the shared backing services and container psql/test DB initialization, with no Docker socket.
 
+## Completion
+
+Before reporting complete or handing off, run the completion health check in
+**response-ending-make-verify**. In particular, inspect PR checks after pushing or updating a PR
+and fix agent-fixable API test or check failures while context is loaded; run the guidance
+check after guidance edits, and verify clean/pushed/current handoff.
+
 ## What to update when the API changes
 
 1. **New route**: Add a test file in the appropriate test directory with happy path and error cases.
