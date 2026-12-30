@@ -71,8 +71,10 @@ monorepo fetch helper, the shared logger, and the Node-app path-alias rule.
 - Do not exit 78 for anything except a failed config check.
 - Do not add a Nix flake or a Forgejo workflow for this app. Dependencies change in
   `apps/mcp/package.json`, then regenerate `package-lock.json` inside the Linux `org-sandbox`
-  container (normal dev flow) and commit it. `./scripts/development/update-lockfile-linux.sh`
-  remains for host-side release/sync/bump scripts; do not restore root `node_modules` on macOS.
+  container (normal dev flow, for example `make sandbox_exec CMD="npm install"`) and commit it.
+  `./scripts/development/update-lockfile-linux.sh` is reserved for release/sync/bump scripts
+  internally, not normal dependency changes; do not install or restore root `node_modules` on
+  macOS.
 
 ## Shape
 

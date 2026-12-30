@@ -3,8 +3,9 @@
 # Intended flow: sync develop -> staging (build in GH), then this script: staging -> main (RTM).
 # Do not use develop -> main; main should only advance from the pre-built staging line.
 #
-# The host npm ci and audit run in a temporary worktree, so this checkout and its
-# node_modules are not modified.
+# The release audit's temporary-worktree npm ci and audit do not modify this checkout or
+# its node_modules. Normal developer dependency changes run inside the Linux org-sandbox
+# container, not through this release script.
 # Usage: sync-staging-to-main.sh [--dry-run]
 
 set -euo pipefail

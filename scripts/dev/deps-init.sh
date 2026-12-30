@@ -120,6 +120,12 @@ echo "Mode: $NPM_MODE"
 echo ""
 
 if [[ "$HOST_OS" == "Darwin" ]]; then
+  if [[ "$SKIP_MOBILE" -eq 1 ]]; then
+    echo "Error: root workspace dependency installs run inside the Linux org-sandbox container, not on the macOS host." >&2
+    echo "Use make sandbox_deps in the worktree, or ../org-shared/sandbox/bin/org-sandbox deps --repo podverse --worktree ." >&2
+    exit 1
+  fi
+
   echo "macOS host detected: handling standalone apps/mobile deps only."
   echo "Root workspace deps and shared package builds run inside the Linux org-sandbox container."
   echo ""
@@ -141,8 +147,8 @@ if [[ "$HOST_OS" == "Darwin" ]]; then
 
   echo ""
   echo "=== deps-init complete ==="
-  echo "On macOS, root workspace deps are not installed. In Linux org-sandbox run:"
-  echo "  npm run deps:init"
+  echo "On macOS, root workspace deps are not installed. In the worktree's Linux org-sandbox run:"
+  echo "  make sandbox_deps   # or inside the container: npm run deps:init"
   echo "Host tooling (Xcode, CocoaPods gem, Android SDK) is not installed by this script."
   echo "See apps/mobile/APPS-MOBILE.md § Native toolchain prerequisites."
   exit 0

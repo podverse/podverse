@@ -14,8 +14,8 @@ Authoritative repo-only AI guidance for this repository lives only in:
 Cursor reads this repo's own `.cursor` files after `git pull`. Shared rules and skills follow
 the recorded `org-shared` commit, so a pull that changes that commit needs
 `git submodule update --init --recursive` before those files change; the git hooks installed
-by the root dependency install inside Linux `org-sandbox` (`npm run deps:init` / `npm install`) do
-that automatically. There is no generated mirror tree in the repo.
+by the root dependency install inside Linux `org-sandbox` (`make sandbox_deps`, or
+`npm run deps:init` / `npm install` inside the container) do that automatically. There is no generated mirror tree in the repo.
 
 **`.llm/` is not abcmemory.** It is a planning workspace (plans, templates, context). **abcremember** writes skills under `.agents/skills/` and rules under `.cursor/rules/`, not `.llm/`, unless you explicitly say otherwise. See [.llm/LLM.md](/.llm/LLM.md).
 
@@ -32,8 +32,9 @@ repo root:
 git submodule update --init --recursive
 ```
 
-The root dependency install inside Linux `org-sandbox` (`npm run deps:init` / `npm install`) installs
-the git hooks and enables `submodule.recurse`. After that, a `git pull`,
+The root dependency install inside Linux `org-sandbox` (`make sandbox_deps`, or
+`npm run deps:init` / `npm install` inside the container) installs the git hooks and enables
+`submodule.recurse`. After that, a `git pull`,
 a branch checkout, or a new worktree updates `org-shared` to the recorded commit automatically.
 The hook leaves a dirty, ahead, or diverged submodule checkout unchanged. The command checks
 out the commit this repo records. Leave `--remote` off. `--remote` checks out the tip of

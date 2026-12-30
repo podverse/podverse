@@ -85,7 +85,7 @@ Works same as VS Code. All `.vscode/` configurations apply.
 ### ESLint not working
 
 Ensure you have ESLint extension installed and the workspace is properly loaded. Install root
-workspace dependencies inside Linux `org-sandbox` (`npm run deps:init`), not on the macOS host.
+workspace dependencies inside Linux `org-sandbox` (`make sandbox_deps`), not on the macOS host.
 
 ### TypeScript errors not showing
 

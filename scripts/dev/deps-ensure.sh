@@ -35,7 +35,8 @@ case "${1:-}" in
   root)
     if [[ "$(uname -s)" != "Linux" ]]; then
       echo "Error: root workspace deps install inside the Linux org-sandbox container, not on the macOS host." >&2
-      echo "Run this command in org-sandbox. For standalone mobile only, use: $0 mobile" >&2
+      echo "Use make sandbox_deps (or ../org-shared/sandbox/bin/org-sandbox deps --repo podverse --worktree .)." >&2
+      echo "For standalone mobile only, use: $0 mobile" >&2
       exit 1
     fi
     if install_is_current "."; then

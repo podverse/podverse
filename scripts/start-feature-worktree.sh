@@ -5,9 +5,9 @@
 # so you can start working immediately without re-entering override values.
 # The primary checkout stays on its current branch.
 #
-# Root workspace dependencies install inside the Linux org-sandbox container
-# (org-shared org-agent-sandbox), not on the macOS host. On macOS only the
-# standalone apps/mobile install lives on the host for the native mobile exception.
+# Root workspace dependencies are provisioned inside the new worktree's Linux
+# org-sandbox container (org-shared org-agent-sandbox), not on the macOS host. On macOS only
+# the standalone apps/mobile install lives on the host for the native mobile exception.
 # The repo uses Nix + direnv; see docs/development/tooling/CURSOR-NIX-WITH-ENV.md.
 
 set -euo pipefail
@@ -136,6 +136,16 @@ if command -v direnv >/dev/null 2>&1; then
   (cd "$WORKTREE_PATH" && direnv allow)
 fi
 
+# 10. Provision container-owned Linux node_modules inside the worktree's org-sandbox.
+ORG_SANDBOX_BIN="${ORG_SANDBOX_BIN:-$WORKTREE_PATH/org-shared/sandbox/bin/org-sandbox}"
+if [[ ! -x "$ORG_SANDBOX_BIN" ]]; then
+  echo -e "${YELLOW}Missing org-sandbox launcher at $ORG_SANDBOX_BIN${NC}" >&2
+  exit 1
+fi
+echo ""
+echo -e "${CYAN}Provisioning container-owned Linux node_modules in org-sandbox...${NC}"
+"$ORG_SANDBOX_BIN" deps --repo podverse --worktree "$WORKTREE_PATH"
+
 echo ""
 echo -e "${GREEN}Work tree ready.${NC}"
 echo -e "  Branch:    $BRANCH"
@@ -159,8 +169,10 @@ fi
 echo ""
 echo -e "${CYAN}Next steps:${NC}"
 echo "  cd $WORKTREE_PATH"
-echo "  Start the work tree in Linux org-sandbox and run: npm run deps:init"
-echo "  (Builds packages and installs Linux root workspace deps; do not run root npm install on macOS.)"
+echo "  make sandbox_dev_up SANDBOX_DEV_ARGS=\"--detach\"   # container dev stack (dev:all:watch)"
+echo "  make sandbox_dev_ports                              # host-browser http://localhost:<slot-port> URLs"
+echo "  make sandbox_dev_logs | sandbox_dev_status | sandbox_dev_down"
+echo "  Focused profiles: make sandbox_dev_main | sandbox_dev_management | sandbox_dev_workers"
+echo "  Workspace dependencies stay container-owned; no host root node_modules."
 echo "  On macOS for native mobile only: npm run deps:init:native"
-echo "  Then: npm run dev:all   (runs build:packages and app builds on first run)"
 echo ""

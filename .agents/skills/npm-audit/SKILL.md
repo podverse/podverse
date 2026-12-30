@@ -97,15 +97,18 @@ podverse@5.4.12
 **Root cause types:**
 
 1. **Direct dependency outdated**
+
    - Package in your `package.json` is not at latest
    - **Fix:** `npm upgrade <package>`
 
 2. **Transitive dependency in resolvable chain**
+
    - Intermediate package has a recent version that upgrades the vulnerable dep
    - **Fix:** Upgrade the intermediate package, then re-audit
    - **Example:** firebase-admin@14.x might pull @google-cloud/storage@8.x which uses teeny-request@11.x
 
 3. **Transitive dependency in constrained chain** (most common)
+
    - Latest version of intermediate packages still pin the vulnerable dep
    - **Fix:** Evaluate if npm overrides can force a newer version
    - **Check:**
@@ -189,8 +192,9 @@ old entries after a pin is removed so the next sweep does not repeat a failed re
 
 **Fix:** Declare the patched versions as **root `dependencies`**, reference them with `$postcss` /
 `$sharp` in `overrides` (including under `"next": { ... }`), then **regenerate the lockfile** inside
-Linux `org-sandbox` (`rm package-lock.json` + `npm install`). `./scripts/development/update-lockfile-linux.sh`
-stays available for host-side release/sync/bump scripts. Incremental installs often leave nested
+the Linux `org-sandbox` container (`make sandbox_exec CMD="rm -f package-lock.json && npm install"`).
+`./scripts/development/update-lockfile-linux.sh` is retained only for release/sync/bump scripts
+that call it internally, not normal dependency changes. Incremental installs often leave nested
 paths stale.
 
 ### Pattern: npm audit fix --force Causes Regressions

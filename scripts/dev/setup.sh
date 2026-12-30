@@ -8,6 +8,7 @@ set -euo pipefail
 
 if [[ "$(uname -s)" != "Linux" ]]; then
   echo "Error: root workspace setup runs inside the Linux org-sandbox container." >&2
+  echo "Use make sandbox_deps (or ../org-shared/sandbox/bin/org-sandbox deps --repo podverse --worktree .)." >&2
   echo "On macOS, run 'npm run deps:init' for standalone apps/mobile deps only." >&2
   exit 1
 fi
@@ -27,4 +28,4 @@ bash "$SCRIPT_DIR/deps-init.sh" "$@"
 
 echo ""
 echo "=== Setup Complete ==="
-echo "Run 'npm run dev:api' or 'npm run dev:web' to start development"
+echo "Start dev in the container with: make sandbox_dev_up (host browser URLs: make sandbox_dev_ports)"

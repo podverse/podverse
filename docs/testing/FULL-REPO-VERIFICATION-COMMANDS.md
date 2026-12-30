@@ -22,10 +22,11 @@ and builds shared packages; the reset below is still required for clean app outp
 macOS the same command only reinstalls standalone `apps/mobile` deps for the native mobile
 exception.
 
-**Root (Linux org-sandbox)**
+**Root (Linux org-sandbox, from the worktree root on the host)**
 
 ```bash
-npm run deps:init:ci
+make sandbox_exec CMD="npm run deps:init:ci"
+# or lockfile-strict container provision without cleaning: make sandbox_deps
 ```
 
 ## 1. Reset and prepare generated state

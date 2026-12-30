@@ -26,18 +26,8 @@ fi
 NODE_IMAGE="node:26"
 
 # Default linux/amd64 matches GitHub Actions (ubuntu-latest = x64) optional native deps.
-# On Apple Silicon, emulated amd64 (QEMU) can crash with "Bus error" when optional
-# packages run native postinstalls (e.g. next-intl's @swc/core). Mitigations:
-# - Docker Desktop: enable "Use Rosetta for x86/amd64 emulation on Apple Silicon", or
-# - Set LOCKFILE_DOCKER_PLATFORM=linux/arm64 (native container; see LOCKFILE-LINUX.md).
+# LOCKFILE_DOCKER_PLATFORM can override the platform for release automation when needed.
 DOCKER_PLATFORM="${LOCKFILE_DOCKER_PLATFORM:-linux/amd64}"
-
-if [[ "$(uname -s)" == "Darwin" && "$(uname -m)" == "arm64" && "$DOCKER_PLATFORM" == "linux/amd64" ]]; then
-  echo "Note: emulated linux/amd64 on Apple Silicon can fail with Bus error during @swc/core postinstall."
-  echo "      If that happens: enable Rosetta for x86/amd64 in Docker Desktop (General), or run:"
-  echo "      LOCKFILE_DOCKER_PLATFORM=linux/arm64 $0"
-  echo ""
-fi
 
 copy_working_tree() {
   local dest="$1"
@@ -71,8 +61,7 @@ if ! docker run --rm \
   "$NODE_IMAGE" \
   sh -c "npm install --include=optional"; then
   echo "" >&2
-  echo "Docker/npm install failed. On Apple Silicon + linux/amd64, try Rosetta for amd64 in Docker Desktop," >&2
-  echo "or: LOCKFILE_DOCKER_PLATFORM=linux/arm64 $0 (see docs/development/tooling/LOCKFILE-LINUX.md)." >&2
+  echo "Docker/npm install failed in the release lockfile helper." >&2
   exit 1
 fi
 

@@ -54,8 +54,11 @@ Nix themselves). Inside `org-sandbox`, Node/npm comes from the container.
 From **monorepo root**:
 
 ```bash
-# Inside Linux org-sandbox (root workspaces + packages + standalone mobile JS):
-npm run deps:init
+# From the worktree root on the host: container-owned Linux node_modules (lockfile-strict)
+make sandbox_deps
+# Inside Linux org-sandbox for the full clean install (root workspaces + packages + mobile JS):
+make sandbox_exec CMD="npm run deps:init"
+make sandbox_dev_up SANDBOX_PROFILE=all   # container dev stack; make sandbox_dev_ports for URLs
 
 # On the macOS host for the native mobile exception (standalone apps/mobile JS + prebuild/pods;
 # shared packages/*/dist is built in org-sandbox):

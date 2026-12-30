@@ -157,9 +157,10 @@ optional issue numbers), then:
   secrets, sync Postgres passwords when the local DB container is running)
 - Runs `direnv allow` in the work tree (if direnv is installed) so the first terminal there loads
   the Nix flake
-- Does **not** install root workspace `node_modules` on the macOS host. Start the work tree in the
-  Linux `org-sandbox` container (org-shared `org-agent-sandbox`) and run
-  `npm run deps:init` there for root workspace deps and shared package builds.
+- Does **not** install root workspace `node_modules` on the macOS host. Provision container-owned
+  Linux dependencies with `make sandbox_deps` in the work tree (or `npm run deps:init` inside its
+  `org-sandbox` container) for root workspace deps and shared package builds; start the dev stack
+  with `make sandbox_dev_up` and print URLs with `make sandbox_dev_ports`.
 
 For the macOS-native mobile exception only, install standalone `apps/mobile` deps on the host with
 `npm run deps:init` (or `npm run deps:init:native` for prebuild/CocoaPods). Root workspace

@@ -14,7 +14,12 @@ Open source podcast app with Podcasting 2.0 support.
 Local setup is [docs/QUICKSTART.md](docs/QUICKSTART.md): teardown, env, seed, the watch stack,
 admin, and mobile.
 
-Prerequisites are Docker and Node.js 24 (repo `.nvmrc`, via direnv or nvm).
+Prerequisites are Docker and Node.js 24 (repo `.nvmrc`, via direnv or nvm). Normal app/dev
+processes and root workspace dependencies run inside the worktree's Linux `org-sandbox` container
+(`make sandbox_deps`, `make sandbox_dev_up`, `make sandbox_dev_ports`); do not install root
+workspace `node_modules` on the macOS host. The macOS host is reserved for Docker/backing
+services, the launcher, and the native mobile exception (Xcode/iOS Simulator/Android/Maestro/
+BrowserStack plus standalone `apps/mobile` deps).
 
 ## Directory Structure
 

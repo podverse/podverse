@@ -24,6 +24,29 @@ on the macOS host. Docker infrastructure commands (`make local_*`) run on the ho
 access. The macOS host is only for the native mobile exception (Xcode / iOS Simulator / Android
 / Maestro / BrowserStack and the standalone `apps/mobile` install).
 
+## Containerized dev flow (`org-sandbox`)
+
+From a worktree root with the `org-shared` submodule initialized:
+
+```bash
+make sandbox_deps
+make sandbox_exec CMD="make local_env_worktree_setup"
+make sandbox_exec CMD="make local_db_init"
+make sandbox_dev_up SANDBOX_PROFILE=all SANDBOX_DETACH=1
+make sandbox_dev_ports       # host-browser http://localhost:<slot-port> URLs
+make sandbox_dev_logs
+make sandbox_dev_status
+make sandbox_dev_down
+```
+
+`make sandbox_deps` provisions container-owned Linux `node_modules` from the committed lockfiles
+(never host root `node_modules`). `make sandbox_dev_up` defaults to `SANDBOX_PROFILE=all`
+(`npm run dev:all:watch`); profiles are `all|main|management|workers|web|mcp` and have shortcuts
+`make sandbox_dev_main`, `sandbox_dev_management`, `sandbox_dev_workers`, `sandbox_dev_web`, and
+`sandbox_dev_mcp`. Host edits flow through the `/workspace` bind mount; if Docker does not
+deliver file events, use the polling fallback with `WATCHPACK_POLLING=true
+CHOKIDAR_USEPOLLING=1 TSC_WATCHFILE=usePolling make sandbox_dev_up`.
+
 ## Terminals
 
 | Tab                | Use in this walkthrough                                        | Leave running?        |
@@ -82,9 +105,9 @@ git submodule update --init --recursive
 ```
 
 That last command checks out shared Cursor guidance. The symlinks under `.cursor/` are
-already in the clone. `org-shared/llm/MARKER` should be readable. Running the root dependency
-install inside Linux `org-sandbox` (`npm run deps:init` or `npm ci`) installs git hooks and
-enables `submodule.recurse`, which keep `org-shared` updated on later pulls and new worktrees.
+already in the clone. `org-shared/llm/MARKER` should be readable. The first container dependency
+install (`make sandbox_deps`) runs the repo `prepare` script, which installs git hooks and
+enables `submodule.recurse` so they keep `org-shared` updated on later pulls and new worktrees.
 Details: [DOCS-DEVELOPMENT-LLM.md](development/llm/DOCS-DEVELOPMENT-LLM.md).
 
 Then start at [step 2](#2-env-overrides-and-generation) (nothing to tear down).
@@ -199,16 +222,22 @@ stack is up.
 
 ### Linux `org-sandbox` (root workspaces and shared packages)
 
-Run inside the Linux `org-sandbox` container. First clone, wiped root `node_modules`, or after
-dependency changes:
+From the worktree root on the host, provision container-owned Linux `node_modules` with the
+lockfile-strict sandbox flow (never installs host root `node_modules`):
 
 ```bash
-npm run deps:init
+make sandbox_deps
 ```
 
-This cleans root workspace `node_modules` (and standalone mobile deps unless `--skip-mobile`),
-runs root `npm install` (or `npm ci` with `--ci`), builds shared packages, and installs standalone
-`apps/mobile` JS. Do not run root `npm install` on the macOS host.
+For a full clean container reinstall (cleans workspace and standalone mobile `node_modules`,
+runs `npm ci`, builds shared packages, and installs standalone `apps/mobile` JS), run inside the
+container:
+
+```bash
+make sandbox_exec CMD="npm run deps:init"
+```
+
+Do not run root workspace `npm install`/`npm ci` on the macOS host.
 
 If root workspace deps are already installed and you only need packages:
 
@@ -258,17 +287,19 @@ Valkey, or the directory-filter container. After the workers build, run
 `npm run directory_filter_reconcile -w apps/workers` once. Indexes start empty,
 so a browse term matches nothing until that reconcile.
 
-**Dev** (leave running):
+**Dev** (leave running; run in the worktree's Linux `org-sandbox` container):
 
 ```bash
-npm run dev:all:watch
+make sandbox_dev_up SANDBOX_PROFILE=all
+# Host-browser URLs for this slot: make sandbox_dev_ports
 ```
 
 This starts package watch, workers **compile** watch, API (`:3000`), web sidecar,
 test-assets (`:2111`), web (`:3002`), management API (`:3100`), management-web
-sidecar, management-web (`:3102`), and MCP (`:3010`). `npm run dev:main:all`
-starts MCP as well. `make local_test_mcp` runs the same server in a container on
-`127.0.0.1:3040` and does not take port 3010. Stop it with `make local_mcp_down`.
+sidecar, management-web (`:3102`), and MCP (`:3010`). `make sandbox_dev_main` runs
+`npm run dev:main:all` (starts MCP as well). Within the container `make local_test_mcp` runs the
+MCP server on `127.0.0.1:3040` and does not take port 3010; stop it with
+`make local_mcp_down`.
 
 Wait until the API answers. Run the curl in **Root** or **Mobile**, not in
 **Dev**:
