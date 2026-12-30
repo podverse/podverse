@@ -12,3 +12,7 @@ Playwright or `make e2e_*`.
 Report layout and flow-authoring notes are in [reference.md](reference.md). Reports do not open
 automatically; add `--open-report` or `E2E_OPEN_REPORT=1` only when the operator wants the browser
 opened.
+
+Before reporting complete or handing off, run the completion health check in
+**response-ending-make-verify** (guidance check after guidance edits, PR checks after any push
+or update, fix agent-fixable failures, clean/pushed/current handoff).

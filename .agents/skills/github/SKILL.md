@@ -29,6 +29,27 @@ approve, close, or edit. See **abcrenovate**.
 Branch types and pull request titles are the `branch-naming` skill. Hand the operator a
 protected step in a fish-safe `bash` block.
 
+## Completion and PR health
+
+At a completion point — after guidance edits, after every push/open/update of a PR before
+reporting complete or handing off, and before marking a PR ready — check repo and PR health
+yourself and fix agent-fixable failures while context is loaded:
+
+- Run `node org-shared/agent-tools/guidance-inventory/check.mjs --name podverse` after any
+  always-on guidance, skill, rule, `AGENTS.md`, or opencode instruction change. Fix failures in
+  the same change and keep always-on guidance under 4096 bytes.
+- After pushing or updating a PR, inspect `gh pr checks <number>` or
+  `gh pr view <number> --json statusCheckRollup`. Fix failing agent-fixable required checks
+  (guidance, lint, type, test, label). If truly blocked on CI or the operator, record the
+  pending or failing check names and exact follow-up in the PR `## Handoff` section or top
+  blocked line. Do not report done while a fixable required check is failing or a guidance
+  check is unrun.
+- Before declaring complete or marking ready, verify a clean worktree, pushed commits, a
+  current `## Handoff`, and no unrecorded open questions or operator steps.
+
+This is normal safe agent work, not automatic invocation of `@abcrunbyagent`. `@abcarchive`
+readiness checks stay read-only and operator-invoked.
+
 ## Repository Information
 
 - **Repository**: `podverse/podverse`

@@ -49,6 +49,13 @@ Use this skill when adding or changing auth endpoints, routes, or any API behavi
 - **Check requirements:** `node scripts/check-test-requirements.mjs` verifies ports are reachable; exits with instructions if not.
 - **Root command:** `npm run test:e2e:api` runs check-requirements then both API test suites.
 
+## Completion
+
+Before reporting complete or handing off, run the completion health check in
+**response-ending-make-verify**. In particular, inspect PR checks after pushing or updating a PR
+and fix agent-fixable API test or check failures while context is loaded; run the guidance
+check after guidance edits, and verify clean/pushed/current handoff.
+
 ## What to update when the API changes
 
 1. **New route**: Add a test file in the appropriate test directory with happy path and error cases.

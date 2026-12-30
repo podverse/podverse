@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "repo": "podverse",
+  "githubRepo": "podverse/podverse",
+  "sandboxProfile": "podverse",
+  "backingNetwork": "podverse_local_network",
+  "backingHostnames": [
+    "podverse_local_db",
+    "podverse_local_keyvaldb",
+    "podverse_local_mq",
+    "podverse_local_directory_filter",
+    "podverse_e2e_mailpit"
+  ],
+  "hostPortMap": {
+    "5432": "podverse_local_db:5432",
+    "6379": "podverse_local_keyvaldb:6379",
+    "5684": "podverse_local_mq:5672",
+    "5672": "podverse_local_mq:5672",
+    "7700": "podverse_local_directory_filter:7700",
+    "1025": "podverse_e2e_mailpit:1025",
+    "8025": "podverse_e2e_mailpit:8025"
+  },
+  "materializedEnvDir": "dev/env-overrides/local",
+  "hostOverridesDir": "~/.config/podverse/local-env-overrides",
+  "devSecretPaths": ["secret/dev/sandbox/podverse"],
+  "makeTargets": [
+    "sandbox_config",
+    "sandbox_up",
+    "sandbox_exec",
+    "sandbox_refresh_env",
+    "sandbox_down",
+    "sandbox_status"
+  ]
+}

@@ -22,6 +22,10 @@ For CRUD flows, also apply **e2e-crud-state-matrix**. For membership-gated pages
 **End your response with exact E2E verification commands.** Inside a plan set, only the last
 prompt does, with the cumulative list. See **response-ending-make-verify**.
 
+Before reporting complete or handing off, run the completion health check in
+**response-ending-make-verify**: run the guidance check after guidance edits, inspect PR checks
+after pushing or updating, fix agent-fixable failures, and verify clean/pushed/current handoff.
+
 ## Membership-state testing
 
 Many Podverse features behave differently based on membership state. When testing membership-gated features:
