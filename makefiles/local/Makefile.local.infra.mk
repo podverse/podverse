@@ -17,9 +17,7 @@ local_network_create:
 	docker network create podverse_local_network 2>/dev/null || true
 
 local_network_remove:
-	@if docker network inspect podverse_local_network >/dev/null 2>&1; then \
-		docker network rm podverse_local_network; \
-	fi
+	@./scripts/local-env/remove-network.sh podverse_local_network
 
 local_db_up: local_network_create infra/config/local/db.env
 	docker compose $(COMPOSE_LOCAL_DB_ENV) -f infra/docker/local/db/docker-compose.yml up podverse_local_db -d
