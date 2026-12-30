@@ -25,8 +25,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const ASSET_PORT = Number(process.env.TEST_ASSETS_PORT ?? process.env.ASSET_PORT ?? '2111');
-/** Bind address (default localhost). Set to 0.0.0.0 when running in Docker so other containers can reach the server. */
-const BIND_ADDRESS = process.env.BIND_ADDRESS ?? 'localhost';
+/** Bind address (default localhost; 0.0.0.0 in org-sandbox so the ingress relay and other containers can reach it). */
+const BIND_ADDRESS =
+  process.env.BIND_ADDRESS ?? (process.env.ORG_SANDBOX_CONTAINER === '1' ? '0.0.0.0' : 'localhost');
 
 function parseBasicAuth(
   authHeader: string | undefined

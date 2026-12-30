@@ -22,6 +22,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
+SCRIPT_FILE="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
+# shellcheck source=host-mobile-lock-exec.sh
+source "$SCRIPT_DIR/host-mobile-lock-exec.sh"
+host_mobile_lock_reexec "$SCRIPT_FILE" "$REPO_ROOT" "$@"
+
 E2E_IOS_NAME='iPhone 17 Pro E2E'
 E2E_ANDROID_AVD='Pixel_6_Pro_API_33_e2e'
 E2E_IOS_TABLET_NAME='iPad Pro 13-inch (M4) E2E'

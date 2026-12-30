@@ -15,6 +15,12 @@ This is **not** the test verification ladder and **not** the Maestro E2E stack
 All commands are from the **monorepo root**. Use the named tabs in
 `org-shared/.vscode/terminals.json`.
 
+Containerized `org-sandbox` dev flow (slot-isolated ports, `make sandbox_deps`,
+`make sandbox_dev_up SANDBOX_PROFILE=all`, container-safe `local_db_init`, and the host mobile
+lock): [CONTAINER-DEV-FLOW.md](development/CONTAINER-DEV-FLOW.md). The host commands below
+remain the reference host-lane flow until the Plan 06 Phase 1 feature-parity matrix passes and
+Phase 2 cleanup lands.
+
 ## Terminals
 
 | Tab                | Use in this walkthrough                                        | Leave running?        |

@@ -1,0 +1,131 @@
+# Containerized Podverse dev flow (Plan 06 Phase 1)
+
+Normal Podverse development runs inside the worktree's `org-sandbox` Linux container:
+Node 26, container-owned Linux `node_modules`, slot-isolated loopback ports, and the full
+watch stack. This is the Phase 1 consumer flow; the Mac-host npm documentation cleanup remains
+a later Phase 2 exit gate until the Plan 06 feature-parity matrix passes in both Podverse and
+MetaBoost.
+
+The runtime commands (`org-sandbox deps` and `org-sandbox dev`) come from the shared
+`org-shared` launcher. A Podverse checkout pinned before that runtime is merged cannot run
+these targets yet; update the `org-shared` submodule after the shared dev-flow PR lands.
+
+## First setup
+
+From the worktree root:
+
+```bash
+make sandbox_deps
+make sandbox_exec CMD="make local_env_worktree_setup"
+make sandbox_exec CMD="make local_db_init"
+```
+
+- `make sandbox_deps` provisions container-owned Linux `node_modules` inside the worktree
+  container from the committed lockfiles. It never populates host root `node_modules`.
+  Use `SANDBOX_DEPS_ARGS="--refresh"` when you need a forced reinstall.
+- `make local_env_worktree_setup` works in sandbox mode: it skips host `~/.config` symlink
+  creation, applies the materialized overrides, generates app/infra env files with Docker DNS
+  names for backing services (`podverse_local_db`, `podverse_local_keyvaldb`,
+  `podverse_local_mq`, `podverse_local_directory_filter`, `podverse_e2e_mailpit`), keeps
+  browser-facing URLs on `http://localhost:<slot-port>`, and syncs DB role passwords when
+  Postgres is reachable.
+- `make local_db_init` (or `make sandbox_exec CMD="make local_db_init"`) works inside the
+  container with `DB_HOST=podverse_local_db`: it waits with `pg_isready`, creates the
+  slot-scoped databases, runs linear migrations, bootstraps roles/grants, seeds local dev
+  accounts, ensures `uuid-ossp`, and verifies the bootstrap contract. On the host it uses
+  Docker exec/psql fallback when host `psql` is unavailable.
+
+The host still owns Docker and the shared backing stack (`make local_infra_up`); the container
+joins the shared backing network and does not start duplicate per-worktree infra.
+
+## Dev profiles and wrappers
+
+Make wrappers preserve the Plan 03 sandbox targets and add the Phase 1 dev-flow commands:
+
+| Command                                   | Runs in the worktree container                         |
+| ----------------------------------------- | ------------------------------------------------------ |
+| `make sandbox_deps`                       | `org-sandbox deps`                                     |
+| `make sandbox_dev_up SANDBOX_PROFILE=all` | `npm run dev:all:watch`                                |
+| `make sandbox_dev_all`                    | shortcut for profile `all`                             |
+| `make sandbox_dev_main`                   | `npm run dev:main:all`                                 |
+| `make sandbox_dev_management`             | `npm run dev:management:all`                           |
+| `make sandbox_dev_workers`                | `npm run dev:workers:parsers` (all parser consumers)   |
+| `make sandbox_dev_web`                    | `npm run dev:web:watch`                                |
+| `make sandbox_dev_mcp`                    | `npm run dev:mcp`                                      |
+| `make sandbox_dev_ports`                  | host-browser loopback URLs for the slot                |
+| `make sandbox_dev_logs`                   | recent dev log (optional `SANDBOX_LOG_LINES=500`)      |
+| `make sandbox_dev_status`                 | container/profile/port/node_modules state              |
+| `make sandbox_dev_down`                   | stop dev process and unpublish ports (container stays) |
+| `make sandbox_exec CMD="..."`             | any command inside the container                       |
+| `make sandbox_refresh_env`                | re-materialize host overrides                          |
+| `make sandbox_down`                       | stop/remove the worktree container                     |
+
+`make sandbox_dev_up` runs in the foreground by default. Add `SANDBOX_DETACH=1` to return
+after start, and use `SANDBOX_DEV_ARGS="--command '...'"` for a custom command.
+
+Worker parser consumers run in the same Podverse container as the API/workers, sharing the
+slot DB/Valkey/MQ/Meilisearch names (`DB_APP_NAME=podverse_app_s<N>`,
+`MQ_QUEUE_PREFIX`/`s<N>-`, `MEILI_INDEX_PREFIX`/`s<N>_`). Test-assets runs on slot port
+`2111 + slot offset (+60 on linked slots)` and MCP HTTP on `+20`.
+
+## Browser, ports, and watch/HMR
+
+Every published port is derived from the worktree slot and published only on host
+`127.0.0.1` by the launcher's ingress relay. Inside the container every app binds
+`0.0.0.0` when `ORG_SANDBOX_CONTAINER=1`:
+
+- API and Management API honor `BIND_HOST` (0.0.0.0 in org-sandbox).
+- Web and Management Web run `next dev -H 0.0.0.0` in org-sandbox; the runtime-config
+  sidecars already listen on 0.0.0.0.
+- Test-assets binds 0.0.0.0 in org-sandbox.
+- MCP defaults to `MCP_HTTP_HOST=0.0.0.0`.
+
+The worktree is bind-mounted at `/workspace`, so host edits are the source of truth. Watch
+compilers, nodemon, and Next.js dev reload from the same files. If your Docker host does not
+deliver bind-mount file events to the container, set the polling fallback inside the dev
+shell/container before starting the stack:
+
+```bash
+WATCHPACK_POLLING=true CHOKIDAR_USEPOLLING=1 TSC_WATCHFILE=usePolling make sandbox_dev_up
+```
+
+## In-container checks
+
+Use the container for agent/non-native checks and tests:
+
+```bash
+make sandbox_exec CMD="npm run lint"
+make sandbox_exec CMD="npm run type-check"
+make sandbox_exec CMD="npm --prefix apps/mobile run test"
+make sandbox_exec CMD="npm run mobile:lint"
+make sandbox_exec CMD="npm run type-check:mobile"
+```
+
+Mobile lane A (container editing, lint, type-check, Jest unit/repository tests, and Maestro
+YAML edits) takes no host mobile lock. BrowserStack CI (lane C) also takes no host mobile
+lock.
+
+## Host mobile lane lock
+
+Interactive macOS simulator/emulator/Metro/Maestro runs remain the native lane B exception.
+They use a single-flight global host lock (`concurrency = 1`, `$0`, no BrowserStack sessions):
+
+- Lock directory: `~/.config/podverse-org/host-mobile.lock` (honors `WORKTREE_STATE_DIR`
+  and `PODVERSE_HOST_MOBILE_LOCK_DIR`), with `owner.json` recording PID, created time,
+  worktree, branch, and command.
+- The second worktree fails fast and names the owning worktree/branch/PID/command instead
+  of queueing.
+- A lock whose owner PID is dead is reclaimed on the next run (`process.kill(pid, 0)`
+  pattern from `org-shared/worktree-env`). Normal exit and signals release the lock.
+- Wrapped scripts: local Metro (`mobile:dev`, `mobile:dev:e2e`, physical Android/iOS dev),
+  `mobile:ios` / `mobile:android` (`run-expo-macos.sh`), device ensure/uninstall, E2E
+  install/launch, and local Maestro (`mobile:e2e:test`).
+- EAS/BrowserStack CI scripts and container mobile commands do not invoke the lock.
+
+## Feature-parity status
+
+Live Docker/container verification is operator-gated. Record the current matrix rows
+(toolchain/isolation, container node_modules, dev/watch/HMR, host browser, slot isolation,
+`org-dev-env`, in-container tests, mobile three-lane, host mobile lock) in the implementation
+PR and update this doc only after the matrix passes in both repos. Phase 2 host-npm cleanup
+must wait for that evidence.

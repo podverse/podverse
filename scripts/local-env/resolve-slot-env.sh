@@ -27,7 +27,9 @@ emit_local_infra_secrets() {
   read_env_val() {
     local file="$1" key="$2"
     [[ -f "$file" ]] || return 0
-    grep -E "^${key}=" "$file" | head -n1 | cut -d= -f2- | sed -E 's/^["'"'"'](.*)["'"'"']$/\1/'
+    {
+      grep -E "^${key}=" "$file" | head -n1 | cut -d= -f2- | sed -E 's/^["'"'"'](.*)["'"'"']$/\1/'
+    } || true
   }
 
   local v
@@ -61,6 +63,38 @@ emit_local_infra_secrets() {
     printf "export TEST_MQ_PASSWORD='%s'\n" "${v//\'/\'\\\'\'}"
   fi
 }
+
+emit_sandbox_slot_env() {
+  local key
+  for key in \
+    WORKTREE_REPO WORKTREE_SLOT WORKTREE_DB_SUFFIX \
+    DB_PORT DB_APP_NAME DB_MANAGEMENT_NAME \
+    TEST_DB_PORT TEST_DB_NAME TEST_MANAGEMENT_DB_NAME \
+    KEYVALDB_PORT KEYVALDB_DB TEST_KEYVALDB_PORT TEST_KEYVALDB_DB \
+    MAILER_PORT MAILPIT_HTTP_PORT \
+    API_PORT WEB_SIDECAR_PORT WEB_PORT \
+    MANAGEMENT_API_PORT MANAGEMENT_WEB_SIDECAR_PORT MANAGEMENT_WEB_PORT \
+    E2E_WEB_API_PORT E2E_WEB_SIDECAR_PORT E2E_WEB_PORT \
+    E2E_MANAGEMENT_API_PORT E2E_MANAGEMENT_SIDECAR_PORT E2E_MANAGEMENT_WEB_PORT \
+    E2E_MOBILE_API_PORT VITEST_API_PORT VITEST_MANAGEMENT_API_PORT \
+    MESSAGE_QUEUE_PORT TEST_MQ_PORT MQ_QUEUE_PREFIX \
+    DIRECTORY_FILTER_PORT MEILI_INDEX_PREFIX \
+    MCP_HTTP_PORT TEST_ASSETS_PORT \
+    E2E_WEB_REGISTRY_PORT E2E_MANAGEMENT_REGISTRY_PORT STORYBOOK_PORT; do
+    if [[ -n "${!key+x}" ]]; then
+      printf "export %s='%s'\n" "$key" "${!key//\'/\'\\\'\'}"
+    fi
+  done
+}
+
+# Mounted org-sandbox containers receive the slot env at container creation (with backing
+# ports translated to their in-network values). Emit those values instead of re-acquiring
+# a slot from the host registry.
+if [[ "${ORG_SANDBOX_CONTAINER:-0}" == "1" && -n "${WORKTREE_SLOT:-}" ]]; then
+  emit_sandbox_slot_env
+  emit_local_infra_secrets
+  exit 0
+fi
 
 if [[ -z "${CI:-}" ]] && SLOT_CLI="$(find_slot_cli)" && command -v node >/dev/null 2>&1; then
   node "$SLOT_CLI" env --cwd "$TARGET_DIR" --repo podverse --format shell

@@ -139,6 +139,24 @@ Follow the [recommended flow](#recommended-flow-one-consistent-process) above: `
 
 4. Continue with the rest of setup (e.g. `npm run build:packages`, `npm run dev:all:watch`).
 
+### Sandbox mode (`org-sandbox`)
+
+Inside an `org-sandbox` container (`ORG_SANDBOX_CONTAINER=1`), host overrides are materialized
+as real files in `dev/env-overrides/local/` by the launcher; no symlinks into `~/.config` are
+created. `make local_env_link` / `make local_env_prepare` report the sandbox behavior instead of
+touching the container home, and `persist-local-secrets.sh` skips writing a container-local
+home copy.
+
+`make local_env_setup` inside the container writes backing-service hosts/ports as Docker DNS
+names (`podverse_local_db`, `podverse_local_keyvaldb`, `podverse_local_mq`,
+`podverse_local_directory_filter`, `podverse_e2e_mailpit`) and translates MQ to the in-network
+port (`5672`). Browser-facing values keep `http://localhost:<slot-port>` origins (API/web/
+management URLs, CORS, cookie domain `localhost`, sidecars, runtime-config URLs, MCP base URLs).
+Linked worktrees keep their slot DB names, ports, Valkey DB index, MQ prefix, and Meili index.
+`make local_db_init` works inside the container with `psql` against `DB_HOST=podverse_local_db`
+and the slot DB names; on the host it retains Docker exec/psql fallback. See
+[CONTAINER-DEV-FLOW.md](../CONTAINER-DEV-FLOW.md).
+
 ## Start a feature in a new work tree (one command)
 
 To create a new branch in a new work tree and have env overrides and local env files ready in one

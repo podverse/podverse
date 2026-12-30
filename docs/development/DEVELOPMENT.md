@@ -5,6 +5,7 @@ Use this page as a quick map for development documentation.
 ## Core
 
 - [CONTRIBUTING.md](./CONTRIBUTING.md)
+- [CONTAINER-DEV-FLOW.md](./CONTAINER-DEV-FLOW.md) — org-sandbox dev profiles, container-safe DB init, host mobile lock
 - [IDE-SETUP.md](./IDE-SETUP.md)
 - [QUICKSTART.md](/docs/QUICKSTART.md) — teardown, env, seed, watch stack, admin, mobile
 - [API-CLIENT-BOUNDARIES.md](./API-CLIENT-BOUNDARIES.md)
