@@ -24,6 +24,10 @@ Agents do **not** run E2E during implementation. Instruct the operator to verify
      `.artifacts/e2e-reports/latest/management-web/index.html`
    - Also mention the concrete timestamped path printed by make when useful.
 
+Before reporting complete or handing off, run the completion health check in
+**response-ending-make-verify**: run the guidance check after guidance edits, inspect PR checks
+after pushing or updating, fix agent-fixable failures, and verify clean/pushed/current handoff.
+
 ## Commands
 
 - Web: `make e2e_test_web_report_spec SPEC=e2e/<spec>.spec.ts`
