@@ -133,16 +133,13 @@ export function runValkeyCommand(
     const replies: RespValue[] = [];
     let buffer = Buffer.alloc(0);
     let settled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
 
     const finish = (error?: Error): void => {
       if (settled) {
         return;
       }
       settled = true;
-      if (timer !== undefined) {
-        clearTimeout(timer);
-      }
+      clearTimeout(timer);
       socket.destroy();
       if (error) {
         reject(error);
@@ -151,7 +148,7 @@ export function runValkeyCommand(
       }
     };
 
-    timer = setTimeout(() => {
+    const timer = setTimeout(() => {
       finish(new Error(`Valkey command timed out at ${config.host}:${config.port}`));
     }, 5000);
 
