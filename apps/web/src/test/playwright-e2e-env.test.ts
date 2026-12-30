@@ -59,6 +59,12 @@ describe('Playwright E2E web app env', () => {
     );
   });
 
+  it('pins test-assets to port 2111 when a linked-worktree slot sets TEST_ASSETS_PORT', () => {
+    vi.stubEnv('TEST_ASSETS_PORT', '13160');
+
+    expect(serverByPort(2111).command).toContain('TEST_ASSETS_PORT=2111');
+  });
+
   it('omits build prefixes and checks dist directories when E2E_SKIP_BUILD=1', () => {
     vi.stubEnv('E2E_SKIP_BUILD', '1');
 
