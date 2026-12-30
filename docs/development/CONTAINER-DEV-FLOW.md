@@ -35,7 +35,8 @@ make sandbox_exec CMD="make local_db_init"
   container with `DB_HOST=podverse_local_db`: it waits with `pg_isready`, creates the
   slot-scoped databases, runs linear migrations, bootstraps roles/grants, seeds local dev
   accounts, ensures `uuid-ossp`, and verifies the bootstrap contract. On the host it uses
-  Docker exec/psql fallback when host `psql` is unavailable.
+  Docker exec against `podverse_local_db` for bootstrap, extensions, seeds, contract
+  verification, and the linear migration runner fallback, so host `psql` is not required.
 
 The host still owns Docker and the shared backing stack (`make local_infra_up`); the container
 joins the shared backing network and does not start duplicate per-worktree infra.

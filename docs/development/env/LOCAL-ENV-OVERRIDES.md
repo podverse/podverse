@@ -154,7 +154,8 @@ port (`5672`). Browser-facing values keep `http://localhost:<slot-port>` origins
 management URLs, CORS, cookie domain `localhost`, sidecars, runtime-config URLs, MCP base URLs).
 Linked worktrees keep their slot DB names, ports, Valkey DB index, MQ prefix, and Meili index.
 `make local_db_init` works inside the container with `psql` against `DB_HOST=podverse_local_db`
-and the slot DB names; on the host it retains Docker exec/psql fallback. See
+and the slot DB names; on the host it uses `docker exec` against `podverse_local_db` (including
+bootstrap contract verification), so no host `psql` is required. See
 [CONTAINER-DEV-FLOW.md](../CONTAINER-DEV-FLOW.md).
 
 ## Start a feature in a new work tree (one command)

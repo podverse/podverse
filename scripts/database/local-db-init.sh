@@ -8,8 +8,9 @@
 #
 # Inside org-sandbox (ORG_SANDBOX_CONTAINER=1), psql talks to the slot's backing database
 # using DB_HOST=podverse_local_db and the slot-scoped DB names injected by the launcher.
-# On the host, Docker exec against podverse_local_db is used for bootstrap/extensions/seeds,
-# and the linear migration runner falls back to Docker when host psql is unavailable.
+# On the host, Docker exec against podverse_local_db is used for bootstrap/extensions/seeds/
+# contract verification, and the linear migration runner falls back to Docker when host psql
+# is unavailable. No host psql is required.
 
 set -euo pipefail
 
@@ -236,13 +237,36 @@ ensure_extensions() {
     'CREATE EXTENSION IF NOT EXISTS "uuid-ossp";' >/dev/null
 }
 
+run_contract_in_db_container() {
+  require_docker_host
+  docker exec -i \
+    -e "DB_HOST=localhost" \
+    -e "DB_PORT=5432" \
+    -e "DB_APP_NAME=$DB_APP_NAME" \
+    -e "DB_APP_OWNER_USER=$DB_APP_OWNER_USER" \
+    -e "DB_APP_OWNER_PASSWORD=$DB_APP_OWNER_PASSWORD" \
+    -e "DB_APP_READ_WRITE_USER=$DB_APP_READ_WRITE_USER" \
+    -e "DB_APP_READ_WRITE_PASSWORD=$DB_APP_READ_WRITE_PASSWORD" \
+    -e "DB_APP_READ_USER=$DB_APP_READ_USER" \
+    -e "DB_APP_READ_PASSWORD=$DB_APP_READ_PASSWORD" \
+    -e "DB_MANAGEMENT_NAME=$DB_MANAGEMENT_NAME" \
+    -e "DB_MANAGEMENT_OWNER_USER=$DB_MANAGEMENT_OWNER_USER" \
+    -e "DB_MANAGEMENT_OWNER_PASSWORD=$DB_MANAGEMENT_OWNER_PASSWORD" \
+    -e "DB_MANAGEMENT_READ_WRITE_USER=$DB_MANAGEMENT_READ_WRITE_USER" \
+    -e "DB_MANAGEMENT_READ_WRITE_PASSWORD=$DB_MANAGEMENT_READ_WRITE_PASSWORD" \
+    -e "DB_MANAGEMENT_READ_USER=$DB_MANAGEMENT_READ_USER" \
+    -e "DB_MANAGEMENT_READ_PASSWORD=$DB_MANAGEMENT_READ_PASSWORD" \
+    podverse_local_db \
+    bash -s <"$REPO_ROOT/infra/k8s/base/ops/source/database/runner/verify-bootstrap-contract.sh"
+}
+
 verify_contract() {
-  local db_host="$DB_HOST"
-  if [[ "$SANDBOX_MODE" == 0 ]]; then
-    db_host="localhost"
+  if [[ "$SANDBOX_MODE" == 1 ]]; then
+    DB_HOST="$DB_HOST" DB_PORT="$DB_PORT" \
+      bash "$REPO_ROOT/scripts/database/verify-bootstrap-contract.sh"
+    return
   fi
-  DB_HOST="$db_host" DB_PORT="$DB_PORT" \
-    bash "$REPO_ROOT/scripts/database/verify-bootstrap-contract.sh"
+  run_contract_in_db_container
 }
 
 init_app() {
