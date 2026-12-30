@@ -76,6 +76,7 @@ E2E_MAILPIT_CONTAINER="${E2E_MAILPIT_CONTAINER:-podverse_e2e_mailpit}"
 E2E_MAILPIT_SMTP_PORT="${E2E_MAILPIT_SMTP_PORT:-1025}"
 E2E_MAILPIT_HTTP_PORT="${E2E_MAILPIT_HTTP_PORT:-8025}"
 E2E_MAILPIT_IMAGE="${E2E_MAILPIT_IMAGE:-axllent/mailpit:v1.31.6}"
+E2E_MAILPIT_NETWORK="${E2E_MAILPIT_NETWORK:-podverse_local_network}"
 MAILPIT_HTTP_HOST="${MAILPIT_HTTP_HOST:-${TEST_MAILER_HOST:-127.0.0.1}}"
 
 wait_for_tcp() {
@@ -115,6 +116,26 @@ require_host_docker() {
     echo "docker is required outside org-sandbox; run this inside the org-sandbox container instead." >&2
     exit 1
   fi
+}
+
+ensure_host_network() {
+  local network="$1"
+  if ! docker network inspect "$network" >/dev/null 2>&1; then
+    echo "Creating Docker network ${network}..."
+    docker network create "$network" >/dev/null
+  fi
+}
+
+ensure_container_network() {
+  local container="$1"
+  local network="$2"
+  local attached_networks
+  attached_networks="$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{"\n"}}{{end}}' "$container")"
+  if printf '%s\n' "$attached_networks" | grep -Fxq "$network"; then
+    return 0
+  fi
+  echo "Connecting ${container} to Docker network ${network}..."
+  docker network connect "$network" "$container"
 }
 
 host_postgres_up() {
@@ -228,6 +249,47 @@ host_mq_provision() {
       --user '$TEST_MQ_USERNAME' --password '$TEST_MQ_PASSWORD' --url tcp://localhost:61616 \
       --name 'DLQ.$q' --address 'DLQ.$q' --anycast --durable --auto-create-address --silent >/dev/null 2>&1 || true"
   done
+}
+
+host_mailpit_up() {
+  require_host_docker
+  local network="$E2E_MAILPIT_NETWORK"
+  local existing_container=0
+
+  ensure_host_network "$network"
+  if docker ps -q -f "name=^/${E2E_MAILPIT_CONTAINER}$" | grep -q .; then
+    echo "E2E Mailpit already running (${E2E_MAILPIT_CONTAINER})."
+    existing_container=1
+  elif docker ps -aq -f "name=^/${E2E_MAILPIT_CONTAINER}$" | grep -q .; then
+    echo "Starting existing E2E Mailpit container..."
+    docker start "$E2E_MAILPIT_CONTAINER"
+    existing_container=1
+  else
+    echo "Starting E2E Mailpit (SMTP ${E2E_MAILPIT_SMTP_PORT}, HTTP ${E2E_MAILPIT_HTTP_PORT})..."
+    docker run -d --name "$E2E_MAILPIT_CONTAINER" \
+      --network "$network" \
+      -p "127.0.0.1:${E2E_MAILPIT_SMTP_PORT}:1025" \
+      -p "127.0.0.1:${E2E_MAILPIT_HTTP_PORT}:8025" \
+      -e MP_SMTP_AUTH_ACCEPT_ANY=1 \
+      -e MP_SMTP_AUTH_ALLOW_INSECURE=1 \
+      "$E2E_MAILPIT_IMAGE"
+  fi
+
+  if [[ "$existing_container" == 1 ]]; then
+    ensure_container_network "$E2E_MAILPIT_CONTAINER" "$network"
+  fi
+
+  for i in $(seq 1 20); do
+    if curl -sf "http://127.0.0.1:${E2E_MAILPIT_HTTP_PORT}/api/v1/info" >/dev/null; then
+      break
+    fi
+    sleep 1
+    if [ "$i" -eq 20 ]; then
+      echo "Mailpit did not become ready (run: docker logs ${E2E_MAILPIT_CONTAINER})." >&2
+      exit 1
+    fi
+  done
+  echo "E2E Mailpit ready."
 }
 
 psql_remote() {
@@ -463,32 +525,7 @@ mailpit-up)
     echo "Shared Mailpit at ${mailpit_host}:${mailpit_port} did not answer /api/v1/info." >&2
     exit 1
   else
-    require_host_docker
-    if docker ps -q -f "name=^/${E2E_MAILPIT_CONTAINER}$" | grep -q .; then
-      echo "E2E Mailpit already running (${E2E_MAILPIT_CONTAINER})."
-    elif docker ps -aq -f "name=^/${E2E_MAILPIT_CONTAINER}$" | grep -q .; then
-      echo "Starting existing E2E Mailpit container..."
-      docker start "$E2E_MAILPIT_CONTAINER"
-    else
-      echo "Starting E2E Mailpit (SMTP ${E2E_MAILPIT_SMTP_PORT}, HTTP ${E2E_MAILPIT_HTTP_PORT})..."
-      docker run -d --name "$E2E_MAILPIT_CONTAINER" \
-        -p "127.0.0.1:${E2E_MAILPIT_SMTP_PORT}:1025" \
-        -p "127.0.0.1:${E2E_MAILPIT_HTTP_PORT}:8025" \
-        -e MP_SMTP_AUTH_ACCEPT_ANY=1 \
-        -e MP_SMTP_AUTH_ALLOW_INSECURE=1 \
-        "$E2E_MAILPIT_IMAGE"
-    fi
-    for i in $(seq 1 20); do
-      if curl -sf "http://127.0.0.1:${E2E_MAILPIT_HTTP_PORT}/api/v1/info" >/dev/null; then
-        break
-      fi
-      sleep 1
-      if [ "$i" -eq 20 ]; then
-        echo "Mailpit did not become ready (run: docker logs ${E2E_MAILPIT_CONTAINER})."
-        exit 1
-      fi
-    done
-    echo "E2E Mailpit ready."
+    host_mailpit_up
   fi
   ;;
 esac

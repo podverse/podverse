@@ -274,3 +274,178 @@ test('container test DB init connects as the db.env owner and creates roles with
     ctx.cleanup();
   }
 });
+
+function setupHostMailpitFixture({
+  running = false,
+  exists = false,
+  attachedNetworks = [],
+  networkExists = true,
+} = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'test-service-mailpit-'));
+  const binDir = join(root, 'bin');
+  const dockerLog = join(root, 'docker.log');
+  const networksFile = join(root, 'networks.txt');
+  mkdirSync(binDir);
+  writeFileSync(
+    networksFile,
+    attachedNetworks.length > 0 ? `${attachedNetworks.join('\n')}\n` : ''
+  );
+  const writeStub = (name, body) => {
+    const path = join(binDir, name);
+    writeFileSync(path, `#!/usr/bin/env bash\n${body}\n`);
+    chmodSync(path, 0o755);
+  };
+  writeStub(
+    'docker',
+    `printf '%s\\n' "$*" >> '${dockerLog}'
+if [[ "$1" == 'network' && "$2" == 'inspect' ]]; then
+  exit ${networkExists ? 0 : 1}
+fi
+if [[ "$1" == 'ps' && "$2" == '-q' ]]; then
+  ${running ? "printf 'running-id\\n'" : ':'}
+  exit 0
+fi
+if [[ "$1" == 'ps' && "$2" == '-aq' ]]; then
+  ${running || exists ? "printf 'container-id\\n'" : ':'}
+  exit 0
+fi
+if [[ "$1" == 'inspect' ]]; then
+  cat '${networksFile}'
+  exit 0
+fi
+exit 0`
+  );
+  writeStub('curl', 'exit 0');
+  writeStub('node', 'exit 0');
+  const run = (extraEnv = {}) =>
+    spawnSync('bash', [helper, 'mailpit-up'], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        PATH: `${binDir}:${process.env.PATH}`,
+        ORG_SANDBOX_CONTAINER: '0',
+        CI: '1',
+        WORKTREE_SLOT: '0',
+        ...extraEnv,
+      },
+    });
+  const dockerCalls = () =>
+    existsSync(dockerLog) ? readFileSync(dockerLog, 'utf8').trim().split('\n') : [];
+  return {
+    run,
+    dockerCalls,
+    cleanup: () => rmSync(root, { recursive: true, force: true }),
+  };
+}
+
+test('host mailpit-up creates the shared network and starts Mailpit on it with published ports', () => {
+  const ctx = setupHostMailpitFixture({ networkExists: false });
+  try {
+    const result = ctx.run();
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Creating Docker network podverse_local_network/);
+    assert.match(result.stdout, /E2E Mailpit ready/);
+
+    const calls = ctx.dockerCalls();
+    assert.ok(calls.includes('network inspect podverse_local_network'), calls.join('\n'));
+    assert.ok(calls.includes('network create podverse_local_network'), calls.join('\n'));
+    const runCall = calls.find((line) => line.startsWith('run '));
+    assert.ok(runCall, calls.join('\n'));
+    assert.match(runCall, /--name podverse_e2e_mailpit/);
+    assert.match(runCall, /--network podverse_local_network/);
+    assert.match(runCall, /-p 127\.0\.0\.1:1025:1025/);
+    assert.match(runCall, /-p 127\.0\.0\.1:8025:8025/);
+    assert.equal(calls.some((line) => line.startsWith('network connect ')), false);
+  } finally {
+    ctx.cleanup();
+  }
+});
+
+test('host mailpit-up connects an existing running Mailpit container to the shared network', () => {
+  const ctx = setupHostMailpitFixture({
+    running: true,
+    exists: true,
+    attachedNetworks: ['bridge'],
+  });
+  try {
+    const result = ctx.run();
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /E2E Mailpit already running/);
+    assert.match(
+      result.stdout,
+      /Connecting podverse_e2e_mailpit to Docker network podverse_local_network/
+    );
+
+    const calls = ctx.dockerCalls();
+    assert.ok(calls.includes('network inspect podverse_local_network'), calls.join('\n'));
+    assert.equal(calls.some((line) => line.startsWith('network create ')), false);
+    assert.ok(
+      calls.includes('network connect podverse_local_network podverse_e2e_mailpit'),
+      calls.join('\n')
+    );
+    assert.equal(
+      calls.some((line) => line.startsWith('run ') || line.startsWith('start ')),
+      false
+    );
+  } finally {
+    ctx.cleanup();
+  }
+});
+
+test('host mailpit-up skips network connect when Mailpit is already attached', () => {
+  const ctx = setupHostMailpitFixture({
+    running: true,
+    exists: true,
+    attachedNetworks: ['bridge', 'podverse_local_network'],
+  });
+  try {
+    const result = ctx.run();
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /E2E Mailpit already running/);
+
+    const calls = ctx.dockerCalls();
+    assert.ok(calls.includes('network inspect podverse_local_network'), calls.join('\n'));
+    assert.ok(
+      calls.some((line) => line.startsWith('inspect ')),
+      calls.join('\n')
+    );
+    assert.equal(
+      calls.some(
+        (line) => line.startsWith('network connect ') || line.startsWith('network create ')
+      ),
+      false
+    );
+  } finally {
+    ctx.cleanup();
+  }
+});
+
+test('host mailpit-up starts an existing stopped container and attaches it to the shared network', () => {
+  const ctx = setupHostMailpitFixture({
+    running: false,
+    exists: true,
+    attachedNetworks: ['bridge'],
+  });
+  try {
+    const result = ctx.run();
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Starting existing E2E Mailpit container/);
+    assert.match(
+      result.stdout,
+      /Connecting podverse_e2e_mailpit to Docker network podverse_local_network/
+    );
+
+    const calls = ctx.dockerCalls();
+    const startIndex = calls.indexOf('start podverse_e2e_mailpit');
+    const inspectIndex = calls.findIndex((line) => line.startsWith('inspect '));
+    const connectIndex = calls.indexOf(
+      'network connect podverse_local_network podverse_e2e_mailpit'
+    );
+    assert.ok(startIndex !== -1, calls.join('\n'));
+    assert.ok(inspectIndex > startIndex, calls.join('\n'));
+    assert.ok(connectIndex > inspectIndex, calls.join('\n'));
+    assert.equal(calls.some((line) => line.startsWith('run ')), false);
+  } finally {
+    ctx.cleanup();
+  }
+});
