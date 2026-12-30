@@ -86,6 +86,9 @@ Every published port is derived from the worktree slot and published only on hos
 `0.0.0.0` when `ORG_SANDBOX_CONTAINER=1`:
 
 - API and Management API honor `BIND_HOST` (0.0.0.0 in org-sandbox).
+- Management API `dev`/`dev:watch` use the slot's `MANAGEMENT_API_PORT` in org-sandbox
+  (mapping it to the app's `API_PORT` for that dev process only) so it does not collide with
+  the main API's globally injected `API_PORT`; host and production behavior is unchanged.
 - Web and Management Web run `next dev -H 0.0.0.0` in org-sandbox; the runtime-config
   sidecars already listen on 0.0.0.0.
 - Test-assets binds 0.0.0.0 in org-sandbox.
