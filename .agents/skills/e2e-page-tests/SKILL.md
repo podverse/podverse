@@ -69,4 +69,5 @@ Do not resolve failing tests by increasing timeouts. Fix root cause first: add e
 - **Scoped web report:** `make e2e_test_web_report_spec SPEC=e2e/<spec>.spec.ts`
 - **Scoped management-web report:** `make e2e_test_management_web_report_spec SPEC=e2e/<spec>.spec.ts`
 - **Full report suite:** `make e2e_test_report`
-- **Prerequisites:** `make test_deps` (DB + Valkey), apps must be built.
+- **Prerequisites:** `make test_deps` (shared DB + Valkey), apps must be built.
+- **Agents run narrow E2E themselves:** inside `org-sandbox`, use the Make targets above when the container test stack supports it (image-installed Chromium at `/opt/ms-playwright`, shared backing services, slot-isolated test DBs, no host Playwright browser or Docker socket). Do not defer supported checks to the operator by default; report a missing sandbox or consumer test-stack capability as a setup gap with the exact missing capability.

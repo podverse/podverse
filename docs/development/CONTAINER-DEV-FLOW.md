@@ -101,6 +101,42 @@ make sandbox_exec CMD="npm run mobile:lint"
 make sandbox_exec CMD="npm run type-check:mobile"
 ```
 
+## Container-side API integration and Playwright E2E
+
+Agents run narrow API integration and web/management-web E2E themselves inside the
+worktree container whenever the container test stack supports it; do not defer supported
+checks to the operator by default. The `org-sandbox` image from `org-shared` #320 includes
+pinned Playwright Chromium at `/opt/ms-playwright` (`PLAYWRIGHT_BROWSERS_PATH`), so make
+targets need no host Playwright browser and no Docker socket:
+
+```bash
+make sandbox_exec CMD="make test_deps"
+make sandbox_exec CMD="make e2e_test_api"
+make sandbox_exec CMD="make e2e_test_web_report_spec SPEC=e2e/home.spec.ts"
+make sandbox_exec CMD="make e2e_test_management_web_report_spec SPEC=e2e/home.spec.ts"
+```
+
+What runs in the container:
+
+- `test_deps`, `test_db_init`, and `test_db_init_management` wait for the host-owned shared
+  Postgres/Valkey over the backing network and initialize the slot's `*_test` DBs directly
+  with `psql`; they never run `docker ps/run/exec`.
+- `e2e_deps` and `e2e_mailpit_up` verify the shared backing services and Mailpit over Docker
+  DNS names (`podverse_local_db`, `podverse_local_keyvaldb`, `podverse_e2e_mailpit`) instead
+  of starting containers. On the host, the same targets keep the Docker/Compose behavior.
+- Test env (`packages/helpers-config/src/podverseTestEnv.ts`) uses the container-injected
+  backing hosts and translated MQ port, while app/browser URLs stay on slot loopback ports.
+- Web/management-web Playwright targets run inside the container with the image-provided
+  Chromium; `e2e_playwright_preflight` fails with a setup-gap message if the image is missing
+  Chromium or the container env is incomplete.
+- Cross-device playback cleanup talks to Valkey directly using slot env instead of
+  `docker exec valkey-cli`.
+
+If a narrow check cannot run because the sandbox image or consumer test stack lacks support,
+report the exact missing capability as a setup gap to fix/report, not an operator-only handoff.
+Genuinely operator-only checks are host devices/Maestro, BrowserStack/cloud,
+secrets/credentials, or an environment gap outside the container.
+
 Mobile lane A (container editing, lint, type-check, Jest unit/repository tests, and Maestro
 YAML edits) takes no host mobile lock. BrowserStack CI (lane C) also takes no host mobile
 lock.
@@ -124,7 +160,9 @@ They use a single-flight global host lock (`concurrency = 1`, `$0`, no BrowserSt
 
 ## Feature-parity status
 
-Live Docker/container verification is operator-gated. Record the current matrix rows
+Container-side API integration, Playwright web/management-web targets, container-safe
+test-service handling, and the updated agent-run test guidance are implemented. Live
+Docker/container verification is still operator-gated: record the current matrix rows
 (toolchain/isolation, container node_modules, dev/watch/HMR, host browser, slot isolation,
 `org-dev-env`, in-container tests, mobile three-lane, host mobile lock) in the implementation
 PR and update this doc only after the matrix passes in both repos. Phase 2 host-npm cleanup

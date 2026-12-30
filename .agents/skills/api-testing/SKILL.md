@@ -45,9 +45,15 @@ Use this skill when adding or changing auth endpoints, routes, or any API behavi
 
 ## Requirements
 
+Inside `org-sandbox`, agents run narrow API integration tests themselves with the make targets
+below whenever the container test stack supports it; do not defer to the operator by default.
+The shared backing services are reached by Docker DNS names without a Docker socket. If a narrow
+check cannot run because the container lacks a capability, report the exact missing capability as
+a setup gap instead of claiming it is operator-only.
+
 - **Before tests:** Shared Postgres (`5432`) and Valkey (`6379`, 32 DBs) must be up and this worktree slot's test DBs created. Run `make test_deps` from repo root (reuses `podverse_local_db` and `podverse_local_keyvaldb`, creates `podverse_app_test[_sN]` and `podverse_management_test[_sN]`).
-- **Check requirements:** `node scripts/check-test-requirements.mjs` verifies ports are reachable; exits with instructions if not.
-- **Root command:** `npm run test:e2e:api` runs check-requirements then both API test suites.
+- **Check requirements:** `node scripts/check-test-requirements.mjs` verifies the backing service hosts/ports are reachable; exits with instructions if not (including container-safe shared-service guidance inside `org-sandbox`).
+- **Root command:** `npm run test:e2e:api` (or `make e2e_test_api`) runs check-requirements then both API test suites. Inside `org-sandbox` this uses the shared backing services and container psql/test DB initialization, with no Docker socket.
 
 ## What to update when the API changes
 
@@ -60,4 +66,4 @@ Use this skill when adding or changing auth endpoints, routes, or any API behavi
 - Run all API tests: `npm run test:e2e:api` from repo root.
 - Run one API test file: `npm run test -w apps/api -- src/test/<file>.test.ts`
 - Run management-api tests: `npm run test -w apps/management-api`
-- Test env: `packages/helpers-config/src/podverseTestEnv.ts` (shared local backing infra `5432`/`6379`, slot-isolated DB names `podverse_app_test[_sN]`/`podverse_management_test[_sN]` and Valkey DB index `TEST_KEYVALDB_DB`).
+- Test env: `packages/helpers-config/src/podverseTestEnv.ts` (shared local backing infra `5432`/`6379`, container backing DNS names `TEST_DB_HOST`/`TEST_KEYVALDB_HOST`/`TEST_MQ_HOST`/`TEST_MAILER_HOST`, slot-isolated DB names `podverse_app_test[_sN]`/`podverse_management_test[_sN]` and Valkey DB index `TEST_KEYVALDB_DB`).

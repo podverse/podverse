@@ -1,7 +1,7 @@
 ---
 name: response-ending-make-verify
-description: Read when adding a page or flow and the response needs the operator's API, web E2E, or mobile Maestro commands. The agent already ran lint, type-check, and the narrow unit test.
-version: 1.2.0
+description: Read when a change needs verification commands the agent could not run inside org-sandbox. The agent already ran lint, type-check, the narrow unit test, and supported narrow API integration/web E2E.
+version: 1.3.0
 ---
 
 # Response-ending verification commands
@@ -10,12 +10,28 @@ Use this skill when the reply needs a command the agent did not run.
 
 ## What the agent runs
 
-Run lint, type-check, and the narrow unit test for the code this turn touched. API integration
-and E2E stay with the operator. The last **abcplan** prompt and every **abcrenovate** step run
-lint, type-check, build, and `npm run test:unit`.
+Run lint, type-check, and the narrow unit test for the code this turn touched. Also run narrow
+API integration and web/management-web Playwright E2E yourself inside `org-sandbox`, using the
+repo make targets, whenever the container test stack supports it; do not defer those checks to
+the operator by default. The image bakes Playwright Chromium and a pinned `playwright` CLI at
+`/opt/ms-playwright` (`PLAYWRIGHT_BROWSERS_PATH`), and the test services use the host-owned
+shared backing services and slot-isolated test DBs with no host Playwright browser or Docker
+socket.
 
-The operator block lists only API integration, web E2E, and mobile Maestro. Omit lint,
-type-check, and unit tests already run. Put those commands in a fenced `bash` block.
+Hand off only genuinely operator-only checks: host hardware/devices and Maestro,
+BrowserStack/cloud, secrets/credentials, or an environment gap outside the agent's control.
+Report the exact missing capability instead of claiming operator-only. When a narrow check
+cannot run because the sandbox image or consumer container test stack lacks support, treat that
+as a setup gap to fix/report, not an automatic operator handoff.
+
+The last **abcplan** prompt and every **abcrenovate** step run lint, type-check, build, and
+`npm run test:unit`, plus supported narrow API integration and web/management-web E2E for
+touched areas when the container test stack supports them.
+
+The final operator block lists only genuinely operator-only or unsupported checks that were not
+run (for example mobile Maestro on host devices). Omit lint, type-check, unit tests, and
+supported API integration or web/management-web E2E the agent already ran. Put remaining
+commands in a fenced `bash` block.
 
 - Web UI (`apps/web/src`, `apps/management-web/src`, or `packages/ui` consumed by those apps):
   follow **ui-e2e-screenshot-report** for the narrowest `make e2e_test_*_report_spec` command.
@@ -27,11 +43,15 @@ type-check, and unit tests already run. Put those commands in a fenced `bash` bl
 
 ## Required response behavior
 
-1. End with runnable verification commands in a fenced `bash` block. Exception: a COPY-PASTA
-   prompt that is not the last in its set ends without one (§ Plan sets below).
-2. Do not suggest direct Playwright execution (`npx playwright test ...`) for web E2E; use the `make` wrappers so seed/setup is included.
+1. End with runnable verification commands in a fenced `bash` block only for checks the agent
+   did not run. Exception: a COPY-PASTA prompt that is not the last in its set ends without one
+   (§ Plan sets below).
+2. Do not suggest direct Playwright execution (`npx playwright test ...`) for web E2E; use the
+   `make` wrappers so seed/setup is included.
 3. Do not suggest bare Maestro CLI for mobile E2E; use `npm run mobile:e2e:test` (npm-first workflow).
-4. **E2E-affected changes (mandatory):** If the change affects E2E tests (web or mobile), include the **EXACT** focused command(s) needed to verify.
+4. **E2E-affected changes (mandatory):** If the change affects E2E tests (web or mobile), run the
+   exact focused check(s) the container supports; include only genuinely unrun focused commands
+   in the response block with the exact missing capability.
 5. Prefer feature-scoped screenshot report commands over full-suite commands.
 
 ## Command selection
@@ -41,7 +61,7 @@ type-check, and unit tests already run. Put those commands in a fenced `bash` bl
 - Cross-app feature: `make e2e_test_report_scoped WEB_SPEC=e2e/<web-spec>.spec.ts MGMT_SPEC=e2e/<mgmt-spec>.spec.ts`
 - Mobile feature: `npm run mobile:e2e:test -- <area>` mapping to `apps/mobile/e2e/<area>.yaml`
 - Broad web regression: `make e2e_test_report`
-- API-only change: `npm run test:e2e:api`
+- API-only change: `npm run test:e2e:api` or `make e2e_test_api`
 
 Mobile operators also need Metro + E2E installs in other tabs when not already running — name
 **Mobile E2E Metro** / **Mobile E2E iOS** / **Mobile E2E Android** / **Mobile E2E API** (see
@@ -81,15 +101,19 @@ The operator does not test between COPY-PASTA prompts. They run everything after
 When you complete the **last** step in a plan set (`COPY-PASTA.md` / `00-EXECUTION-ORDER.md`):
 
 1. Assume the operator ran every COPY-PASTA prompt back-to-back **without** running tests until this final step.
-2. An **abcplan** last prompt already ran lint, type-check, build, and `npm run test:unit`. Start
-   from the cumulative list in the last prompt or Close. Add any spec, Maestro flow, or test
-   file the set created that the list misses (check `git status`). Older sets that put a
-   **Verification** section in each numbered plan: merge those instead.
-3. Merge the operator-run checks into one fenced `bash` block: API integration, web E2E, and
-   mobile Maestro, scoped to the set. The last prompt runs lint, type-check, and unit for the
-   workspaces the set touched, so those stay out of the block. For mobile API-backed sets, keep
-   leave-running Metro and API out of that block.
-4. Deduplicate commands. Order API, then web E2E, then mobile Maestro. Scoped before a full suite.
+2. An **abcplan** last prompt already ran lint, type-check, build, `npm run test:unit`, and
+   supported narrow API integration/web E2E. Start from the cumulative list in the last prompt
+   or Close. Add any spec, Maestro flow, or test file the set created that the list misses
+   (check `git status`). Older sets that put a **Verification** section in each numbered plan:
+   merge those instead.
+3. Run the supported narrow API integration and web/management-web E2E inside `org-sandbox` for
+   the set's touched areas when the container test stack supports them. Merge only genuinely
+   operator-only or unsupported checks into one fenced `bash` block: for example mobile Maestro,
+   BrowserStack/cloud, or an exact missing sandbox/consumer capability. The last prompt runs
+   lint, type-check, and unit for the workspaces the set touched, so those stay out of the
+   block. For mobile API-backed sets, keep leave-running Metro and API out of that block.
+4. Deduplicate commands. Order unsupported checks with API first, then web E2E, then mobile
+   Maestro. Scoped before a full suite.
 
 ## Spec variables
 

@@ -87,11 +87,39 @@ emit_sandbox_slot_env() {
   done
 }
 
+emit_sandbox_backing_env() {
+  local db_host="${TEST_DB_HOST:-${DB_HOST:-podverse_local_db}}"
+  local keyvaldb_host="${TEST_KEYVALDB_HOST:-${KEYVALDB_HOST:-podverse_local_keyvaldb}}"
+  local mq_host="${TEST_MQ_HOST:-${MESSAGE_QUEUE_HOST:-podverse_local_mq}}"
+  local mq_port="${TEST_MQ_PORT:-${MESSAGE_QUEUE_PORT:-5672}}"
+  local mailer_host="${TEST_MAILER_HOST:-${MAILER_HOST:-podverse_e2e_mailpit}}"
+  local mailpit_http_host="${MAILPIT_HTTP_HOST:-$mailer_host}"
+
+  # Older containers / direct shells may still carry the host-published MQ port. Inside the
+  # backing network MQ always listens on 5672.
+  if [[ "$mq_port" == "5684" ]]; then
+    mq_port="5672"
+  fi
+
+  printf "export TEST_DB_HOST='%s'\n" "${db_host//\'/\'\\\'\'}"
+  printf "export TEST_DB_PORT='%s'\n" "${TEST_DB_PORT:-${DB_PORT:-5432}}"
+  printf "export TEST_KEYVALDB_HOST='%s'\n" "${keyvaldb_host//\'/\'\\\'\'}"
+  printf "export TEST_KEYVALDB_PORT='%s'\n" "${TEST_KEYVALDB_PORT:-${KEYVALDB_PORT:-6379}}"
+  printf "export TEST_MQ_HOST='%s'\n" "${mq_host//\'/\'\\\'\'}"
+  printf "export TEST_MQ_PORT='%s'\n" "$mq_port"
+  printf "export TEST_MAILER_HOST='%s'\n" "${mailer_host//\'/\'\\\'\'}"
+  printf "export MAILER_HOST='%s'\n" "${mailer_host//\'/\'\\\'\'}"
+  printf "export MAILPIT_HTTP_HOST='%s'\n" "${mailpit_http_host//\'/\'\\\'\'}"
+  printf "export MAILPIT_HTTP_PORT='%s'\n" "${MAILPIT_HTTP_PORT:-8025}"
+  printf "export MAILER_PORT='%s'\n" "${MAILER_PORT:-1025}"
+}
+
 # Mounted org-sandbox containers receive the slot env at container creation (with backing
 # ports translated to their in-network values). Emit those values instead of re-acquiring
 # a slot from the host registry.
 if [[ "${ORG_SANDBOX_CONTAINER:-0}" == "1" && -n "${WORKTREE_SLOT:-}" ]]; then
   emit_sandbox_slot_env
+  emit_sandbox_backing_env
   emit_local_infra_secrets
   exit 0
 fi
