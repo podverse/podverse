@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { validateObservabilityConfigFromEnv } from '@podverse/observability/config';
 
@@ -36,6 +36,14 @@ const withTempDir = (prefix: string, run: (tempDir: string) => void) => {
   }
 };
 
+// org-sandbox exports linked-worktree slot ports globally inside the container;
+// clear them so the default-port assertions do not depend on the host environment.
+beforeEach(() => {
+  vi.stubEnv('E2E_WEB_API_PORT', '');
+  vi.stubEnv('E2E_WEB_SIDECAR_PORT', '');
+  vi.stubEnv('E2E_WEB_PORT', '');
+});
+
 afterEach(() => {
   vi.unstubAllEnvs();
 });
@@ -57,6 +65,19 @@ describe('Playwright E2E web app env', () => {
     expect(serverByPort(4032).command).toContain(
       'bash scripts/e2e/build-and-start-next-standalone.sh @podverse/web'
     );
+  });
+
+  it('uses linked-worktree slot ports when E2E_WEB_* ports are set', () => {
+    vi.stubEnv('E2E_WEB_API_PORT', '13230');
+    vi.stubEnv('E2E_WEB_SIDECAR_PORT', '13231');
+    vi.stubEnv('E2E_WEB_PORT', '13232');
+
+    expect(buildE2eWebServers().map(({ port }) => port)).toEqual([13230, 13231, 13232, 2111]);
+    expect(buildE2eWebAppEnv()).toMatchObject({
+      PORT: '13232',
+      NEXT_PUBLIC_API_PORT: '13230',
+      RUNTIME_CONFIG_URL: 'http://localhost:13231',
+    });
   });
 
   it('pins test-assets to port 2111 when a linked-worktree slot sets TEST_ASSETS_PORT', () => {
