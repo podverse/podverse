@@ -22,7 +22,7 @@ Use this skill when adding or changing auth endpoints, routes, or any API behavi
 
 ## Test setup
 
-**Canonical test env** lives in [`packages/helpers-config/src/podverseTestEnv.ts`](packages/helpers-config/src/podverseTestEnv.ts). Vitest setup files and Playwright E2E server prefixes import builders from `@podverse/helpers-config`. Integration tests and E2E do **not** require `make local_env_setup` (only `make test_deps` plus app builds).
+**Canonical test env** lives in [`packages/helpers-config/src/podverseTestEnv.ts`](packages/helpers-config/src/podverseTestEnv.ts). Vitest setup files and Playwright E2E server prefixes import builders from `@podverse/helpers-config`. Integration tests and E2E do **not** read app dev `.env` files and only need `make test_deps` plus app builds. Inside `org-sandbox`, run `make local_env_worktree_setup` first so `infra/config/local/db.env` has the shared host Postgres owner/role credentials used by the container test-service flow.
 
 ### apps/api
 
@@ -51,7 +51,7 @@ The shared backing services are reached by Docker DNS names without a Docker soc
 check cannot run because the container lacks a capability, report the exact missing capability as
 a setup gap instead of claiming it is operator-only.
 
-- **Before tests:** Shared Postgres (`5432`) and Valkey (`6379`, 32 DBs) must be up and this worktree slot's test DBs created. Run `make test_deps` from repo root (reuses `podverse_local_db` and `podverse_local_keyvaldb`, creates `podverse_app_test[_sN]` and `podverse_management_test[_sN]`).
+- **Before tests:** Shared Postgres (`5432`) and Valkey (`6379`, 32 DBs) must be up and this worktree slot's test DBs created. Run `make test_deps` from repo root (reuses `podverse_local_db` and `podverse_local_keyvaldb`, creates `podverse_app_test[_sN]` and `podverse_management_test[_sN]`). Inside `org-sandbox`, run `make local_env_worktree_setup` before `make test_deps` so the shared Postgres owner/role credentials are materialized in `infra/config/local/db.env`; `test-service.sh` connects as `DB_APP_OWNER_*` over the backing network without a Docker socket.
 - **Check requirements:** `node scripts/check-test-requirements.mjs` verifies the backing service hosts/ports are reachable; exits with instructions if not (including container-safe shared-service guidance inside `org-sandbox`).
 - **Root command:** `npm run test:e2e:api` (or `make e2e_test_api`) runs check-requirements then both API test suites. Inside `org-sandbox` this uses the shared backing services and container psql/test DB initialization, with no Docker socket.
 

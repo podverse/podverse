@@ -33,6 +33,8 @@ emit_local_infra_secrets() {
   }
 
   local v
+  # The local Postgres container maps POSTGRES_USER/POSTGRES_PASSWORD from DB_APP_OWNER_*.
+  # Keep POSTGRES_* as a legacy fallback when present, but prefer the generated owner keys.
   for pair in \
     "DB_APP_READ_PASSWORD:TEST_DB_APP_READ_PASSWORD" \
     "DB_APP_READ_WRITE_PASSWORD:TEST_DB_APP_READ_WRITE_PASSWORD" \
@@ -41,7 +43,9 @@ emit_local_infra_secrets() {
     "DB_MANAGEMENT_READ_WRITE_PASSWORD:TEST_DB_MANAGEMENT_READ_WRITE_PASSWORD" \
     "DB_MANAGEMENT_MIGRATOR_PASSWORD:TEST_DB_MANAGEMENT_MIGRATOR_PASSWORD" \
     "POSTGRES_USER:TEST_PG_USER" \
-    "POSTGRES_PASSWORD:TEST_PG_PASSWORD"; do
+    "POSTGRES_PASSWORD:TEST_PG_PASSWORD" \
+    "DB_APP_OWNER_USER:TEST_PG_USER" \
+    "DB_APP_OWNER_PASSWORD:TEST_PG_PASSWORD"; do
     local src="${pair%%:*}" dst="${pair##*:}"
     v="$(read_env_val "$db_env" "$src")"
     if [[ -n "$v" ]]; then

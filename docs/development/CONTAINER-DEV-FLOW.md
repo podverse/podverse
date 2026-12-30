@@ -28,7 +28,9 @@ make sandbox_exec CMD="make local_db_init"
   names for backing services (`podverse_local_db`, `podverse_local_keyvaldb`,
   `podverse_local_mq`, `podverse_local_directory_filter`, `podverse_e2e_mailpit`), keeps
   browser-facing URLs on `http://localhost:<slot-port>`, and syncs DB role passwords when
-  Postgres is reachable.
+  Postgres is reachable. **Run it before container test/service commands** (`make test_deps`,
+  API integration, Playwright E2E): test DB initialization authenticates to the shared host
+  Postgres with the owner/role credentials in `infra/config/local/db.env`.
 - `make local_db_init` (or `make sandbox_exec CMD="make local_db_init"`) works inside the
   container with `DB_HOST=podverse_local_db`: it waits with `pg_isready`, creates the
   slot-scoped databases, runs linear migrations, bootstraps roles/grants, seeds local dev
@@ -110,17 +112,25 @@ pinned Playwright Chromium at `/opt/ms-playwright` (`PLAYWRIGHT_BROWSERS_PATH`),
 targets need no host Playwright browser and no Docker socket:
 
 ```bash
+make sandbox_exec CMD="make local_env_worktree_setup"
 make sandbox_exec CMD="make test_deps"
 make sandbox_exec CMD="make e2e_test_api"
 make sandbox_exec CMD="make e2e_test_web_report_spec SPEC=e2e/home.spec.ts"
 make sandbox_exec CMD="make e2e_test_management_web_report_spec SPEC=e2e/home.spec.ts"
 ```
 
+`make local_env_worktree_setup` must run first in each worktree so `infra/config/local/db.env`
+has the shared host Postgres owner/role credentials and synced role passwords. If it has already
+run and Postgres was later restarted or rotated, run `make local_db_sync_passwords` again.
+
 What runs in the container:
 
 - `test_deps`, `test_db_init`, and `test_db_init_management` wait for the host-owned shared
   Postgres/Valkey over the backing network and initialize the slot's `*_test` DBs directly
-  with `psql`; they never run `docker ps/run/exec`.
+  with `psql`; they never run `docker ps/run/exec`. The superuser connection uses the
+  `DB_APP_OWNER_*` credentials from `infra/config/local/db.env` (mapped to `TEST_PG_*` by
+  `resolve-slot-env.sh`), while created test roles use the matching `DB_APP_*` /
+  `DB_MANAGEMENT_*` passwords from that file.
 - `e2e_deps` and `e2e_mailpit_up` verify the shared backing services and Mailpit over Docker
   DNS names (`podverse_local_db`, `podverse_local_keyvaldb`, `podverse_e2e_mailpit`) instead
   of starting containers. On the host, the same targets keep the Docker/Compose behavior.
