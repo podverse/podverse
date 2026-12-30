@@ -31,6 +31,14 @@ make sandbox_exec CMD="make local_db_init"
   Postgres is reachable. **Run it before container test/service commands** (`make test_deps`,
   API integration, Playwright E2E): test DB initialization authenticates to the shared host
   Postgres with the owner/role credentials in `infra/config/local/db.env`.
+- Container mode disables file-backed billing adapters whose credential file is not readable
+  inside the container: `BILLING_GOOGLE_PLAY_ENABLED` with
+  `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH`, and `BILLING_APPLE_IAP_ENABLED` with
+  `APPLE_IAP_PRIVATE_KEY_PATH`. Host-only paths such as `~/.config/podverse/secrets/...` are
+  not mounted into `org-sandbox`; setup clears the flag and path in generated sandbox env files
+  and prints a warning so API/Management API startup does not crash. Host mode keeps the
+  configured adapter and path unchanged. To test billing inside the container, point the
+  override at a container-readable dev-secret/mounted path, or leave the adapter disabled.
 - `make local_db_init` (or `make sandbox_exec CMD="make local_db_init"`) works inside the
   container with `DB_HOST=podverse_local_db`: it waits with `pg_isready`, creates the
   slot-scoped databases, bootstraps roles/grants, runs linear migrations, seeds local dev

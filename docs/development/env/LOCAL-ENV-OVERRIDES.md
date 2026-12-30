@@ -158,6 +158,16 @@ and the slot DB names; on the host it uses `docker exec` against `podverse_local
 bootstrap contract verification), so no host `psql` is required. See
 [CONTAINER-DEV-FLOW.md](../CONTAINER-DEV-FLOW.md).
 
+Container mode also sanitizes file-backed billing adapters after applying overrides. When
+`BILLING_GOOGLE_PLAY_ENABLED=true` and `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH` points to a file
+that is not readable inside the container, or `BILLING_APPLE_IAP_ENABLED=true` with an
+unreadable `APPLE_IAP_PRIVATE_KEY_PATH`, `make local_env_setup` clears that adapter's flag and
+path in the generated sandbox env files (`apps/api/.env`, `apps/workers/.env`,
+`apps/management-api/.env`, and their infra env files) and prints a warning. Host overrides such
+as `~/.config/podverse/secrets/...` are not mounted into `org-sandbox` and are never copied into
+the worktree; to test billing in a container, use a container-readable dev-secret/mounted path.
+Host mode keeps the enabled adapter and path unchanged.
+
 ## Start a feature in a new work tree (one command)
 
 To create a new branch in a new work tree and have env overrides and local env files ready in one

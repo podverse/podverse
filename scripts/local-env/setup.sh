@@ -128,6 +128,40 @@ set_if_empty_or_equals() {
 	fi
 }
 
+is_truthy_value() {
+	local value
+	value="$(printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+	[ "$value" = "true" ]
+}
+
+# org-sandbox has no host home mount, so a host-only billing credential path cannot be read
+# and adapter construction crashes app startup. Disable only the affected adapter in generated
+# sandbox env files; leave host mode and readable/mounted container paths unchanged.
+sanitize_sandbox_file_backed_billing_adapter() {
+	local enabled_var="$1"
+	local path_var="$2"
+	local label="$3"
+	shift 3
+	local file enabled path changed=0 unreadable_path=""
+
+	for file in "$@"; do
+		[ -f "$file" ] || continue
+		enabled="$(get_var "$file" "$enabled_var")"
+		path="$(get_var "$file" "$path_var")"
+		if is_truthy_value "$enabled" && [ -n "$path" ] && [ ! -r "$path" ]; then
+			upsert_var "$file" "$enabled_var" ""
+			upsert_var "$file" "$path_var" ""
+			changed=1
+			[ -n "$unreadable_path" ] || unreadable_path="$path"
+		fi
+	done
+
+	if [ "$changed" -eq 1 ]; then
+		printf 'Warning: %s credential file is not readable inside org-sandbox (%s=%s); disabling %s in generated sandbox env files. Use a container-readable dev-secret/mounted path to test %s billing.\n' \
+			"$label" "$path_var" "$unreadable_path" "$enabled_var" "$label" >&2
+	fi
+}
+
 # OTEL_* and PROMETHEUS_* in sidecar env catalog are for the Next.js main container, not the
 # runtime-config sidecar HTTP process. setup.sh copies them into .env.local and infra web.env.
 sync_main_next_env_from_sidecar_catalog() {
@@ -819,6 +853,14 @@ if [ -z "${BILLING_GOOGLE_PLAY_ENABLED:-}" ]; then
 	for file in "${API_AND_WORKERS_ENV_FILES[@]}" "${MANAGEMENT_API_ENV_FILES[@]}"; do
 		[ -f "$file" ] && upsert_var "$file" "BILLING_GOOGLE_PLAY_ENABLED" ""
 	done
+fi
+if [ "$SANDBOX_MODE" -eq 1 ]; then
+	sanitize_sandbox_file_backed_billing_adapter \
+		"BILLING_APPLE_IAP_ENABLED" "APPLE_IAP_PRIVATE_KEY_PATH" "Apple IAP" \
+		"${API_AND_WORKERS_ENV_FILES[@]}" "${MANAGEMENT_API_ENV_FILES[@]}"
+	sanitize_sandbox_file_backed_billing_adapter \
+		"BILLING_GOOGLE_PLAY_ENABLED" "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH" "Google Play" \
+		"${API_AND_WORKERS_ENV_FILES[@]}" "${MANAGEMENT_API_ENV_FILES[@]}"
 fi
 
 # From socials.env (API/email template social links)
