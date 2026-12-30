@@ -58,6 +58,25 @@ describe('E2E Valkey helper', () => {
     await expect(runValkeyCommand(config, ['PING'])).resolves.toBe('PONG');
   });
 
+  it('parses a RESP reply split across multiple data chunks', async () => {
+    const server = net.createServer((socket) => {
+      socket.on('data', () => {
+        socket.write('+OK\r\n+OK\r\n+P');
+        setTimeout(() => {
+          socket.write('ONG\r\n');
+        }, 20);
+      });
+    });
+    servers.push(server);
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const address = server.address();
+    if (address === null || typeof address === 'string') {
+      throw new Error('Expected a TCP server address');
+    }
+    const config = { host: '127.0.0.1', port: address.port, password: 'test', db: '3' };
+    await expect(runValkeyCommand(config, ['PING'])).resolves.toBe('PONG');
+  });
+
   it('deletes keys returned by SCAN across replies', async () => {
     const port = await startServer([
       [
