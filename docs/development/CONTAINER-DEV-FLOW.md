@@ -33,7 +33,7 @@ make sandbox_exec CMD="make local_db_init"
   Postgres with the owner/role credentials in `infra/config/local/db.env`.
 - `make local_db_init` (or `make sandbox_exec CMD="make local_db_init"`) works inside the
   container with `DB_HOST=podverse_local_db`: it waits with `pg_isready`, creates the
-  slot-scoped databases, runs linear migrations, bootstraps roles/grants, seeds local dev
+  slot-scoped databases, bootstraps roles/grants, runs linear migrations, seeds local dev
   accounts, ensures `uuid-ossp`, and verifies the bootstrap contract. On the host it uses
   Docker exec against `podverse_local_db` for bootstrap, extensions, seeds, contract
   verification, and the linear migration runner fallback, so host `psql` is not required.

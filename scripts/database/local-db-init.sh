@@ -272,10 +272,13 @@ verify_contract() {
 init_app() {
   wait_for_db
   ensure_database_exists "$DB_APP_NAME"
+  # Bootstrap 0001 must run before migrations on fresh databases: it creates/syncs roles and
+  # grants schema CREATE plus migrator default privileges so migrations can create tables and
+  # runtime read/read_write roles inherit access to migration-created objects.
+  echo "Syncing app DB roles and grants (bootstrap 0001)..."
+  run_bootstrap_step 1
   echo "Applying app linear migrations..."
   run_linear_migrations app
-  echo "Syncing app read roles and grants (bootstrap 0001)..."
-  run_bootstrap_step 1
   echo "Seeding local dev accounts..."
   seed_local_accounts
 }

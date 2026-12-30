@@ -273,6 +273,40 @@ function argValue(args, flag) {
   return index >= 0 ? args[index + 1] : undefined;
 }
 
+function findStubLogIndex(log, predicate, description) {
+  const index = log.split('\n').findIndex(predicate);
+  assert.ok(index >= 0, `Expected ${description} in stub log:\n${log}`);
+  return index;
+}
+
+function assertBootstrapPrecedesMigrations(log, appBootstrapPredicate, managementBootstrapPredicate) {
+  const appBootstrapIndex = findStubLogIndex(log, appBootstrapPredicate, 'app bootstrap step 1');
+  const appMigrationIndex = findStubLogIndex(
+    log,
+    (line) => line === 'MIGRATION args=--database app',
+    'app linear migrations'
+  );
+  assert.ok(
+    appBootstrapIndex < appMigrationIndex,
+    `Expected app bootstrap step 1 before app migrations:\n${log}`
+  );
+
+  const managementBootstrapIndex = findStubLogIndex(
+    log,
+    managementBootstrapPredicate,
+    'management bootstrap step 2'
+  );
+  const managementMigrationIndex = findStubLogIndex(
+    log,
+    (line) => line === 'MIGRATION args=--database management',
+    'management linear migrations'
+  );
+  assert.ok(
+    managementBootstrapIndex < managementMigrationIndex,
+    `Expected management bootstrap step 2 before management migrations:\n${log}`
+  );
+}
+
 test('host local_db_init verifies the contract inside podverse_local_db without host psql', () => {
   const ctx = setupFixture();
   try {
@@ -336,6 +370,13 @@ test('host local_db_init verifies the contract inside podverse_local_db without 
     });
 
     assert.equal(readFileSync(ctx.contractStdinLog, 'utf8'), canonicalVerifyContents);
+
+    const stubLog = readFileSync(ctx.stubLog, 'utf8');
+    assertBootstrapPrecedesMigrations(
+      stubLog,
+      (line) => line.startsWith('HOST_BOOTSTRAP args=') && line.endsWith(' 1'),
+      (line) => line.startsWith('HOST_BOOTSTRAP args=') && line.endsWith(' 2')
+    );
   } finally {
     ctx.cleanup();
   }
@@ -441,6 +482,13 @@ test('sandbox local_db_init verifies contract over TCP with slot DBs and role cr
     assert.ok(
       findContractCall('admin_account_role', 'podverse_management_read_write'),
       'Expected management admin role check to run as read_write'
+    );
+
+    const stubLog = readFileSync(ctx.stubLog, 'utf8');
+    assertBootstrapPrecedesMigrations(
+      stubLog,
+      (line) => line === 'SANDBOX_BOOTSTRAP 0001_create_app_db_users.sh',
+      (line) => line === 'SANDBOX_BOOTSTRAP 0002_create_management_db_users.sh'
     );
   } finally {
     ctx.cleanup();
