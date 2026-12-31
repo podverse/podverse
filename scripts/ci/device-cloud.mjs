@@ -46,6 +46,8 @@ export const ARTIFACT_MODES = ['failures-only', 'all'];
 export const SHARD_SPEC_PATTERN = /^([1-9]\d*)\/([1-9]\d*)$/;
 export const DEFAULT_ARTIFACT_MODE = 'failures-only';
 export const DEFAULT_ARTIFACT_DOWNLOAD_CONCURRENCY = 6;
+export const MOBILE_E2E_API_PORT = 4230;
+export const MOBILE_E2E_API_PATH = '/api/v2';
 const FAILURES_ONLY_SKIPPED_ARTIFACTS = new Set([
   'video',
   'screenshots',
@@ -641,6 +643,29 @@ export function validateSpecSelection({
     }
   }
   return normalized;
+}
+
+export function resolveMobileE2eApiBaseUrl({ providerEntry = null, override = null } = {}) {
+  const overrideText = asText(override);
+  if (overrideText !== null) {
+    let parsed;
+    try {
+      parsed = new URL(overrideText);
+    } catch {
+      throw new DeviceCloudError('--e2e-api-base-url must be an absolute http(s) URL.');
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new DeviceCloudError('--e2e-api-base-url must be an absolute http(s) URL.');
+    }
+    return overrideText.replace(/\/+$/, '');
+  }
+  const tunnelHost = asText(providerEntry?.tunnelHost);
+  if (tunnelHost === null) {
+    throw new DeviceCloudError(
+      'Cannot derive E2E_API_BASE_URL without a provider tunnelHost; pass --e2e-api-base-url.'
+    );
+  }
+  return `http://${tunnelHost}:${MOBILE_E2E_API_PORT}${MOBILE_E2E_API_PATH}`;
 }
 
 export function parseTimeoutEnvFile(filePath) {
@@ -1920,6 +1945,7 @@ async function runMobileDeviceCloud(args) {
       '--project',
       '--maestro-version',
       '--timeout-file',
+      '--e2e-api-base-url',
       '--output-dir',
       '--poll-interval-ms',
       '--heartbeat-interval-ms',
@@ -1975,6 +2001,10 @@ async function runMobileDeviceCloud(args) {
   const envVariables = {
     ...parseTimeoutEnvFile(timeoutFile),
     ...parseTimeoutOverrides(options['--timeout'] ?? []),
+    E2E_API_BASE_URL: resolveMobileE2eApiBaseUrl({
+      providerEntry: target.providerEntry,
+      override: options['--e2e-api-base-url'] ?? null,
+    }),
   };
   const maestroVersion = options['--maestro-version'] ?? DEFAULT_MAESTRO_VERSION;
   if (!target.capabilities.maestroVersions.includes(maestroVersion)) {
@@ -2283,6 +2313,7 @@ Options:
   --maestro-version <v>   Maestro version declared by provider (default 2.12.0)
   --timeout-file <file>   TIMEOUT_* env file (default apps/mobile/e2e/shared/timeouts.env)
   --timeout <NAME=value>  Override one TIMEOUT_* variable (repeatable)
+  --e2e-api-base-url <url> Maestro E2E_API_BASE_URL (default http://<tunnelHost>:4230/api/v2)
   --output-dir <dir>      Required output directory for artifacts/reports
   --poll-interval-ms <n>  Build poll interval (default 15000)
   --heartbeat-interval-ms <n>  Progress heartbeat interval (default 60000)

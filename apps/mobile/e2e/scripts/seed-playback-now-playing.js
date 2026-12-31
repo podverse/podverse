@@ -2,10 +2,12 @@
 // device had been listening. Maestro drives one device, so the "other device" side of a handoff
 // has to come from the API.
 //
-// Runs on the host JVM (not the device), so `localhost` is correct for both iOS and Android runs.
-// Requires the Mobile E2E API on :4230 and the web E2E seed fixtures.
+// Runs on the host JVM (not the device). Local runs reach the API at localhost; cloud runs receive
+// E2E_API_BASE_URL (the BrowserStackLocal tunnel host, http://bs-local.com:4230/api/v2) from the
+// device-cloud runner's Maestro env variables.
 //
-// Env (via `runScript: { env: ... }`):
+// Env (via `runScript: { env: ... }` or BrowserStack `setEnvVariables`):
+//   E2E_API_BASE_URL        optional. Mobile API base URL; default http://localhost:4230/api/v2.
 //   E2E_ITEM_ID_TEXT        item id_text to make now-playing. Required unless the Add by RSS
 //                           variables below are set.
 //   E2E_ADD_BY_RSS_FEED_URL, E2E_ADD_BY_RSS_GUID, E2E_ADD_BY_RSS_TITLE,

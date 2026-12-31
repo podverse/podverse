@@ -2,13 +2,15 @@
 // settings as an account that turned push on from another device. A simulator cannot be relied on
 // for a real push token, so the device comes from the API. Nothing is ever delivered to it.
 //
-// Runs on the host JVM (not the device), so `localhost` is correct for both iOS and Android runs.
-// Requires the Mobile E2E API on :4230 and the web E2E seed fixtures.
+// Runs on the host JVM (not the device). Local runs reach the API at localhost; cloud runs receive
+// E2E_API_BASE_URL (the BrowserStackLocal tunnel host, http://bs-local.com:4230/api/v2) from the
+// device-cloud runner's Maestro env variables.
 //
 // Each run signs in as its own session and deletes that session before it ends, so the account's
 // session list is unchanged. add first clears a device or session left by an interrupted run.
 //
-// Env (via `runScript: { env: ... }`):
+// Env (via `runScript: { env: ... }` or BrowserStack `setEnvVariables`):
+//   E2E_API_BASE_URL        optional. Mobile API base URL; default http://localhost:4230/api/v2.
 //   E2E_PUSH_DEVICE_ACTION   add or remove. Required.
 
 const optional = (value, fallback) =>

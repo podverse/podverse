@@ -1,8 +1,9 @@
 // Signs in as a second device on the seeded account so a Maestro flow can see another device
 // playing. Maestro drives one phone, so check-in, claim, and publish come from the API.
 //
-// Runs on the host JVM (not the device), so `localhost` is correct for both iOS and Android runs.
-// Requires the Mobile E2E API on :4230 and the web E2E seed fixtures.
+// Runs on the host JVM (not the device). Local runs reach the API at localhost; cloud runs receive
+// E2E_API_BASE_URL (the BrowserStackLocal tunnel host, http://bs-local.com:4230/api/v2) from the
+// device-cloud runner's Maestro env variables.
 //
 // The other device is always "E2E Other Device". claim stores the access token and session id on
 // Maestro's `output` object, which stays available to later runScript steps in the same flow.
@@ -10,7 +11,8 @@
 // after its last check-in, so the flow checks in again before a step that needs it present.
 // end deletes the session, which removes the device at once.
 //
-// Env (via `runScript: { env: ... }`):
+// Env (via `runScript: { env: ... }` or BrowserStack `setEnvVariables`):
+//   E2E_API_BASE_URL          optional. Mobile API base URL; default http://localhost:4230/api/v2.
 //   E2E_OTHER_DEVICE_ACTION   claim, publish, check-in, or end. Required.
 //   E2E_ITEM_ID_TEXT          item id_text. Required for claim and publish.
 //   E2E_ITEM_TITLE            item title. Required for claim and publish.

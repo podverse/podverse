@@ -34,6 +34,12 @@ API-backed Maestro uses `mobile:dev:e2e`, so the running app targets `:4230/api/
 The app resolves the base URL with `Platform.select` (`ios` localhost, `android` `10.0.2.2`).
 Unset variables stay empty so a UI-only flow still runs.
 
+Maestro host-JVM `runScript` API helpers read `E2E_API_BASE_URL`, falling back to
+`http://localhost:4230/api/v2` for local runs. Device-cloud runs pass
+`E2E_API_BASE_URL=http://bs-local.com:4230/api/v2` (derived from the manifest `tunnelHost`)
+through BrowserStack `setEnvVariables`. Override it with
+`scripts/ci/device-cloud.mjs run --e2e-api-base-url`.
+
 ## Test-assets
 
 The leave-running server is `npm run mobile:e2e:test-assets` (`podverse-test-assets` on port
