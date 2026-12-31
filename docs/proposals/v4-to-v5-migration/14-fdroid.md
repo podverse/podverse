@@ -169,7 +169,9 @@ Waiting, each with planning notes under `.llm/plans/active/`:
 - **Accrescent** (`accrescent-deferred`). They are not taking new apps. Acceptance is not assumed.
 - **Amazon and other device-maker stores** (`other-android-stores-deferred`). Not part of this
   effort. Acceptance is not assumed.
-- **Deploy checklist** (`abcdeploysteps-foss-deferred`). Needs the workflows above to exist.
+- **Operator free-software release checklist** (`operator-foss-release-checklist-deferred`).
+  Needs the workflows above to exist. Alpha deploys themselves are operator-only; see
+  `org-shared/docs/ALPHA-DEPLOY.md` and `org-shared/scripts/alpha-deploy/run-alpha-deploy.sh`.
 
 ## Honest limits and risks
 

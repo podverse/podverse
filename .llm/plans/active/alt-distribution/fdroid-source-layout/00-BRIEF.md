@@ -79,7 +79,7 @@ Rules for agents, to be copied into a cursor rule in the same implementation (`m
   change, or it fixes the scan in that change.
 - Emptying the file is not allowed. Striking a resolved blocker moves it to History.
 - Before a stable F-Droid submission, a person re-reads the policy pages and updates the date.
-  The deploy checklist includes that step.
+  The operator F-Droid release checklist includes that step.
 
 The CI scan from the flavor brief is the enforcement. The file is the memory. Either alone
 will be skipped.

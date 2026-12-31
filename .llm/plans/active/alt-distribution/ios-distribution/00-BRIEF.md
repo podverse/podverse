@@ -28,7 +28,7 @@ Read on 18 November 2026:
 | Channel | Policy |
 | --- | --- |
 | App Store | The production listing. Unchanged. |
-| TestFlight | The beta we already use from `abcdeploysteps podverse alpha`. This is the only iOS beta. There is no second iOS tester channel to invent. |
+| TestFlight | The beta we already use from the operator-only alpha process. This is the only iOS beta. There is no second iOS tester channel to invent. |
 | Enterprise / in-house certificates | For employees of the organization. Public distribution on an enterprise certificate gets the account revoked. Do not. |
 | Ad-hoc and development signing | Device-limited developer installs. Not a public channel. |
 | AltStore, SideStore, and similar tools outside Apple's notarization | These are not Apple distribution programs. Shipping a public IPA for them is outside the developer agreement. Do not. |
@@ -47,7 +47,8 @@ already the beta.
 - An `ios/` flavor that drops StoreKit so the tree looks like the Android free-software build.
 - A GitHub Release asset that is an IPA, an unsigned payload, or a link telling App Store
   users to install outside Apple.
-- A TestFlight-equivalent step in `abcdeploysteps podverse fdroid`. That checklist is Android.
+- A TestFlight-equivalent step in the operator F-Droid release checklist. That checklist is
+  Android.
 - EAS Update. Already forbidden by `mobile-store-builds-on-demand`. This brief does not
   reopen it.
 
