@@ -2,10 +2,11 @@
 
 Briefing only. Parent: [../00-INDEX.md](../00-INDEX.md).
 
-Held on 2026-12-01 in `.llm/plans/active/foss-apk-release-deferred/` (#295). Nothing is attached
-to a release before a stable iOS and Google Play beta exists and our signing key exists. Open:
-an APK under `com.podverse.fdroid` signed with our key cannot update, or be updated by, the
-F-Droid-signed build (parent Overrides).
+Held on 2026-12-01 in `.llm/plans/active/foss-apk-release-deferred/` (#295). Public distribution
+does not start before a stable iOS and Google Play beta exists and our signing key exists. A
+2026-12-24 override allows pre-public test-only APK CI/distribution now; see below. Open of a
+public APK: an APK under `com.podverse.fdroid` signed with our key cannot update, or be updated
+by, the F-Droid-signed build (parent Overrides).
 
 ## Purpose
 
@@ -15,6 +16,22 @@ install Podverse without F-Droid and without Play. Obtainium users get the same 
 ## Decision
 
 Attach one signed release APK to the GitHub Release the publish workflows already create.
+
+### Pre-public setup (2026-12-24 override)
+
+Before the stable iOS and Google Play beta gate opens, the operator may implement the APK CI job
+and publish test-only APKs to the chosen test-only storage for CI setup and decision-making.
+Anything published now is not for public testers and will be removed later. Keep the public
+release job, F-Droid publication, store submissions, and developer-verification registration
+closed until the public gate opens. Pre-public work still exercises the recipe, asset name,
+Obtainium/test install, and build-time measurement so later F-Droid work inherits them.
+
+The 2026-12-25 build-target split applies: pre-public test APKs are `internal` builds (alpha
+API/config) and do not represent the `public` configuration that beta/production use. A future
+public FOSS APK uses the `public` target; beta and production are both public and differ only
+in promotion/distribution. The 2026-12-25 manual workflow decision replaces the staging
+automatic attachment: `.github/workflows/publish-foss-apk.yml` runs on `workflow_dispatch` only,
+defaulting to the dedicated `foss-internal` prerelease plus a workflow artifact.
 
 | Pipeline | Workflow today | Release it already creates | APK |
 | --- | --- | --- | --- |
@@ -70,10 +87,28 @@ APK job does not rewrite that file. The listing plan adds a short free-software 
 operator can keep in the mobile release notes: UnifiedPush instead of FCM, membership on the
 website, and the install file name. No claim that the file is on F-Droid until it is.
 
+## Android developer verification
+
+Google's developer verification applies to installs on certified devices worldwide in 2027 and
+covers direct APK installs through Obtainium and browsers, not only Play. ADB installs remain
+unchanged. Before offering the public GitHub APK, register `com.podverse.fdroid` in Play Console
+per fdroid/admin 665 and add our self-signed certificate as an additional key; the operator adds
+any registration properties file at build time and never commits it. Re-read the verification
+guide before the public step because the dates and rules have moved. Pre-public test APKs do not
+require registration and are not public.
+
 ## Play policy
 
 A GitHub Release of an APK is an allowed distribution channel. See the policy brief. The Play
 app does not link to this file from inside a purchase flow.
+
+## OpenBao completion gate
+
+The signing keystore and password delivery is a credential step where OpenBao is useful. This
+plan is not complete until OpenBao is live, available, and functional and those signing secrets
+load through OpenBao with short-lived access. GitHub Actions secrets are transition/fallback
+only; a mock, sealed, local-only, or deferred OpenBao does not satisfy completion. Never commit
+or print secret values; document names only.
 
 ## Later detailed-plan steps (`foss-apk-release-deferred`)
 
@@ -86,15 +121,18 @@ app does not link to this file from inside a purchase flow.
 5. Document the secret names the operator creates. Do not create the keystore in the plan, and
    do not print it.
 6. Document the Obtainium settings: source URL, prerelease toggle, APK name filter.
-7. Operator verification is a staging prerelease that contains the asset, an install on a
-   device without Play Services, and a second staging run that does not start EAS.
+7. Operator verification for the pre-public internal workflow: run the manual workflow, confirm
+   artifact `podverse-foss-apk-internal` and `foss-internal` prerelease asset
+   `podverse-foss-arm64-v8a.apk`, install on a device without Play Services, and confirm a
+   staging publish does not start EAS or a FOSS job. Public release verification waits for the
+   public gate and removes test-only storage later.
 
 ## Operator overrides
 
-Turning the staging job on for every alpha is the decision in the index. Leaving it as
-`workflow_dispatch` only is the override, if the build minutes are too expensive after the
-first measurements. The dispatch button should exist either way so a broken asset can be
-rebuilt without a new server release.
+The 2026-12-25 decision is manual `workflow_dispatch` only
+(`.github/workflows/publish-foss-apk.yml`); do not re-enable automatic staging attachments. The
+future `public` target waits for the public gate. A broken asset can be rebuilt by manual
+dispatch without a new server release.
 
 ## Out of scope
 

@@ -22,7 +22,9 @@ Teaching `.cursor/skills/abcdeploysteps/SKILL.md` the free-software lanes, per
 - The F-Droid checklist's steps depend on the metadata merge request (`foss-listing-deferred`)
   and the in-place update test (`fdroid-in-place-update-test-deferred`), neither of which has
   run.
-- Nothing ships to anyone before a stable iOS and Google Play beta exists.
+- Nothing public ships to anyone before a stable iOS and Google Play beta exists.
+  Pre-public test-only APK work under 2026-12-24 does not add a public alpha lane or F-Droid
+  checklist yet.
 
 ## What has to be true before it starts
 

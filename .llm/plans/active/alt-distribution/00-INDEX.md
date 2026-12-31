@@ -147,3 +147,38 @@ A later planning pass treats a note in this section as newer than the decision l
 6. **Policy re-read.** All linked pages were re-read on 2026-12-01. The anti-feature list is
    unchanged and has no AI flag. fdroid/admin 699 is still an open proposal; it now encourages
    disclosure and does not require it. Client issues 3211 and 3403 are closed with no flag.
+
+### 2026-12-24 — pre-public APK setup (operator)
+
+1. **Pre-public work allowed now.** The stable iOS and Google Play beta gate in the 2026-12-01
+   override applies to public distribution, official F-Droid publication, store submissions,
+   and public announcements. The operator may start building and publishing free-software APKs
+   now for CI setup and decision-making. Anything published now is test-only, is not for public
+   testers, and will be removed later. Keep F-Droid metadata merge requests, store submissions,
+   and Play developer-verification registration closed while test-only.
+2. **What it exercises.** Pre-public builds and distribution prove the source recipe on CI, the
+   signing path, asset naming, Obtainium/test install on a device without Play Services, and
+   build-time measurement. They help prepare the recipe and inputs F-Droid will later build, but
+   do not satisfy F-Droid review, reproducible-build, or publication prerequisites.
+3. **Pre-public storage and signing settled.** Publish test-only `podverse-foss-arm64-v8a.apk`
+   to the staging GitHub prerelease using a dedicated test keystore separate from the future
+   release key. Debug/test-signed artifacts are never public release artifacts. See
+   `foss-apk-release-deferred`.
+4. **Pre-public CI names.** Use repository variables `FOSS_ANDROID_TEST_APK_ENABLED`,
+   `FOSS_ANDROID_API_BASE_URL`, `FOSS_ANDROID_WEB_BASE_URL`, and
+   `FOSS_ANDROID_TEST_KEY_ALIAS`, and secrets `FOSS_ANDROID_TEST_KEYSTORE_BASE64`,
+   `FOSS_ANDROID_TEST_KEYSTORE_PASSWORD`, and `FOSS_ANDROID_TEST_KEY_PASSWORD`; values never
+   enter git.
+
+### 2026-12-25 — mobile build targets and pre-public cleanup (operator)
+
+1. **Internal vs public targets.** Use two mobile build targets: `internal` (alpha API,
+   database, sandbox purchases, internal-only config) and `public` (public data/config).
+   Beta and production are both `public` builds; they differ only in distribution and
+   promotion. Do not create a separate beta data environment.
+2. **FOSS builds.** Pre-public test APKs are `internal` builds and stay test-only. Future
+   public FOSS APKs use the `public` target. FOSS builds are manual `workflow_dispatch` cuts
+   only (`.github/workflows/publish-foss-apk.yml`), not automatic staging attachments.
+3. **Pre-public cleanup.** Complete the cleanup checklist in `foss-apk-release-deferred` before
+   public release: remove test assets, test secrets/variables, local test keystore, and
+   test-only job behavior.
