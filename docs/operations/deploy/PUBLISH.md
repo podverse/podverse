@@ -132,7 +132,9 @@ docker pull ghcr.io/podverse/podverse/extension-prometheus:staging
 
 **Production:** use **`X.Y.Z`** or **`:latest`** after a successful `Publish (main)` run for that version. For reproducible source checkouts, pin immutable version tags (`X.Y.Z`, `X.Y.Z-staging.N`) or explicit branch refs (`refs/heads/main`, `refs/heads/staging`).
 
-See [ALPHA-DEPLOYMENT](ALPHA-DEPLOYMENT.md) for the Docker Compose alpha host, and the
+See [ALPHA-DEPLOYMENT](ALPHA-DEPLOYMENT.md) for the Docker Compose alpha host,
+[Alpha deploy (operator-only)](../../../org-shared/docs/ALPHA-DEPLOY.md) for cluster alpha
+deploys through `org-shared/scripts/alpha-deploy/run-alpha-deploy.sh`, and the
 [K8S skill](/.cursor/skills/k8s/SKILL.md) for overlay `newTag` conventions under `infra/k8s/alpha/`.
 
 ## Workflow reference

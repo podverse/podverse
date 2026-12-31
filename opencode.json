@@ -1263,11 +1263,6 @@
     },
     {
       "action": "shell",
-      "resource": "*alpha-deploy/cli.py ship*",
-      "effect": "ask"
-    },
-    {
-      "action": "shell",
       "resource": "git add *",
       "effect": "allow"
     },
@@ -1478,21 +1473,6 @@
     },
     {
       "action": "shell",
-      "resource": "*alpha-deploy/cli.py preflight*",
-      "effect": "allow"
-    },
-    {
-      "action": "shell",
-      "resource": "*alpha-deploy/cli.py prepare-notes*",
-      "effect": "allow"
-    },
-    {
-      "action": "shell",
-      "resource": "*alpha-deploy/cli.py ship --dry-run*",
-      "effect": "allow"
-    },
-    {
-      "action": "shell",
       "resource": "git push *--dry-run*",
       "effect": "allow"
     },
@@ -1525,6 +1505,151 @@
       "action": "shell",
       "resource": "bun publish --dry-run *",
       "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "python *alpha-deploy/cli.py*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "python3 *alpha-deploy/cli.py*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "python* *alpha-deploy/cli.py*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "env *python* *alpha-deploy/cli.py*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "sudo *python* *alpha-deploy/cli.py*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "*/*python* *alpha-deploy/cli.py*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "scripts/alpha-deploy/cli.py*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "./*alpha-deploy/cli.py*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "../*alpha-deploy/cli.py*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/*/scripts/alpha-deploy/cli.py*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "./*alpha-deploy/run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "../*alpha-deploy/run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "scripts/alpha-deploy/run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/*/scripts/alpha-deploy/run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "bash *run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "sh *run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "zsh *run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "dash *run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/bin/*sh *run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/usr/bin/*sh *run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/usr/local/bin/*sh *run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "/opt/homebrew/bin/*sh *run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "env *run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "sudo *run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "command *run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "time *run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "nice *run-alpha-deploy.sh*",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "nohup *run-alpha-deploy.sh*",
+      "effect": "deny"
     }
   ]
 }

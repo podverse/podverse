@@ -5,7 +5,7 @@ Done: commit/push, open PR (URL). Draft only if unsafe (incomplete, stacked, che
 Keep operator Git identity; never override (-c user.name/user.email, --author, GIT_AUTHOR_*, GIT_COMMITTER_*), agent/tool/placeholder email; stop if missing. Split/close per plan-lifecycle; before ready move to .llm/plans/completed/, commit/push, delete in second commit (plan-completion). Never merge/publish/push protected branch unless told/allowed: develop/staging/main/master.
 v4-to-v5 inventory: no commit/push; SQL migrations in infra/k8s/base/ops/source/database/linear-migrations/app/; run make db_regen_linear_baseline; never hand-edit baselines.
 Ops:
-next = proceed; no re-ask. One Cursor window; no abcplan unless asked. Writes need worktrees; abcwtpr only when named. Missing args stop/ask: abcdeploysteps needs podverse/metaboost+alpha/beta/production; abcreleasenotes repo; abcworktreesclean GitHub org/user; abcplan/abctestall checkout+work.
+next = proceed; no re-ask. One Cursor window; no abcplan unless asked. Writes need worktrees; abcwtpr only when named. Missing args stop/ask: abcreleasenotes repo; abcworktreesclean GitHub org/user; abcplan/abctestall checkout+work. Alpha deploy: operator-only (org-shared/docs/ALPHA-DEPLOY.md).
 Ops commands: fish-safe bash fence (no heredoc/VAR=value/[[ ]]/arrays); agent shell may. Tabs: org-shared/.vscode/terminals.json; servers separate.
 Commands:
 Repo root only; no cd into workspace or -w for root scripts. Mobile not npm workspace. Web/management-web E2E: make; one spec: make e2e_test_web_report_spec SPEC=e2e/home.spec.ts. Catalog: commands-from-monorepo-root. Lower tiers never depend on higher (architecture-tier-dependencies).
