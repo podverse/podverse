@@ -106,8 +106,11 @@ an open operator decision in `foss-apk-release-deferred`.
 - **Next agent work:** None in this key plan until a public lane exists; release key creation
   waits for a public lane. Pre-public cleanup uses the checklist in `foss-apk-release-deferred`;
   only the workflow/README/rule item remains, deferred until the public FOSS build flow exists.
+  Operator paused this plan set on 2026-12-31 and marked it **operator-request-only**: start it
+  only on an explicit operator request. ABC Agent Manager must keep PR #1036 under Waiting and
+  mention that it is still waiting.
 - **Operator decisions:** none now; decide later when public FOSS build configuration is ready
-  for the release key/public lane.
+  for the release key/public lane and the operator requests resuming.
 - **Operator actions:** Complete the deferred pre-public cleanup item in
   `foss-apk-release-deferred` once the public FOSS build flow exists (remove or repurpose the
   internal test workflow and update the README/rule). The other cleanup items are done
@@ -120,10 +123,13 @@ an open operator decision in `foss-apk-release-deferred`.
   developer-verification registration per fdroid/admin 665 adding our certificate; and make
   OpenBao live, available, and functional and verify the signing secret path loads through
   OpenBao with short-lived access.
-- **Open questions and blockers:** Public start gate (stable iOS and Google Play beta exists;
-  lane chosen); release signing key does not exist yet; OpenBao is not verified
-  live/available/functional through the signing path; plan-only draft PR #1036 stays draft and
-  is never merged.
+- **Open questions and blockers:** Operator paused this plan set on 2026-12-31 before
+  prerequisite status answers and marked PR #1036 **operator-request-only**; start only on an
+  explicit operator request, and ABC Agent Manager must keep it under Waiting and mention that
+  it is still waiting. No prerequisite was confirmed met and no work started. Public start gate
+  (stable iOS and Google Play beta exists; lane chosen); release signing key does not exist yet;
+  OpenBao is not verified live/available/functional through the signing path; plan-only draft
+  PR #1036 stays draft and is never merged.
 
 ## Sources
 

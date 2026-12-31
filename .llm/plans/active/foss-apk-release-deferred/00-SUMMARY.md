@@ -219,8 +219,11 @@ variables, local test keystore, and `foss-internal` prerelease; read-only checks
 - **Next agent work:** None while deferred; the internal manual workflow is retired by cleanup
   and its test config is removed. Workflow/README/rule removal or repurpose waits for the public
   FOSS build flow. Public/F-Droid/main-release work stays deferred until the public gate opens.
+  Operator paused this plan set on 2026-12-31 and marked it **operator-request-only**: start it
+  only on an explicit operator request. ABC Agent Manager must keep PR #1036 under Waiting and
+  mention that it is still waiting.
 - **Operator decisions:** none now; decide later when public FOSS build configuration is ready to
-  enable the `public` target.
+  enable the `public` target and the operator requests resuming.
 - **Operator actions:** Complete the deferred pre-public cleanup item (remove or repurpose
   `.github/workflows/publish-foss-apk.yml` and update `apps/mobile/fdroid/README.md` and
   `.cursor/rules/mobile-store-builds-on-demand.mdc`) once the public FOSS build flow exists.
@@ -228,11 +231,14 @@ variables, local test keystore, and `foss-internal` prerelease; read-only checks
   prerelease are removed (2026-12-26). Public release still requires the stable iOS and Google
   Play beta gate, a clean recipe/drift scan, the release keystore and OpenBao KV verification,
   wall-time measurement, and post-release device verification.
-- **Open questions and blockers:** Public start gate (stable iOS and Google Play beta exists)
-  remains closed; public FOSS target/config pending and needed before workflow/docs cleanup;
-  OpenBao is not verified live/available/functional through the signing path; release signing
-  key does not exist yet; recipe/scan blockers remain public-release blockers; plan-only draft
-  PR #1036 stays draft and is never merged.
+- **Open questions and blockers:** Operator paused this plan set on 2026-12-31 before
+  prerequisite status answers and marked PR #1036 **operator-request-only**; start only on an
+  explicit operator request, and ABC Agent Manager must keep it under Waiting and mention that
+  it is still waiting. No prerequisite was confirmed met and no work started. Public start gate
+  (stable iOS and Google Play beta exists) remains closed; public FOSS target/config pending and
+  needed before workflow/docs cleanup; OpenBao is not verified live/available/functional through
+  the signing path; release signing key does not exist yet; recipe/scan blockers remain
+  public-release blockers; plan-only draft PR #1036 stays draft and is never merged.
 
 ## Sources
 
