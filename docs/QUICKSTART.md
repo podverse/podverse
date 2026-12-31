@@ -119,8 +119,8 @@ search/seed file is `podcast-index.env` (`PODCAST_INDEX_AUTH_KEY`,
 `PODCAST_INDEX_SECRET_KEY`).
 
 Work trees share those home files: in each new work tree run `make local_env_link`
-then `make local_env_setup`. One-shot new work tree:
-`make start_feature_worktree`. Details:
+then `make local_env_setup`. Create a new work tree directly with `git worktree add` and run
+`make local_env_worktree_setup` from it. Details:
 [LOCAL-ENV-OVERRIDES.md](development/env/LOCAL-ENV-OVERRIDES.md).
 
 Then generate app `.env` files (including `apps/mobile/.env` and both web

@@ -97,13 +97,14 @@ This section is for this product repo. The org-shared repo lands changes through
 on or push `main`.
 
 A change starts in a sibling worktree from `origin/develop` on a new branch. The pull request
-merges into `develop`. `npm run start-feature` asks for the type and slug and creates that
-worktree. Do not switch the primary checkout's branch. Or, from the primary checkout:
+merges into `develop`. Do not switch the primary checkout's branch. From the primary checkout:
 
 ```bash
 git fetch origin develop
 git worktree add -b feature/your-description ../podverse_feature_your_description origin/develop
 ```
+
+Follow the shared **git-worktree-sibling** skill for submodule and env setup.
 
 The local pre-push hook accepts these types. See
 [BRANCH-PROTECTION.md](/docs/repo-management/BRANCH-PROTECTION.md). Agents follow the shared
