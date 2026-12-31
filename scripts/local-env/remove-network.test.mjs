@@ -101,7 +101,7 @@ test('remove-network skips removal when endpoints remain attached', () => {
     assert.match(result.stdout, /podverse_e2e_mailpit/);
     assert.deepEqual(ctx.dockerCalls(), [
       'docker network inspect podverse_local_network',
-      "docker network inspect -f {{range .Containers}}{{.Name}} {{end}} podverse_local_network",
+      'docker network inspect -f {{range .Containers}}{{.Name}} {{end}} podverse_local_network',
     ]);
   } finally {
     ctx.cleanup();
@@ -116,7 +116,7 @@ test('remove-network removes the network when no endpoints are attached', () => 
     assert.equal(result.stdout, '');
     assert.deepEqual(ctx.dockerCalls(), [
       'docker network inspect podverse_local_network',
-      "docker network inspect -f {{range .Containers}}{{.Name}} {{end}} podverse_local_network",
+      'docker network inspect -f {{range .Containers}}{{.Name}} {{end}} podverse_local_network',
       'docker network rm podverse_local_network',
     ]);
   } finally {

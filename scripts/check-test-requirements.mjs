@@ -17,9 +17,7 @@ const checkPlaywright = args.has('--playwright');
 const sandbox = process.env.ORG_SANDBOX_CONTAINER === '1';
 
 const DB_HOST =
-  process.env.TEST_DB_HOST ??
-  process.env.DB_HOST ??
-  (sandbox ? 'podverse_local_db' : 'localhost');
+  process.env.TEST_DB_HOST ?? process.env.DB_HOST ?? (sandbox ? 'podverse_local_db' : 'localhost');
 const DB_PORT = Number(process.env.TEST_DB_PORT ?? process.env.DB_PORT ?? '5432', 10);
 const VALKEY_HOST =
   process.env.TEST_KEYVALDB_HOST ??
@@ -36,9 +34,7 @@ function checkContainerPlaywright() {
   }
   const browsersPath = process.env.PLAYWRIGHT_BROWSERS_PATH?.trim() || '';
   if (!browsersPath) {
-    return (
-      'PLAYWRIGHT_BROWSERS_PATH is not set in this org-sandbox container; expected /opt/ms-playwright.'
-    );
+    return 'PLAYWRIGHT_BROWSERS_PATH is not set in this org-sandbox container; expected /opt/ms-playwright.';
   }
   if (!fs.existsSync(browsersPath) || !fs.statSync(browsersPath).isDirectory()) {
     return `the image-installed Playwright browser directory does not exist: ${browsersPath}`;

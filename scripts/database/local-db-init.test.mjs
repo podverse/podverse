@@ -11,13 +11,11 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 const localDbInitPath = fileURLToPath(new URL('./local-db-init.sh', import.meta.url));
-const verifyWrapperPath = fileURLToPath(
-  new URL('./verify-bootstrap-contract.sh', import.meta.url)
-);
+const verifyWrapperPath = fileURLToPath(new URL('./verify-bootstrap-contract.sh', import.meta.url));
 const canonicalVerifyPath = fileURLToPath(
   new URL(
     '../../infra/k8s/base/ops/source/database/runner/verify-bootstrap-contract.sh',
@@ -188,10 +186,7 @@ EOF
 } >> "\${STUB_LOG:?}"
 `
   );
-  for (const scriptName of [
-    '0001_create_app_db_users.sh',
-    '0002_create_management_db_users.sh',
-  ]) {
+  for (const scriptName of ['0001_create_app_db_users.sh', '0002_create_management_db_users.sh']) {
     writeScript(
       join(root, 'infra/k8s/base/db/source/bootstrap', scriptName),
       `#!/usr/bin/env bash
@@ -279,7 +274,11 @@ function findStubLogIndex(log, predicate, description) {
   return index;
 }
 
-function assertBootstrapPrecedesMigrations(log, appBootstrapPredicate, managementBootstrapPredicate) {
+function assertBootstrapPrecedesMigrations(
+  log,
+  appBootstrapPredicate,
+  managementBootstrapPredicate
+) {
   const appBootstrapIndex = findStubLogIndex(log, appBootstrapPredicate, 'app bootstrap step 1');
   const appMigrationIndex = findStubLogIndex(
     log,
