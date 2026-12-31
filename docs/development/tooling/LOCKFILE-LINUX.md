@@ -45,7 +45,7 @@ wrong platform or is incomplete. Re-provision the container-owned Linux dependen
 
 ```bash
 make sandbox_deps SANDBOX_DEPS_ARGS="--refresh"
-# or: ../org-shared/sandbox/bin/org-sandbox deps --repo podverse --worktree . --refresh
+# or: ./org-shared/sandbox/bin/org-sandbox deps --repo podverse --worktree . --refresh
 ```
 
 Do not restore a root `node_modules` tree on the macOS host.

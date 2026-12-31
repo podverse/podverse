@@ -124,19 +124,14 @@ echo ""
 echo -e "${CYAN}Checking out org-shared in the work tree...${NC}"
 git -C "$WORKTREE_PATH" submodule update --init --recursive
 
-# 8. In work tree: link overrides and generate env from home-persisted secrets (same DB/MQ/Valkey passwords)
-echo ""
-echo -e "${CYAN}Setting up work tree env (home secrets + DB password sync)...${NC}"
-make -C "$WORKTREE_PATH" local_env_worktree_setup
-
-# 9. direnv allow so the work tree is ready when the directory opens
+# 8. direnv allow so the work tree is ready when the directory opens
 if command -v direnv >/dev/null 2>&1; then
   echo ""
   echo -e "${CYAN}Allowing direnv in work tree...${NC}"
   (cd "$WORKTREE_PATH" && direnv allow)
 fi
 
-# 10. Provision container-owned Linux node_modules inside the worktree's org-sandbox.
+# 9. Provision container-owned Linux node_modules inside the worktree's org-sandbox.
 ORG_SANDBOX_BIN="${ORG_SANDBOX_BIN:-$WORKTREE_PATH/org-shared/sandbox/bin/org-sandbox}"
 if [[ ! -x "$ORG_SANDBOX_BIN" ]]; then
   echo -e "${YELLOW}Missing org-sandbox launcher at $ORG_SANDBOX_BIN${NC}" >&2
@@ -145,6 +140,11 @@ fi
 echo ""
 echo -e "${CYAN}Provisioning container-owned Linux node_modules in org-sandbox...${NC}"
 "$ORG_SANDBOX_BIN" deps --repo podverse --worktree "$WORKTREE_PATH"
+
+# 10. Generate work tree env inside the container (materialized overrides + DB password sync).
+echo ""
+echo -e "${CYAN}Setting up work tree env in org-sandbox (materialized overrides + DB password sync)...${NC}"
+make -C "$WORKTREE_PATH" sandbox_exec CMD="make local_env_worktree_setup"
 
 echo ""
 echo -e "${GREEN}Work tree ready.${NC}"
@@ -169,9 +169,9 @@ fi
 echo ""
 echo -e "${CYAN}Next steps:${NC}"
 echo "  cd $WORKTREE_PATH"
-echo "  make sandbox_dev_up SANDBOX_DEV_ARGS=\"--detach\"   # container dev stack (dev:all:watch)"
+echo "  make sandbox_dev_up SANDBOX_DETACH=1                # container dev stack (dev:all:watch)"
 echo "  make sandbox_dev_ports                              # host-browser http://localhost:<slot-port> URLs"
-echo "  make sandbox_dev_logs | sandbox_dev_status | sandbox_dev_down"
+echo "  make sandbox_dev_logs | make sandbox_dev_status | make sandbox_dev_down"
 echo "  Focused profiles: make sandbox_dev_main | sandbox_dev_management | sandbox_dev_workers"
 echo "  Workspace dependencies stay container-owned; no host root node_modules."
 echo "  On macOS for native mobile only: npm run deps:init:native"

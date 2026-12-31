@@ -29,7 +29,7 @@ Simulator / Android / Maestro / BrowserStack).
 
 ```bash
 make sandbox_deps SANDBOX_DEPS_ARGS="--refresh"
-# or: ../org-shared/sandbox/bin/org-sandbox deps --repo podverse --worktree . --refresh
+# or: ./org-shared/sandbox/bin/org-sandbox deps --repo podverse --worktree . --refresh
 ```
 
 Then rerun the command inside the container. Do not restore root `node_modules` on the macOS

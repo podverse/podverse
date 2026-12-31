@@ -122,7 +122,7 @@ echo ""
 if [[ "$HOST_OS" == "Darwin" ]]; then
   if [[ "$SKIP_MOBILE" -eq 1 ]]; then
     echo "Error: root workspace dependency installs run inside the Linux org-sandbox container, not on the macOS host." >&2
-    echo "Use make sandbox_deps in the worktree, or ../org-shared/sandbox/bin/org-sandbox deps --repo podverse --worktree ." >&2
+    echo "Use make sandbox_deps in the worktree, or ./org-shared/sandbox/bin/org-sandbox deps --repo podverse --worktree ." >&2
     exit 1
   fi
 
