@@ -8,9 +8,7 @@ import net from 'net';
 
 const SANDBOX = process.env.ORG_SANDBOX_CONTAINER === '1';
 const DB_HOST =
-  process.env.TEST_DB_HOST ??
-  process.env.DB_HOST ??
-  (SANDBOX ? 'podverse_local_db' : 'localhost');
+  process.env.TEST_DB_HOST ?? process.env.DB_HOST ?? (SANDBOX ? 'podverse_local_db' : 'localhost');
 const DB_PORT = Number(process.env.TEST_DB_PORT ?? process.env.DB_PORT ?? '5432', 10);
 const VALKEY_HOST =
   process.env.TEST_KEYVALDB_HOST ??

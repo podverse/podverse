@@ -79,9 +79,7 @@ describe('E2E Valkey helper', () => {
 
   it('deletes keys returned by SCAN across replies', async () => {
     const port = await startServer([
-      [
-        '+OK\r\n+OK\r\n*2\r\n$1\r\n0\r\n*2\r\n$5\r\nkey:1\r\n$5\r\nkey:2\r\n',
-      ],
+      ['+OK\r\n+OK\r\n*2\r\n$1\r\n0\r\n*2\r\n$5\r\nkey:1\r\n$5\r\nkey:2\r\n'],
       ['+OK\r\n+OK\r\n:2\r\n'],
     ]);
     const config = { host: '127.0.0.1', port, password: 'test', db: '3' };

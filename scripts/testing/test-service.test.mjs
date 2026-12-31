@@ -11,13 +11,11 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 const helper = fileURLToPath(new URL('./test-service.sh', import.meta.url));
-const resolveSlotEnv = fileURLToPath(
-  new URL('../local-env/resolve-slot-env.sh', import.meta.url)
-);
+const resolveSlotEnv = fileURLToPath(new URL('../local-env/resolve-slot-env.sh', import.meta.url));
 
 const DB_ENV_FIXTURE = `DB_APP_NAME="podverse_app"
 DB_APP_OWNER_USER="podverse_app_owner"
@@ -230,10 +228,7 @@ test('resolve-slot-env maps db.env owner credentials to the test Postgres superu
     assert.match(result.stdout, /export TEST_PG_USER='podverse_app_owner'/);
     assert.match(result.stdout, /export TEST_PG_PASSWORD='owner-secret'/);
     assert.match(result.stdout, /export TEST_DB_APP_READ_PASSWORD='read-secret'/);
-    assert.match(
-      result.stdout,
-      /export TEST_DB_APP_READ_WRITE_PASSWORD='read-write-secret'/
-    );
+    assert.match(result.stdout, /export TEST_DB_APP_READ_WRITE_PASSWORD='read-write-secret'/);
     assert.match(result.stdout, /export TEST_DB_APP_MIGRATOR_PASSWORD='migrator-secret'/);
     assert.match(result.stdout, /export TEST_DB_MANAGEMENT_READ_PASSWORD='mgmt-read-secret'/);
     assert.doesNotMatch(result.stdout, /export TEST_PG_USER='postgres'/);
@@ -255,7 +250,8 @@ test('container test DB init connects as the db.env owner and creates roles with
     assert.ok(psqlCalls.length > 0);
     assert.ok(
       psqlCalls.every(
-        (call) => call.includes('PGPASSWORD=owner-secret') && call.includes('ARG:podverse_app_owner')
+        (call) =>
+          call.includes('PGPASSWORD=owner-secret') && call.includes('ARG:podverse_app_owner')
       ),
       log
     );
@@ -355,7 +351,10 @@ test('host mailpit-up creates the shared network and starts Mailpit on it with p
     assert.match(runCall, /--network podverse_local_network/);
     assert.match(runCall, /-p 127\.0\.0\.1:1025:1025/);
     assert.match(runCall, /-p 127\.0\.0\.1:8025:8025/);
-    assert.equal(calls.some((line) => line.startsWith('network connect ')), false);
+    assert.equal(
+      calls.some((line) => line.startsWith('network connect ')),
+      false
+    );
   } finally {
     ctx.cleanup();
   }
@@ -378,7 +377,10 @@ test('host mailpit-up connects an existing running Mailpit container to the shar
 
     const calls = ctx.dockerCalls();
     assert.ok(calls.includes('network inspect podverse_local_network'), calls.join('\n'));
-    assert.equal(calls.some((line) => line.startsWith('network create ')), false);
+    assert.equal(
+      calls.some((line) => line.startsWith('network create ')),
+      false
+    );
     assert.ok(
       calls.includes('network connect podverse_local_network podverse_e2e_mailpit'),
       calls.join('\n')
@@ -444,7 +446,10 @@ test('host mailpit-up starts an existing stopped container and attaches it to th
     assert.ok(startIndex !== -1, calls.join('\n'));
     assert.ok(inspectIndex > startIndex, calls.join('\n'));
     assert.ok(connectIndex > inspectIndex, calls.join('\n'));
-    assert.equal(calls.some((line) => line.startsWith('run ')), false);
+    assert.equal(
+      calls.some((line) => line.startsWith('run ')),
+      false
+    );
   } finally {
     ctx.cleanup();
   }

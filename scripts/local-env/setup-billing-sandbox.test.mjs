@@ -3,8 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(scriptDir, '..', '..');
@@ -26,10 +26,7 @@ const FIXTURE_FILES = [
     'infra/config/env-templates/management-web.env.example',
     'infra/config/local/management-web.env',
   ],
-  [
-    'apps/management-web/sidecar/.env.example',
-    'infra/config/local/management-web-sidecar.env',
-  ],
+  ['apps/management-web/sidecar/.env.example', 'infra/config/local/management-web-sidecar.env'],
   ['apps/api/.env.example', 'apps/api/.env'],
   ['apps/mcp/.env.example', 'apps/mcp/.env'],
   ['apps/workers/.env.example', 'apps/workers/.env'],

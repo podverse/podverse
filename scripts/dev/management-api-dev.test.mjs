@@ -128,10 +128,11 @@ test('sandbox dev:watch exports MANAGEMENT_API_PORT to both watchers and nodemon
     assert.equal(result.status, 0, result.stderr);
 
     const invocations = ctx.invocations();
-    assert.deepEqual(
-      invocations.map(({ command }) => command).sort(),
-      ['nodemon', 'tsc', 'tsc-alias']
-    );
+    assert.deepEqual(invocations.map(({ command }) => command).sort(), [
+      'nodemon',
+      'tsc',
+      'tsc-alias',
+    ]);
     for (const invocation of invocations) {
       assert.equal(invocation.apiPort, '13110', `${invocation.command} API_PORT`);
     }

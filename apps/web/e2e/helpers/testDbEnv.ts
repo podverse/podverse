@@ -156,8 +156,7 @@ export function runValkeyCommand(
       socket.write(commands.map((args) => encodeValkeyCommand(args)).join(''));
     });
     socket.on('data', (chunk) => {
-      const data =
-        typeof chunk === 'string' ? Buffer.from(chunk, 'utf8') : Buffer.from(chunk);
+      const data = typeof chunk === 'string' ? Buffer.from(chunk, 'utf8') : Buffer.from(chunk);
       buffer = Buffer.concat([buffer, data]);
       try {
         while (replies.length < expected) {
