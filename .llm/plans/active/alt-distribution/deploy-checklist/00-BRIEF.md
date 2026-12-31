@@ -81,8 +81,8 @@ order, each one a person runs:
    the step is "open or update the `fdroiddata` request" and it stays with the operator.
 7. Do not change `com.podverse.app.next`. Do not submit this APK to Play.
 
-This checklist refuses while `release-notes/scratchpad.md` is non-empty, for the same reason
-alpha does, when the stable release is what would ship. A docs-only drift-file edit is not
+This checklist refuses while entry files remain in `release-notes/scratchpad/`, for the same
+reason alpha does, when the stable release is what would ship. A docs-only drift-file edit is not
 "nothing to ship" if the operator asked for a listing update. The operator runbook should say
 that explicitly so the hard stop for empty product diffs does not swallow a metadata fix.
 
