@@ -41,7 +41,7 @@ they do not.
 
 Path, created by the `foss-android-build` plan: `apps/mobile/fdroid/DRIFT.md`
 
-It is committed. It is not emptied at release. It is not `release-notes/scratchpad.md`.
+It is committed. It is not emptied at release. It is not `release-notes/scratchpad/`.
 Release notes describe what a user gained. This file describes what the free-software build
 must keep doing.
 

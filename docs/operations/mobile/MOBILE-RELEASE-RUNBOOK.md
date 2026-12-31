@@ -62,9 +62,10 @@ across builds of the same version. EAS uploads the binary only; the script print
 the notes to paste into Play Release notes or TestFlight What to Test. GitHub
 release notes stay in `release-notes/X.Y.Z.md` and are not the store text.
 
-A store `build` also refuses while `release-notes/scratchpad.md` has entries. Ask an
-agent to run abcreleasenotes, which moves those entries into the notes and empties
-the scratchpad, then commit that change before building.
+A store `build` also refuses while entry files remain in `release-notes/scratchpad/`. The
+operator-only alpha deploy `ship` stitches valid structured fragments automatically. For
+the manual fallback, ask an agent to run abcreleasenotes, which moves those entries into the
+notes and empties the scratchpad, then commit that change before building.
 
 [`apps/mobile/eas.json`](/apps/mobile/eas.json) `submit.beta.ios` and `submit.production.ios`
 already set `ascAppId` and `appleTeamId`. Store the App Store Connect API key and the Play
