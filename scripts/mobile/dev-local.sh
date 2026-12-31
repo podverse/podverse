@@ -10,6 +10,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
+SCRIPT_FILE="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
+# shellcheck source=host-mobile-lock-exec.sh
+source "$SCRIPT_DIR/host-mobile-lock-exec.sh"
+host_mobile_lock_reexec "$SCRIPT_FILE" "$REPO_ROOT" "$@"
+
 ENV_FILE="$REPO_ROOT/apps/mobile/.env"
 E2E_IOS_NAME='iPhone 17 Pro E2E'
 E2E_API_READY_URL='http://127.0.0.1:4230/api/v2/health/ready'

@@ -17,9 +17,7 @@ local_network_create:
 	docker network create podverse_local_network 2>/dev/null || true
 
 local_network_remove:
-	@if docker network inspect podverse_local_network >/dev/null 2>&1; then \
-		docker network rm podverse_local_network; \
-	fi
+	@./scripts/local-env/remove-network.sh podverse_local_network
 
 local_db_up: local_network_create infra/config/local/db.env
 	docker compose $(COMPOSE_LOCAL_DB_ENV) -f infra/docker/local/db/docker-compose.yml up podverse_local_db -d
@@ -39,35 +37,7 @@ local_db_reset:
 	docker exec -i podverse_local_db psql -U "$$DB_APP_OWNER_USER" -d "$${DB_APP_NAME:-podverse_app}" -c "DROP SCHEMA IF EXISTS listener_identity CASCADE; DROP SCHEMA public CASCADE; CREATE SCHEMA public; GRANT ALL ON SCHEMA public TO \"$$DB_APP_OWNER_USER\"; GRANT ALL ON SCHEMA public TO public;"
 
 local_db_init: infra/config/local/db.env
-	@echo "Waiting for database to be ready..."
-	@set -a; . infra/config/local/db.env; set +a; \
-	for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do \
-		if docker exec podverse_local_db pg_isready -U "$$DB_APP_OWNER_USER" > /dev/null 2>&1; then break; fi; \
-		echo "  Database not ready, waiting... ($$i/30)"; \
-		if [ "$$i" -eq 30 ]; then echo "Database did not become ready in time."; exit 1; fi; \
-		sleep 2; \
-	done
-	@echo "Applying app linear migrations..."
-	@set -a; . infra/config/local/db.env; set +a; \
-	DB_HOST="localhost" DB_PORT="5432" DB_NAME="$${DB_APP_NAME:-podverse_app}" DB_USER="$$DB_APP_OWNER_USER" DB_PASSWORD="$$DB_APP_OWNER_PASSWORD" \
-	bash scripts/database/run-linear-migrations.sh --database app
-	@echo "Syncing app read roles and grants (bootstrap 0001)..."
-	@set -a; . infra/config/local/db.env; set +a; \
-	bash scripts/database/run-postgres-bootstrap-in-container.sh podverse_local_db infra/config/local/db.env 1
-	@echo "Seeding local dev accounts..."
-	@set -a; . infra/config/local/db.env; set +a; \
-	docker exec -i podverse_local_db psql -U "$$DB_APP_OWNER_USER" -d "$${DB_APP_NAME:-podverse_app}" -f /opt/database/seed-scripts/local-dev-accounts.sql
-	@echo "Applying management linear migrations..."
-	@$(MAKE) local_management_db_init
-	@echo "Ensuring uuid-ossp extension exists in app and management DBs..."
-	@set -a; . infra/config/local/db.env; set +a; \
-	docker exec -i podverse_local_db psql -U "$$DB_APP_OWNER_USER" -d "$${DB_APP_NAME:-podverse_app}" -c 'CREATE EXTENSION IF NOT EXISTS "uuid-ossp";'; \
-	docker exec -i podverse_local_db psql -U "$$DB_MANAGEMENT_OWNER_USER" -d "$${DB_MANAGEMENT_NAME:-podverse_management}" -c 'CREATE EXTENSION IF NOT EXISTS "uuid-ossp";'
-	@echo "Verifying DB bootstrap contract (extensions, baseline tables, grants)..."
-	@set -a; . infra/config/local/db.env; set +a; \
-	DB_HOST="localhost" DB_PORT="5432" \
-	bash scripts/database/verify-bootstrap-contract.sh
-	@echo "Next step: make local_management_superuser_create"
+	@bash scripts/database/local-db-init.sh init
 
 local_mq_up: local_network_create infra/config/local/mq.env
 	docker compose -f infra/docker/local/mq/docker-compose.yml up podverse_local_mq -d
@@ -107,22 +77,7 @@ local_management_db_reset:
 	docker exec -i podverse_local_db psql -U "$$DB_MANAGEMENT_OWNER_USER" -d "$${DB_MANAGEMENT_NAME:-podverse_management}" -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public; GRANT ALL ON SCHEMA public TO \"$$DB_MANAGEMENT_OWNER_USER\"; GRANT ALL ON SCHEMA public TO public;"
 
 local_management_db_init: infra/config/local/db.env
-	@echo "Syncing management DB roles and passwords (bootstrap 0002)..."
-	@set -a; . infra/config/local/db.env; set +a; \
-	bash scripts/database/run-postgres-bootstrap-in-container.sh podverse_local_db infra/config/local/db.env 2
-	@echo "Waiting for management database to be ready..."
-	@set -a; . infra/config/local/db.env; set +a; \
-	for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do \
-		if docker exec podverse_local_db pg_isready -U "$$DB_APP_OWNER_USER" > /dev/null 2>&1; then break; fi; \
-		echo "  Management database not ready, waiting... ($$i/30)"; \
-		if [ "$$i" -eq 30 ]; then echo "Management database did not become ready in time."; exit 1; fi; \
-		sleep 2; \
-	done
-	@echo "Applying management linear migrations..."
-	@set -a; . infra/config/local/db.env; set +a; \
-	DB_HOST="localhost" DB_PORT="5432" DB_NAME="$${DB_MANAGEMENT_NAME:-podverse_management}" DB_USER="$$DB_MANAGEMENT_OWNER_USER" DB_PASSWORD="$$DB_MANAGEMENT_OWNER_PASSWORD" \
-	bash scripts/database/run-linear-migrations.sh --database management
-	@echo "Next step: make local_management_superuser_create"
+	@bash scripts/database/local-db-init.sh management
 
 local_management_superuser_create: infra/config/local/db.env
 	@echo "Creating management superuser..."

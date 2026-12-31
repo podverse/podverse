@@ -28,13 +28,18 @@ import {
 import { seedDescriptionForStorage } from './seed-description.mjs';
 import { seedEmbedFixtures, syncE2eFixtureImageUrls } from './seed-embed-fixtures.mjs';
 
-const DB_HOST = process.env.TEST_DB_HOST ?? process.env.DB_HOST ?? 'localhost';
+const SANDBOX = process.env.ORG_SANDBOX_CONTAINER === '1';
+const DB_HOST =
+  process.env.TEST_DB_HOST ?? process.env.DB_HOST ?? (SANDBOX ? 'podverse_local_db' : 'localhost');
 const DB_PORT = Number(process.env.TEST_DB_PORT ?? process.env.DB_PORT ?? '5432');
 const DB_USER = process.env.SEED_DB_USER ?? 'podverse_app_read_write';
 const DB_PASSWORD =
   process.env.SEED_DB_PASSWORD ?? process.env.TEST_DB_APP_READ_WRITE_PASSWORD ?? 'test';
 const DB_NAME = process.env.TEST_DB_NAME ?? process.env.DB_APP_NAME ?? 'podverse_app_test';
-const KEYVALDB_HOST = process.env.TEST_KEYVALDB_HOST ?? process.env.KEYVALDB_HOST ?? '127.0.0.1';
+const KEYVALDB_HOST =
+  process.env.TEST_KEYVALDB_HOST ??
+  process.env.KEYVALDB_HOST ??
+  (SANDBOX ? 'podverse_local_keyvaldb' : '127.0.0.1');
 const KEYVALDB_PORT = Number(process.env.TEST_KEYVALDB_PORT ?? process.env.KEYVALDB_PORT ?? '6379');
 const KEYVALDB_DB = Number(process.env.TEST_KEYVALDB_DB ?? process.env.KEYVALDB_DB ?? '1');
 const KEYVALDB_PASSWORD =

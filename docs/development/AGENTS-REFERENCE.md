@@ -144,7 +144,7 @@ export class PodcastService {
 | Script                         | What it runs                                                             | Services needed                                       |
 | ------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------- |
 | `npm run test:unit`            | Vitest in packages and apps (excludes api/management-api)                | None (pure Node)                                      |
-| `npm run test:e2e:api`         | `check-test-requirements` then Vitest in apps/api + apps/management-api  | Postgres **5732**, Valkey **6679** (`make test_deps`) |
+| `npm run test:e2e:api`         | `check-test-requirements` then Vitest in apps/api + apps/management-api  | Shared backing Postgres/Valkey (`make test_deps`)     |
 | `npm run test:e2e:web`         | `make e2e_test_playwright` (Playwright only; does not re-run API Vitest) | After `test:e2e:api` in `npm test`                    |
 | `npm run test:e2e:web:reports` | `make e2e_test_report` (HTML step-screenshot reports)                    | API Vitest + Playwright reports                       |
 | `npm run test:reports`         | `test:unit` then `test:e2e:api` then `test:e2e:web:reports`              | All tiers                                             |
@@ -152,12 +152,12 @@ export class PodcastService {
 
 ## Test infrastructure
 
-- **Test env (no `local_env_setup`)** — API integration tests and Playwright E2E use deterministic env from [`packages/helpers-config/src/podverseTestEnv.ts`](/packages/helpers-config/src/podverseTestEnv.ts). E2E servers set `PODVERSE_SKIP_DOTENV=true` so missing `apps/api/.env` does not fail startup. **`make local_env_setup` is for local dev only**, not required for `make test_deps`, `npm run test:e2e:api`, or `make e2e_test_*`.
-- **`make test_deps`** — starts Postgres (port **5732**), Valkey (port **6679**), creates test DBs (`podverse_app_test`, `podverse_management_test`), applies schema. Port coexistence: Podverse dev uses 5432/6379; the dedicated test ports avoid clashing with those and with other local toolchains that may use different test ports.
-- **`make test_deps_mq`** — optional broker-backed integration dependency: starts ActiveMQ Artemis on port **61616** and provisions `opml-import`, `rss-on-demand`, and `add-by-rss-on-demand` (+ DLQs). Use with `PODVERSE_RUN_MQ_INTEGRATION=1` for MQ-backed worker integration tests.
-- **`scripts/check-test-requirements.mjs`** — TCP check for 5732/6679; exits with instructions if unreachable.
+- **Test env (no `local_env_setup`)** — API integration tests and Playwright E2E use deterministic env from [`packages/helpers-config/src/podverseTestEnv.ts`](/packages/helpers-config/src/podverseTestEnv.ts). E2E servers set `PODVERSE_SKIP_DOTENV=true` so missing `apps/api/.env` does not fail startup. Integration tests do not read app dev `.env` files and only need `make test_deps` plus app builds; on the host/CI with no local env, `test_deps` starts an ephemeral `postgres`/`postgres` container. **Inside `org-sandbox`**, run `make local_env_worktree_setup` first so `infra/config/local/db.env` carries the shared host Postgres owner/role credentials used by `make test_deps`, `npm run test:e2e:api`, and `make e2e_test_*`.
+- **`make test_deps`** — starts or waits for the shared Postgres/Valkey backing services, creates this worktree slot's test DBs (`podverse_app_test[_sN]`, `podverse_management_test[_sN]`), and applies schema. Inside `org-sandbox` it waits for the host-owned shared backing services over the backing network and initializes DBs directly with psql; it never calls Docker.
+- **`make test_deps_mq`** — optional broker-backed integration dependency: ensures the shared ActiveMQ Artemis service and provisions `opml-import`, `rss-on-demand`, and `add-by-rss-on-demand` (+ DLQs). Use with `PODVERSE_RUN_MQ_INTEGRATION=1` for MQ-backed worker integration tests. Inside `org-sandbox` it waits for the host-owned shared MQ over the backing network (no Docker socket).
+- **`scripts/check-test-requirements.mjs`** — TCP check for the shared Postgres/Valkey hosts and ports (and `--playwright` verifies container image Chromium); exits with host/container-appropriate instructions if unreachable.
 - **`make help_test`** — prints test ports, container names, and instructions.
-- **Playwright browsers:** one-time install: `npx playwright install chromium`.
+- **Playwright browsers:** inside `org-sandbox` use the image-installed Chromium at `/opt/ms-playwright` (`PLAYWRIGHT_BROWSERS_PATH`); no host Playwright browser or `npx playwright install` is needed. Agents run narrow API integration and web/management-web E2E Make targets themselves inside `org-sandbox` whenever the container test stack supports it; report a missing capability as a setup gap rather than deferring supported checks to the operator by default.
 
 ## API integration tests
 

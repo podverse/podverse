@@ -22,7 +22,7 @@ Use this skill when adding or changing auth endpoints, routes, or any API behavi
 
 ## Test setup
 
-**Canonical test env** lives in [`packages/helpers-config/src/podverseTestEnv.ts`](packages/helpers-config/src/podverseTestEnv.ts). Vitest setup files and Playwright E2E server prefixes import builders from `@podverse/helpers-config`. Integration tests and E2E do **not** require `make local_env_setup` (only `make test_deps` plus app builds).
+**Canonical test env** lives in [`packages/helpers-config/src/podverseTestEnv.ts`](packages/helpers-config/src/podverseTestEnv.ts). Vitest setup files and Playwright E2E server prefixes import builders from `@podverse/helpers-config`. Integration tests and E2E do **not** read app dev `.env` files and only need `make test_deps` plus app builds. Inside `org-sandbox`, run `make local_env_worktree_setup` first so `infra/config/local/db.env` has the shared host Postgres owner/role credentials used by the container test-service flow.
 
 ### apps/api
 
@@ -45,9 +45,15 @@ Use this skill when adding or changing auth endpoints, routes, or any API behavi
 
 ## Requirements
 
-- **Before tests:** Shared Postgres (`5432`) and Valkey (`6379`, 32 DBs) must be up and this worktree slot's test DBs created. Run `make test_deps` from repo root (reuses `podverse_local_db` and `podverse_local_keyvaldb`, creates `podverse_app_test[_sN]` and `podverse_management_test[_sN]`).
-- **Check requirements:** `node scripts/check-test-requirements.mjs` verifies ports are reachable; exits with instructions if not.
-- **Root command:** `npm run test:e2e:api` runs check-requirements then both API test suites.
+Inside `org-sandbox`, agents run narrow API integration tests themselves with the make targets
+below whenever the container test stack supports it; do not defer to the operator by default.
+The shared backing services are reached by Docker DNS names without a Docker socket. If a narrow
+check cannot run because the container lacks a capability, report the exact missing capability as
+a setup gap instead of claiming it is operator-only.
+
+- **Before tests:** Shared Postgres (`5432`) and Valkey (`6379`, 32 DBs) must be up and this worktree slot's test DBs created. Run `make test_deps` from repo root (reuses `podverse_local_db` and `podverse_local_keyvaldb`, creates `podverse_app_test[_sN]` and `podverse_management_test[_sN]`). Inside `org-sandbox`, run `make local_env_worktree_setup` before `make test_deps` so the shared Postgres owner/role credentials are materialized in `infra/config/local/db.env`; `test-service.sh` connects as `DB_APP_OWNER_*` over the backing network without a Docker socket.
+- **Check requirements:** `node scripts/check-test-requirements.mjs` verifies the backing service hosts/ports are reachable; exits with instructions if not (including container-safe shared-service guidance inside `org-sandbox`).
+- **Root command:** `npm run test:e2e:api` (or `make e2e_test_api`) runs check-requirements then both API test suites. Inside `org-sandbox` this uses the shared backing services and container psql/test DB initialization, with no Docker socket.
 
 ## Completion
 
@@ -67,4 +73,4 @@ check after guidance edits, and verify clean/pushed/current handoff.
 - Run all API tests: `npm run test:e2e:api` from repo root.
 - Run one API test file: `npm run test -w apps/api -- src/test/<file>.test.ts`
 - Run management-api tests: `npm run test -w apps/management-api`
-- Test env: `packages/helpers-config/src/podverseTestEnv.ts` (shared local backing infra `5432`/`6379`, slot-isolated DB names `podverse_app_test[_sN]`/`podverse_management_test[_sN]` and Valkey DB index `TEST_KEYVALDB_DB`).
+- Test env: `packages/helpers-config/src/podverseTestEnv.ts` (shared local backing infra `5432`/`6379`, container backing DNS names `TEST_DB_HOST`/`TEST_KEYVALDB_HOST`/`TEST_MQ_HOST`/`TEST_MAILER_HOST`, slot-isolated DB names `podverse_app_test[_sN]`/`podverse_management_test[_sN]` and Valkey DB index `TEST_KEYVALDB_DB`).

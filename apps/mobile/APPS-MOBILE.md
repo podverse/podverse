@@ -280,6 +280,25 @@ Signed-out users and non-members never see any of this; availability stays `off`
 - **Xcode (iOS) and Android SDK:** installed locally outside Nix; required for simulators/devices and
   prebuild output.
 
+## Three-lane mobile policy and host lock
+
+- **Lane A — Linux `org-sandbox` containers:** edit `apps/mobile`, run ESLint, type-check,
+  Jest unit/repository tests, and edit Maestro YAML in the container. No simulator/BrowserStack
+  contention and no host mobile lock. Container mobile deps are provisioned by
+  `make sandbox_deps`; verify with `make sandbox_exec CMD="npm run mobile:lint"`,
+  `make sandbox_exec CMD="npm run type-check:mobile"`, and
+  `make sandbox_exec CMD="npm --prefix apps/mobile run test"`.
+- **Lane B — macOS host simulators/emulators/devices:** default for interactive mobile
+  run/debug, Watch/CarPlay/Android Auto/native work, and local Maestro. Only one host run is
+  allowed at a time. Local mobile dev/Maestro scripts take the single-flight
+  `~/.config/podverse-org/host-mobile.lock`; a second worktree fails fast naming the owner
+  worktree/branch/PID/command, and a dead-PID lock is reclaimed. Normal exit and signals release
+  the lock.
+- **Lane C — BrowserStack CI / explicit `--local-opt-in`:** `nightly-e2e.yml` and
+  `on-demand-e2e.yml`; never the default local flow and not gated by the host mobile lock.
+
+Phase 1 container flow details: [CONTAINER-DEV-FLOW.md](/docs/development/CONTAINER-DEV-FLOW.md).
+
 ## Commands from repo root
 
 Always run from the **monorepo root** (see

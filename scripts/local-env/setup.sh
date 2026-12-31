@@ -6,6 +6,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
+SANDBOX_MODE=0
+if [[ "${ORG_SANDBOX_CONTAINER:-0}" == "1" ]]; then
+	SANDBOX_MODE=1
+fi
+# Capture the slot env before override files are sourced; container-injected slot values
+# (and backing-port translations) must win over host override assumptions.
+SLOT_ENV_SHELL="$(bash "$SCRIPT_DIR/resolve-slot-env.sh")"
+
 # shellcheck source=scripts/local-env/local-secrets-lib.sh
 . "$SCRIPT_DIR/local-secrets-lib.sh"
 
@@ -117,6 +125,40 @@ set_if_empty_or_equals() {
 	current="$(get_var "$file" "$var")"
 	if [ -z "$current" ] || [ "$current" = "$equals_value" ]; then
 		upsert_var "$file" "$var" "$value"
+	fi
+}
+
+is_truthy_value() {
+	local value
+	value="$(printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+	[ "$value" = "true" ]
+}
+
+# org-sandbox has no host home mount, so a host-only billing credential path cannot be read
+# and adapter construction crashes app startup. Disable only the affected adapter in generated
+# sandbox env files; leave host mode and readable/mounted container paths unchanged.
+sanitize_sandbox_file_backed_billing_adapter() {
+	local enabled_var="$1"
+	local path_var="$2"
+	local label="$3"
+	shift 3
+	local file enabled path changed=0 unreadable_path=""
+
+	for file in "$@"; do
+		[ -f "$file" ] || continue
+		enabled="$(get_var "$file" "$enabled_var")"
+		path="$(get_var "$file" "$path_var")"
+		if is_truthy_value "$enabled" && [ -n "$path" ] && [ ! -r "$path" ]; then
+			upsert_var "$file" "$enabled_var" ""
+			upsert_var "$file" "$path_var" ""
+			changed=1
+			[ -n "$unreadable_path" ] || unreadable_path="$path"
+		fi
+	done
+
+	if [ "$changed" -eq 1 ]; then
+		printf 'Warning: %s credential file is not readable inside org-sandbox (%s=%s); disabling %s in generated sandbox env files. Use a container-readable dev-secret/mounted path to test %s billing.\n' \
+			"$label" "$path_var" "$unreadable_path" "$enabled_var" "$label" >&2
 	fi
 }
 
@@ -319,6 +361,7 @@ apply_override() {
 
 # Host app env keeps the published URL. API and workers containers share podverse_local_network,
 # so the local published address is rewritten to the directory-filter container DNS name.
+# In sandbox mode both app and infra env files run in the container and use the Docker DNS name.
 write_directory_filter_env_files() {
 	local engine="$1"
 	local host_url="$2"
@@ -327,7 +370,10 @@ write_directory_filter_env_files() {
 	local file
 
 	if [ "$infra_url" = "http://127.0.0.1:7700" ] || [ "$infra_url" = "http://localhost:7700" ]; then
-		infra_url="http://podverse_local_directory_filter:7700"
+		infra_url="http://${DIRECTORY_FILTER_HOST:-podverse_local_directory_filter}:7700"
+	fi
+	if [ "$SANDBOX_MODE" -eq 1 ]; then
+		host_url="$infra_url"
 	fi
 
 	for file in "$API_APP_ENV" "$WORKERS_APP_ENV"; do
@@ -461,32 +507,58 @@ fi
 
 load_overrides
 
-# Keep infra docker env files container-friendly on initial setup.
-set_if_empty_or_equals "$API_INFRA_ENV" "DB_HOST" "podverse_local_db" "localhost"
-set_if_empty_or_equals "$API_INFRA_ENV" "DB_PORT" "5432" "5432"
-set_if_empty_or_equals "$API_INFRA_ENV" "KEYVALDB_HOST" "podverse_local_keyvaldb" "localhost"
-set_if_empty_or_equals "$API_INFRA_ENV" "KEYVALDB_PORT" "6379" "6379"
-set_if_empty_or_equals "$API_INFRA_ENV" "MESSAGE_QUEUE_HOST" "podverse_local_mq" "localhost"
-set_if_empty_or_equals "$API_APP_ENV" "MESSAGE_QUEUE_PORT" "5684" "5672"
+if [ "$SANDBOX_MODE" -eq 1 ]; then
+	# Container-mode generated env files talk to backing services by Docker DNS name and
+	# in-network ports. The launcher also injects these values, so dotenv cannot override them.
+	SANDBOX_DB_HOST="${DB_HOST:-podverse_local_db}"
+	SANDBOX_DB_PORT="${DB_PORT:-5432}"
+	SANDBOX_KEYVALDB_HOST="${KEYVALDB_HOST:-podverse_local_keyvaldb}"
+	SANDBOX_KEYVALDB_PORT="${KEYVALDB_PORT:-6379}"
+	SANDBOX_MQ_HOST="${MESSAGE_QUEUE_HOST:-podverse_local_mq}"
+	SANDBOX_MQ_PORT="${MESSAGE_QUEUE_PORT:-5672}"
 
-set_if_empty_or_equals "$WORKERS_INFRA_ENV" "DB_HOST" "podverse_local_db" "localhost"
-set_if_empty_or_equals "$WORKERS_INFRA_ENV" "DB_PORT" "5432" "5432"
-set_if_empty_or_equals "$WORKERS_INFRA_ENV" "KEYVALDB_HOST" "podverse_local_keyvaldb" "localhost"
-set_if_empty_or_equals "$WORKERS_INFRA_ENV" "KEYVALDB_PORT" "6379" "6379"
-set_if_empty_or_equals "$WORKERS_INFRA_ENV" "MESSAGE_QUEUE_HOST" "podverse_local_mq" "localhost"
-set_if_empty_or_equals "$WORKERS_INFRA_ENV" "MESSAGE_QUEUE_PORT" "5672" "5672"
-set_if_empty_or_equals "$WORKERS_APP_ENV" "MESSAGE_QUEUE_PORT" "5684" "5672"
+	for file in "$API_APP_ENV" "$WORKERS_APP_ENV" "$API_INFRA_ENV" "$WORKERS_INFRA_ENV"; do
+		upsert_var "$file" "DB_HOST" "$SANDBOX_DB_HOST"
+		upsert_var "$file" "DB_PORT" "$SANDBOX_DB_PORT"
+		upsert_var "$file" "KEYVALDB_HOST" "$SANDBOX_KEYVALDB_HOST"
+		upsert_var "$file" "KEYVALDB_PORT" "$SANDBOX_KEYVALDB_PORT"
+		upsert_var "$file" "MESSAGE_QUEUE_HOST" "$SANDBOX_MQ_HOST"
+		upsert_var "$file" "MESSAGE_QUEUE_PORT" "$SANDBOX_MQ_PORT"
+	done
+	for file in "$MANAGEMENT_API_APP_ENV" "$MANAGEMENT_API_INFRA_ENV"; do
+		upsert_var "$file" "DB_HOST" "$SANDBOX_DB_HOST"
+		upsert_var "$file" "DB_PORT" "$SANDBOX_DB_PORT"
+		upsert_var "$file" "KEYVALDB_HOST" "$SANDBOX_KEYVALDB_HOST"
+		upsert_var "$file" "KEYVALDB_PORT" "$SANDBOX_KEYVALDB_PORT"
+	done
+else
+	# Keep infra docker env files container-friendly on initial setup.
+	set_if_empty_or_equals "$API_INFRA_ENV" "DB_HOST" "podverse_local_db" "localhost"
+	set_if_empty_or_equals "$API_INFRA_ENV" "DB_PORT" "5432" "5432"
+	set_if_empty_or_equals "$API_INFRA_ENV" "KEYVALDB_HOST" "podverse_local_keyvaldb" "localhost"
+	set_if_empty_or_equals "$API_INFRA_ENV" "KEYVALDB_PORT" "6379" "6379"
+	set_if_empty_or_equals "$API_INFRA_ENV" "MESSAGE_QUEUE_HOST" "podverse_local_mq" "localhost"
+	set_if_empty_or_equals "$API_APP_ENV" "MESSAGE_QUEUE_PORT" "5684" "5672"
 
-# Management API: like api/workers, only the infra .env (Docker) uses the compose DB hostname;
-# apps/management-api/.env is for `npm run dev` on the host and must use localhost.
-set_if_empty_or_equals "$MANAGEMENT_API_INFRA_ENV" "DB_HOST" "podverse_local_db" "localhost"
-set_if_empty_or_equals "$MANAGEMENT_API_INFRA_ENV" "DB_PORT" "5432" "5999"
-set_if_empty_or_equals "$MANAGEMENT_API_INFRA_ENV" "KEYVALDB_HOST" "podverse_local_keyvaldb" "localhost"
-set_if_empty_or_equals "$MANAGEMENT_API_INFRA_ENV" "KEYVALDB_PORT" "6379" "6379"
-set_if_empty "$MANAGEMENT_API_APP_ENV" "KEYVALDB_HOST" "localhost"
-set_if_empty "$MANAGEMENT_API_APP_ENV" "KEYVALDB_PORT" "6379"
-set_if_empty_or_equals "$MANAGEMENT_API_APP_ENV" "DB_HOST" "localhost" "podverse_local_db"
-set_if_empty_or_equals "$MANAGEMENT_API_APP_ENV" "DB_PORT" "5432" "5999"
+	set_if_empty_or_equals "$WORKERS_INFRA_ENV" "DB_HOST" "podverse_local_db" "localhost"
+	set_if_empty_or_equals "$WORKERS_INFRA_ENV" "DB_PORT" "5432" "5432"
+	set_if_empty_or_equals "$WORKERS_INFRA_ENV" "KEYVALDB_HOST" "podverse_local_keyvaldb" "localhost"
+	set_if_empty_or_equals "$WORKERS_INFRA_ENV" "KEYVALDB_PORT" "6379" "6379"
+	set_if_empty_or_equals "$WORKERS_INFRA_ENV" "MESSAGE_QUEUE_HOST" "podverse_local_mq" "localhost"
+	set_if_empty_or_equals "$WORKERS_INFRA_ENV" "MESSAGE_QUEUE_PORT" "5672" "5672"
+	set_if_empty_or_equals "$WORKERS_APP_ENV" "MESSAGE_QUEUE_PORT" "5684" "5672"
+
+	# Management API: like api/workers, only the infra .env (Docker) uses the compose DB hostname;
+	# apps/management-api/.env is for `npm run dev` on the host and must use localhost.
+	set_if_empty_or_equals "$MANAGEMENT_API_INFRA_ENV" "DB_HOST" "podverse_local_db" "localhost"
+	set_if_empty_or_equals "$MANAGEMENT_API_INFRA_ENV" "DB_PORT" "5432" "5999"
+	set_if_empty_or_equals "$MANAGEMENT_API_INFRA_ENV" "KEYVALDB_HOST" "podverse_local_keyvaldb" "localhost"
+	set_if_empty_or_equals "$MANAGEMENT_API_INFRA_ENV" "KEYVALDB_PORT" "6379" "6379"
+	set_if_empty "$MANAGEMENT_API_APP_ENV" "KEYVALDB_HOST" "localhost"
+	set_if_empty "$MANAGEMENT_API_APP_ENV" "KEYVALDB_PORT" "6379"
+	set_if_empty_or_equals "$MANAGEMENT_API_APP_ENV" "DB_HOST" "localhost" "podverse_local_db"
+	set_if_empty_or_equals "$MANAGEMENT_API_APP_ENV" "DB_PORT" "5432" "5999"
+fi
 
 # Ensure DB names so Postgres creates podverse_app / podverse_management on first run (pgAdmin and apps expect these).
 set_if_empty "$DB_ENV" "DB_APP_NAME" "podverse_app"
@@ -782,6 +854,14 @@ if [ -z "${BILLING_GOOGLE_PLAY_ENABLED:-}" ]; then
 		[ -f "$file" ] && upsert_var "$file" "BILLING_GOOGLE_PLAY_ENABLED" ""
 	done
 fi
+if [ "$SANDBOX_MODE" -eq 1 ]; then
+	sanitize_sandbox_file_backed_billing_adapter \
+		"BILLING_APPLE_IAP_ENABLED" "APPLE_IAP_PRIVATE_KEY_PATH" "Apple IAP" \
+		"${API_AND_WORKERS_ENV_FILES[@]}" "${MANAGEMENT_API_ENV_FILES[@]}"
+	sanitize_sandbox_file_backed_billing_adapter \
+		"BILLING_GOOGLE_PLAY_ENABLED" "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH" "Google Play" \
+		"${API_AND_WORKERS_ENV_FILES[@]}" "${MANAGEMENT_API_ENV_FILES[@]}"
+fi
 
 # From socials.env (API/email template social links)
 for v in SOCIAL_FACEBOOK_IMAGE_URL SOCIAL_FACEBOOK_PAGE_URL SOCIAL_GITHUB_IMAGE_URL SOCIAL_GITHUB_PAGE_URL SOCIAL_TWITTER_IMAGE_URL SOCIAL_TWITTER_PAGE_URL SOCIAL_REDDIT_IMAGE_URL SOCIAL_REDDIT_PAGE_URL; do
@@ -1024,20 +1104,30 @@ upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_NWC_RELAY_URL" "${EXPO_PUBLIC_NWC_RELA
 upsert_var "$API_INFRA_ENV" "NODE_ENV" "production"
 upsert_var "$WORKERS_INFRA_ENV" "NODE_ENV" "production"
 upsert_var "$MANAGEMENT_API_INFRA_ENV" "NODE_ENV" "production"
-# Web and management-web (Next.js) main container: RUNTIME_CONFIG_URL (Docker service names).
-upsert_var "$WEB_INFRA_ENV" "RUNTIME_CONFIG_URL" "http://podverse_local_web_runtime_config:3001"
-upsert_var "$MANAGEMENT_WEB_INFRA_ENV" "RUNTIME_CONFIG_URL" "http://podverse_local_management_web_runtime_config:3101"
-upsert_var "$WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_HOST" "podverse_local_api"
-upsert_var "$WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_PORT" "3000"
-upsert_var "$MANAGEMENT_WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_HOST" "podverse_local_management_api"
-upsert_var "$MANAGEMENT_WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_PORT" "3100"
+# Web and management-web (Next.js) main container: RUNTIME_CONFIG_URL (Docker service names
+# on host Compose; same-container localhost slot URLs in sandbox mode, refreshed below).
+if [ "$SANDBOX_MODE" -eq 1 ]; then
+	upsert_var "$WEB_INFRA_ENV" "RUNTIME_CONFIG_URL" "http://localhost:${WEB_SIDECAR_PORT:-3001}"
+	upsert_var "$MANAGEMENT_WEB_INFRA_ENV" "RUNTIME_CONFIG_URL" "http://localhost:${MANAGEMENT_WEB_SIDECAR_PORT:-3101}"
+	upsert_var "$WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_HOST" "localhost"
+	upsert_var "$WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_PORT" "${API_PORT:-3000}"
+	upsert_var "$MANAGEMENT_WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_HOST" "localhost"
+	upsert_var "$MANAGEMENT_WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_PORT" "${MANAGEMENT_API_PORT:-3100}"
+else
+	upsert_var "$WEB_INFRA_ENV" "RUNTIME_CONFIG_URL" "http://podverse_local_web_runtime_config:3001"
+	upsert_var "$MANAGEMENT_WEB_INFRA_ENV" "RUNTIME_CONFIG_URL" "http://podverse_local_management_web_runtime_config:3101"
+	upsert_var "$WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_HOST" "podverse_local_api"
+	upsert_var "$WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_PORT" "3000"
+	upsert_var "$MANAGEMENT_WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_HOST" "podverse_local_management_api"
+	upsert_var "$MANAGEMENT_WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_PORT" "3100"
+fi
 
 # App sidecar .env is for npm run dev only; use localhost, never Docker container names.
 [ -f "$WEB_APP_SIDECAR_ENV" ] && upsert_var "$WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_SSR_API_HOST" "localhost"
 [ -f "$MANAGEMENT_WEB_APP_SIDECAR_ENV" ] && upsert_var "$MANAGEMENT_WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_SSR_API_HOST" "localhost"
 
 # .env.local: RUNTIME_CONFIG_URL plus Observability/Extensions from sidecar env catalog.
-eval "$("$SCRIPT_DIR/resolve-slot-env.sh")"
+eval "$SLOT_ENV_SHELL"
 write_next_app_env_local "http://localhost:${WEB_SIDECAR_PORT:-3001}" "$WEB_APP_SIDECAR_ENV" "$WEB_APP_ENV"
 write_next_app_env_local "http://localhost:${MANAGEMENT_WEB_SIDECAR_PORT:-3101}" "$MANAGEMENT_WEB_APP_SIDECAR_ENV" "$MANAGEMENT_WEB_APP_ENV"
 
@@ -1051,22 +1141,74 @@ upsert_var "$WEB_APP_SIDECAR_ENV" "WEB_SIDECAR_PORT" "${WEB_SIDECAR_PORT:-3001}"
 upsert_var "$MANAGEMENT_WEB_APP_ENV" "MANAGEMENT_WEB_PORT" "${MANAGEMENT_WEB_PORT:-3102}"
 upsert_var "$MANAGEMENT_WEB_APP_SIDECAR_ENV" "MANAGEMENT_WEB_SIDECAR_PORT" "${MANAGEMENT_WEB_SIDECAR_PORT:-3101}"
 
-if [ "${WORKTREE_SLOT:-0}" != "0" ]; then
+if [ "${WORKTREE_SLOT:-0}" != "0" ] || [ "$SANDBOX_MODE" -eq 1 ]; then
 	upsert_var "$API_APP_ENV" "DB_APP_NAME" "$DB_APP_NAME"
 	upsert_var "$API_APP_ENV" "API_PORT" "$API_PORT"
 	upsert_var "$API_APP_ENV" "API_PUBLIC_BASE_URL" "http://localhost:${API_PORT}"
 	upsert_var "$API_APP_ENV" "API_ALLOWED_CORS_ORIGINS" "http://localhost:${WEB_PORT}"
+	upsert_var "$API_APP_ENV" "COOKIE_DOMAIN" "localhost"
+	upsert_var "$API_APP_ENV" "WEB_DOMAIN" "localhost:${WEB_PORT}"
+	upsert_var "$API_APP_ENV" "WEB_ICON_IMAGE_PATH" "http://localhost:${WEB_PORT}/favicon/web-app-manifest-192x192.png"
 	upsert_var "$WORKERS_APP_ENV" "DB_APP_NAME" "$DB_APP_NAME"
+	upsert_var "$WORKERS_APP_ENV" "WEB_DOMAIN" "localhost:${WEB_PORT}"
+	upsert_var "$WORKERS_APP_ENV" "WEB_ICON_IMAGE_PATH" "http://localhost:${WEB_PORT}/favicon/web-app-manifest-192x192.png"
 	upsert_var "$MANAGEMENT_API_APP_ENV" "DB_APP_NAME" "$DB_APP_NAME"
 	upsert_var "$MANAGEMENT_API_APP_ENV" "DB_MANAGEMENT_NAME" "$DB_MANAGEMENT_NAME"
 	upsert_var "$MANAGEMENT_API_APP_ENV" "API_PORT" "$MANAGEMENT_API_PORT"
 	upsert_var "$MANAGEMENT_API_APP_ENV" "API_ALLOWED_CORS_ORIGINS" "http://localhost:${MANAGEMENT_WEB_PORT}"
+	upsert_var "$MANAGEMENT_API_APP_ENV" "COOKIE_DOMAIN" "localhost"
+	upsert_var "$MANAGEMENT_API_APP_ENV" "APP_WEB_DOMAIN" "localhost:${WEB_PORT}"
+	upsert_var "$MANAGEMENT_API_APP_ENV" "MANAGEMENT_WEB_DOMAIN" "localhost:${MANAGEMENT_WEB_PORT}"
+	upsert_var "$WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_SSR_API_HOST" "localhost"
+	upsert_var "$WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_API_HOST" "localhost"
 	upsert_var "$WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_API_PORT" "$API_PORT"
 	upsert_var "$WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_SSR_API_PORT" "$API_PORT"
+	upsert_var "$WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_WEB_DOMAIN" "localhost:${WEB_PORT}"
+	upsert_var "$MANAGEMENT_WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_SSR_API_HOST" "localhost"
+	upsert_var "$MANAGEMENT_WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_API_HOST" "localhost"
 	upsert_var "$MANAGEMENT_WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_API_PORT" "$MANAGEMENT_API_PORT"
 	upsert_var "$MANAGEMENT_WEB_APP_SIDECAR_ENV" "NEXT_PUBLIC_SSR_API_PORT" "$MANAGEMENT_API_PORT"
+	upsert_var "$MCP_APP_ENV" "MCP_HTTP_HOST" "0.0.0.0"
 	upsert_var "$MCP_APP_ENV" "MCP_HTTP_PORT" "$MCP_HTTP_PORT"
-	upsert_var "$MCP_APP_ENV" "MCP_API_BASE_URL" "http://localhost:${API_PORT}/api/v2"
+	upsert_var "$MCP_APP_ENV" "PODVERSE_API_BASE_URL" "http://localhost:${API_PORT}/api/v2"
+	upsert_var "$MCP_APP_ENV" "OPENAPI_URL" "http://localhost:${API_PORT}/api/v2/docs.yaml"
+
+	local_api_base="${LOCAL_API_PROTOCOL_EFFECTIVE}://${LOCAL_API_HOST_EFFECTIVE}:${API_PORT}${LOCAL_API_BASE_PATH}"
+	local_api_android_host="$LOCAL_API_HOST_EFFECTIVE"
+	case "$LOCAL_API_HOST_EFFECTIVE" in
+	localhost | 127.0.0.1) local_api_android_host="10.0.2.2" ;;
+	esac
+	local_api_android_base="${LOCAL_API_PROTOCOL_EFFECTIVE}://${local_api_android_host}:${API_PORT}${LOCAL_API_BASE_PATH}"
+	upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_MOBILE_API_BASE_URL_IOS" "$local_api_base"
+	upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_MOBILE_API_BASE_URL_ANDROID" "$local_api_android_base"
+	upsert_var "$MOBILE_APP_ENV" "EXPO_PUBLIC_MOBILE_WEB_BASE_URL" "${web_protocol:-http}://localhost:${WEB_PORT}"
+
+	if [ "$SANDBOX_MODE" -eq 1 ]; then
+		for file in "$API_INFRA_ENV" "$WORKERS_INFRA_ENV"; do
+			upsert_var "$file" "WEB_DOMAIN" "localhost:${WEB_PORT}"
+			upsert_var "$file" "WEB_ICON_IMAGE_PATH" "http://localhost:${WEB_PORT}/favicon/web-app-manifest-192x192.png"
+		done
+		upsert_var "$API_INFRA_ENV" "API_PORT" "$API_PORT"
+		upsert_var "$API_INFRA_ENV" "API_PUBLIC_BASE_URL" "http://localhost:${API_PORT}"
+		upsert_var "$API_INFRA_ENV" "API_ALLOWED_CORS_ORIGINS" "http://localhost:${WEB_PORT}"
+		upsert_var "$API_INFRA_ENV" "COOKIE_DOMAIN" "localhost"
+		upsert_var "$MANAGEMENT_API_INFRA_ENV" "API_PORT" "$MANAGEMENT_API_PORT"
+		upsert_var "$MANAGEMENT_API_INFRA_ENV" "API_ALLOWED_CORS_ORIGINS" "http://localhost:${MANAGEMENT_WEB_PORT}"
+		upsert_var "$MANAGEMENT_API_INFRA_ENV" "COOKIE_DOMAIN" "localhost"
+		upsert_var "$MANAGEMENT_API_INFRA_ENV" "APP_WEB_DOMAIN" "localhost:${WEB_PORT}"
+		upsert_var "$MANAGEMENT_API_INFRA_ENV" "MANAGEMENT_WEB_DOMAIN" "localhost:${MANAGEMENT_WEB_PORT}"
+		upsert_var "$WEB_INFRA_ENV" "RUNTIME_CONFIG_URL" "http://localhost:${WEB_SIDECAR_PORT:-3001}"
+		upsert_var "$MANAGEMENT_WEB_INFRA_ENV" "RUNTIME_CONFIG_URL" "http://localhost:${MANAGEMENT_WEB_SIDECAR_PORT:-3101}"
+		upsert_var "$WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_HOST" "localhost"
+		upsert_var "$WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_PORT" "$API_PORT"
+		upsert_var "$WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_API_HOST" "localhost"
+		upsert_var "$WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_API_PORT" "$API_PORT"
+		upsert_var "$WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_WEB_DOMAIN" "localhost:${WEB_PORT}"
+		upsert_var "$MANAGEMENT_WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_HOST" "localhost"
+		upsert_var "$MANAGEMENT_WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_SSR_API_PORT" "$MANAGEMENT_API_PORT"
+		upsert_var "$MANAGEMENT_WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_API_HOST" "localhost"
+		upsert_var "$MANAGEMENT_WEB_SIDECAR_INFRA_ENV" "NEXT_PUBLIC_API_PORT" "$MANAGEMENT_API_PORT"
+	fi
 fi
 
 sync_main_next_env_from_sidecar_catalog "$WEB_SIDECAR_INFRA_ENV" "$WEB_INFRA_ENV"
