@@ -37,8 +37,9 @@ build or store submit for `apps/mobile`.
   `git rev-parse HEAD:org-shared` with `git -C org-shared rev-parse HEAD`. When they
   match, `git -C org-shared stash push -u -m 'org-shared before deploy'` keeps the edits
   and clears the parent. `git -C org-shared restore .` discards tracked edits inside the
-  submodule. Other cases are **Dirty org-shared** in the `abcdeploysteps` skill. Give the
-  command in its own step, finished before the build command.
+  submodule. Other cases are an operator stop: show both SHAs and
+  `git -C org-shared log --oneline -5`. Give the command in its own step, finished before the
+  build command.
 - If a non-store GitHub Actions build path is added later, use **`workflow_dispatch` only**,
   behind an approval Environment that holds `EXPO_TOKEN`. The one existing exception is the
   internal dev-client cache workflow below; `beta` / `production` builds and submits still

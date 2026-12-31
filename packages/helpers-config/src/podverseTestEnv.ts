@@ -23,10 +23,7 @@ const testDbHost = (): string =>
   envOr(['TEST_DB_HOST'], isSandboxContainer() ? 'podverse_local_db' : '127.0.0.1');
 
 const testKeyvaldbHost = (): string =>
-  envOr(
-    ['TEST_KEYVALDB_HOST'],
-    isSandboxContainer() ? 'podverse_local_keyvaldb' : '127.0.0.1'
-  );
+  envOr(['TEST_KEYVALDB_HOST'], isSandboxContainer() ? 'podverse_local_keyvaldb' : '127.0.0.1');
 
 const testMqHost = (): string =>
   envOr(['TEST_MQ_HOST'], isSandboxContainer() ? 'podverse_local_mq' : 'localhost');
@@ -224,7 +221,8 @@ const getApiProfileOverrides = (): Record<PodverseApiTestEnvProfile, Record<stri
     apiMobileE2e: {
       SERVER_ENV: 'local',
       API_PORT: e2eMobileApiPort,
-      API_ALLOWED_CORS_ORIGINS: 'http://localhost:8081,http://localhost:19006,http://127.0.0.1:8081',
+      API_ALLOWED_CORS_ORIGINS:
+        'http://localhost:8081,http://localhost:19006,http://127.0.0.1:8081',
       KEYVALDB_PASSWORD: keyvaldbPassword,
       ACCOUNT_SIGNUP_MODE: 'admin_only_email',
       API_PUBLIC_BASE_URL: `http://localhost:${e2eMobileApiPort}`,
