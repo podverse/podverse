@@ -42,12 +42,13 @@ Operator and platform runbooks for Podverse deployments, data stores, and platfo
 
 ## Deploy and release
 
-| Doc                                                   | Purpose                                   |
-| ----------------------------------------------------- | ----------------------------------------- |
-| [ALPHA-DEPLOYMENT.md](deploy/ALPHA-DEPLOYMENT.md)     | Docker Compose alpha host                 |
-| [PUBLISH.md](deploy/PUBLISH.md)                       | Staging builds, main promotion, GHCR tags |
-| [PRODUCTION-RELEASE.md](deploy/PRODUCTION-RELEASE.md) | RTM operator runbook                      |
-| [SECRETS.md](deploy/SECRETS.md)                       | Repository and deployment secrets         |
+| Doc                                                                   | Purpose                                   |
+| --------------------------------------------------------------------- | ----------------------------------------- |
+| [ALPHA-DEPLOYMENT.md](deploy/ALPHA-DEPLOYMENT.md)                     | Docker Compose alpha host                 |
+| [Alpha deploy (operator-only)](../../org-shared/docs/ALPHA-DEPLOY.md) | Podverse/MetaBoost cluster alpha deploy   |
+| [PUBLISH.md](deploy/PUBLISH.md)                                       | Staging builds, main promotion, GHCR tags |
+| [PRODUCTION-RELEASE.md](deploy/PRODUCTION-RELEASE.md)                 | RTM operator runbook                      |
+| [SECRETS.md](deploy/SECRETS.md)                                       | Repository and deployment secrets         |
 
 ## Branding
 

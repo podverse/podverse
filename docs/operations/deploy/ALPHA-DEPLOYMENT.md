@@ -4,6 +4,11 @@ Image tags and the staging build are [PUBLISH](PUBLISH.md). Promoting those imag
 tags is [PRODUCTION-RELEASE](PRODUCTION-RELEASE.md). A remote Kubernetes cluster is
 [Remote Kubernetes (GitOps)](/docs/development/k8s/REMOTE-K8S-GITOPS.md).
 
+The Podverse and MetaBoost cluster alpha deploy is **operator-only** on the host through
+`org-shared/scripts/alpha-deploy/run-alpha-deploy.sh`; see
+[Alpha deploy (operator-only)](../../../org-shared/docs/ALPHA-DEPLOY.md). Agents never run the
+wrapper or engine.
+
 This page is the Docker Compose alpha host driven by the root Makefile
 (`makefiles/alpha/Makefile.alpha.infra.mk`).
 
@@ -92,4 +97,5 @@ workspace package the app loads. The copy in that stage is `COPY --from=builder 
 
 - [PUBLISH](PUBLISH.md)
 - [PRODUCTION-RELEASE](PRODUCTION-RELEASE.md)
+- [Alpha deploy (operator-only, org-shared)](../../../org-shared/docs/ALPHA-DEPLOY.md)
 - [Remote Kubernetes (GitOps)](/docs/development/k8s/REMOTE-K8S-GITOPS.md)

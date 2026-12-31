@@ -21,12 +21,13 @@ GitHub file into a store unless they are intentionally the same.
 The web app does not display it yet, and no script requires it. Write it when a version has
 web-facing changes.
 
-**abcpodversemetaboostalphadeploy** writes the notes the sync needs, commits them on
-`develop`, fast-forward pushes `develop`, and runs that sync for Podverse and MetaBoost
-through `scripts/alpha-deploy/cli.py`. It does not promote `main` or run store steps. If the
-notes file or the scratchpad would make the sync refuse, it stops.
-
-**abcdeploysteps** writes a checklist and does not deploy.
+Alpha deploys are **operator-only** on the host through
+`org-shared/scripts/alpha-deploy/run-alpha-deploy.sh` (see `org-shared/docs/ALPHA-DEPLOY.md`).
+Agents never run the wrapper or engine. The operator uses `prepare-notes` to create a notes
+worktree and `ship` to commit and deploy the notes for Podverse and MetaBoost; `ship` does not
+promote `main` or run store steps. Agents may write notes in a prepared notes worktree and hand
+the next operator step back. If the notes file or the scratchpad would make the sync refuse,
+the engine stops.
 
 When the destination file exists, quote it. Otherwise run **abcreleasenotes**. With a blank
 scratchpad it drafts from the commits since the last formal tag:

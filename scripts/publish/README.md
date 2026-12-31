@@ -23,6 +23,8 @@ commands**; the operator runs these locally.
 - [PUBLISH.md](/docs/operations/deploy/PUBLISH.md) — tag patterns and workflow overview
 - [PRODUCTION-RELEASE.md](/docs/operations/deploy/PRODUCTION-RELEASE.md) — RTM operator runbook
 - [ALPHA-DEPLOYMENT.md](/docs/operations/deploy/ALPHA-DEPLOYMENT.md) — Docker Compose alpha host
+- [Alpha deploy (operator-only, org-shared)](../../org-shared/docs/ALPHA-DEPLOY.md) — Podverse
+  and MetaBoost cluster alpha deploy via `org-shared/scripts/alpha-deploy/run-alpha-deploy.sh`
 
 ## Release notes
 
