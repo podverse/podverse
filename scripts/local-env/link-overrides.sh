@@ -6,6 +6,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
+if [[ "${ORG_SANDBOX_CONTAINER:-0}" == "1" ]]; then
+  echo "Sandbox mode: host overrides are materialized as real files in this worktree; skipping ~/.config symlinks."
+  exit 0
+fi
+
 OVERRIDES_DIR="dev/env-overrides/local"
 
 # Default: XDG-style path; override with PODVERSE_HOME_OVERRIDES_DIR

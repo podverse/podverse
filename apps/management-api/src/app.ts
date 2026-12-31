@@ -110,9 +110,15 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
 
 export const startApp = async (): Promise<import('http').Server | undefined> => {
   try {
-    const server = app.listen(port, () => {
+    const listenHost =
+      process.env.BIND_HOST?.trim() ||
+      (process.env.ORG_SANDBOX_CONTAINER === '1' ? '0.0.0.0' : undefined);
+    const onListening = () => {
       loggerService.info(`${config.brandName} Management API is running on port ${port}`);
-    });
+    };
+    const server = listenHost
+      ? app.listen(port, listenHost, onListening)
+      : app.listen(port, onListening);
 
     return server;
   } catch (error) {

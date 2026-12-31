@@ -26,6 +26,9 @@ access. The macOS host is only for the native mobile exception (Xcode / iOS Simu
 
 ## Containerized dev flow (`org-sandbox`)
 
+Shared launcher details, ports, profiles, and the host mobile lane lock:
+[CONTAINER-DEV-FLOW.md](development/CONTAINER-DEV-FLOW.md).
+
 From a worktree root with the `org-shared` submodule initialized:
 
 ```bash

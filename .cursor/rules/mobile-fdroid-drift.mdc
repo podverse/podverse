@@ -26,5 +26,5 @@ alwaysApply: false
   type descriptors in `classes*.dex`. The manifest scan allows that one string and fails on any
   other `com.google.android.gms` text in the release manifest.
 - Before a stable F-Droid submission, a person re-reads the policy pages named at the top of
-  `DRIFT.md` and updates that date. The deploy checklist owns that step. The local recipe does
-  not.
+  `DRIFT.md` and updates that date. The operator release checklist owns that step. The local
+  recipe does not.

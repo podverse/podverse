@@ -375,7 +375,7 @@ running at once will both edit them:
 | `apps/api/openapi.yml`                      | Any API surface change                            |
 | The set's own `COPY-PASTA.md`               | Each agent checks its own prompt off              |
 | The screen or navigator a feature lives on  | Later prompts mount into what earlier ones built  |
-| `release-notes/scratchpad.md`               | Every prompt that changes a shipped surface       |
+| `release-notes/scratchpad/<branch>.md`      | Every prompt that changes a shipped surface       |
 | `apps/mobile/vitest.config.ts`              | Mobile prompts that add a test directory or alias |
 | `apps/mobile/src/navigation/index.tsx`      | Any prompt that adds a mobile screen or route     |
 
@@ -399,7 +399,7 @@ Every prompt that runs alongside another follows these rules:
 - Run type-check, unit tests, and formatters on your own files or workspace, never on broad globs.
 - Report errors in files you don't own in your final message; don't fix them.
 - Put your release-notes entry in your final message under "Release notes entry" instead of
-  writing `release-notes/scratchpad.md` (**release-notes-scratchpad**).
+  writing `release-notes/scratchpad/<branch>.md` (**release-notes-scratchpad**).
 
 ## Anti-Patterns to Avoid
 

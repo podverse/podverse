@@ -18,9 +18,13 @@ VALKEY_CONTAINER="podverse_local_keyvaldb"
 
 PG_USER="postgres"
 if [[ -f "$REPO_ROOT/infra/config/local/db.env" ]]; then
-  # shellcheck disable=SC1091
-  PG_USER="$(grep -E '^POSTGRES_USER=' "$REPO_ROOT/infra/config/local/db.env" | head -n1 | cut -d= -f2- | tr -d '"' | tr -d "'")"
-  PG_USER="${PG_USER:-postgres}"
+  for key in DB_APP_OWNER_USER POSTGRES_USER; do
+    candidate="$(grep -E "^${key}=" "$REPO_ROOT/infra/config/local/db.env" | head -n1 | cut -d= -f2- | tr -d '"' | tr -d "'")"
+    if [[ -n "$candidate" ]]; then
+      PG_USER="$candidate"
+      break
+    fi
+  done
 fi
 
 if command -v docker >/dev/null 2>&1 && docker ps -q -f "name=^/${PG_CONTAINER}$" | grep -q .; then

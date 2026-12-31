@@ -142,7 +142,9 @@ Use `run <slug>` instead of `plan <slug>` when the set is already planned. Use
   `make db_regen_linear_baseline` and `make db_verify_linear_baseline`. Mobile SQLite migration
   versions follow the same rule. Never hand-merge the `.sql.gz` baselines.
 - Unit tests, type-check, lint, API integration (`npm run test:e2e:api`), and web/management-web
-  Playwright E2E (`make e2e_test_*`) can all run in parallel across worktrees. Each linked worktree
+  Playwright E2E (`make e2e_test_*`) can all run in parallel across worktrees. Inside each
+  worktree's `org-sandbox` container they use the image-installed Chromium and shared backing
+  services with no host Playwright browser or Docker socket. Each linked worktree
   acquires a sticky slot (`1..WORKTREE_MAX_SLOTS`, default `4`) via `org-shared/worktree-env`,
   receiving isolated Postgres databases (`*_s<N>`, `*_test_s<N>`), isolated Valkey logical DB
   indices (`KEYVALDB_DB`), and non-overlapping `+100` port blocks (`13000 + N*100`) against the

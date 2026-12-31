@@ -14,7 +14,7 @@ file anyway, stop and follow the guided prompt instead of working unattended.
 The operator message "Run the v4-to-v5 migration inventory overnight prompt" is the request to
 follow this file. It is not a request to commit or push. No pull requests. No other branches.
 
-Do not edit `release-notes/scratchpad.md`.
+Do not edit `release-notes/scratchpad/`.
 
 ## Already in the tree
 

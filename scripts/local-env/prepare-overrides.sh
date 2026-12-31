@@ -6,6 +6,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
+if [[ "${ORG_SANDBOX_CONTAINER:-0}" == "1" ]]; then
+  echo "Sandbox mode: edit host overrides in ~/.config/podverse/local-env-overrides on the host, then run: make sandbox_refresh_env"
+  exit 0
+fi
+
 OVERRIDES_DIR="dev/env-overrides/local"
 
 # Same home path as link-overrides.sh; override with PODVERSE_HOME_OVERRIDES_DIR

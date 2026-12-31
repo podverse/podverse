@@ -20,6 +20,12 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
+SCRIPT_FILE="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
+# shellcheck source=host-mobile-lock-exec.sh
+source "$SCRIPT_DIR/host-mobile-lock-exec.sh"
+host_mobile_lock_reexec "$SCRIPT_FILE" "$REPO_ROOT" "$@"
 
 APP_ID='com.podverse.app.next'
 MANUAL_IOS_NAME='iPhone 17 Pro'

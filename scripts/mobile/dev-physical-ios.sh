@@ -23,6 +23,11 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 MOBILE_ENV="$REPO_ROOT/apps/mobile/.env"
 cd "$REPO_ROOT"
 
+SCRIPT_FILE="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
+# shellcheck source=host-mobile-lock-exec.sh
+source "$SCRIPT_DIR/host-mobile-lock-exec.sh"
+host_mobile_lock_reexec "$SCRIPT_FILE" "$REPO_ROOT" "$@"
+
 # shellcheck source=scripts/mobile/lan-host.sh
 # shellcheck disable=SC1091
 source "$SCRIPT_DIR/lan-host.sh"

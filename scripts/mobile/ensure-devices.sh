@@ -14,6 +14,19 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
+# Read-only queries do not touch simulators/emulators and do not take the host mobile lock.
+LOCK_READ_ONLY=0
+case "${1:-}" in
+  print-matrix | check-e2e-app-*) LOCK_READ_ONLY=1 ;;
+esac
+if [[ "$LOCK_READ_ONLY" -eq 0 ]]; then
+  SCRIPT_FILE="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
+  # shellcheck source=host-mobile-lock-exec.sh
+  source "$SCRIPT_DIR/host-mobile-lock-exec.sh"
+  host_mobile_lock_reexec "$SCRIPT_FILE" "$REPO_ROOT" "$@"
+fi
 
 MANUAL_IOS_NAME='iPhone 17 Pro'
 MANUAL_ANDROID_AVD='Pixel_6_Pro_API_33'

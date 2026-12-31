@@ -2,7 +2,7 @@
 #     Same overall shape as the shared Makefile.local.e2e pattern; Podverse-specific ports and paths.
 #     Depends on Makefile.local.test.mk (test_deps, test containers). ---
 
-.PHONY: e2e_deps e2e_mailpit_up e2e_seed e2e_seed_web e2e_seed_management_web e2e_build_packages
+.PHONY: e2e_deps e2e_mailpit_up e2e_playwright_preflight e2e_seed e2e_seed_web e2e_seed_management_web e2e_build_packages
 .PHONY: e2e_test e2e_test_playwright e2e_test_api e2e_test_web e2e_test_management_web
 .PHONY: e2e_test_management_web_storage_enabled
 .PHONY: e2e_test_report e2e_test_web_report_spec e2e_test_web_paypal_sandbox e2e_test_web_custom_themes_report e2e_test_management_web_report_spec e2e_test_report_scoped
@@ -35,28 +35,15 @@ E2E_MAILPIT_SMTP_PORT := 1025
 E2E_MAILPIT_HTTP_PORT := 8025
 E2E_MAILPIT_IMAGE := axllent/mailpit:v1.31.6
 
-# Local SMTP catcher for signup mail. API Vitest stays mocked and does not use this.
+# Local SMTP catcher for signup mail. Inside org-sandbox this only waits for the host-owned
+# shared Mailpit over the backing network; it never calls docker. API Vitest stays mocked.
 e2e_mailpit_up:
-	@if docker ps -q -f name=^/$(E2E_MAILPIT_CONTAINER)$$ | grep -q .; then \
-		echo "E2E Mailpit already running ($(E2E_MAILPIT_CONTAINER))."; \
-	elif docker ps -aq -f name=^/$(E2E_MAILPIT_CONTAINER)$$ | grep -q .; then \
-		echo "Starting existing E2E Mailpit container..."; \
-		docker start $(E2E_MAILPIT_CONTAINER); \
-	else \
-		echo "Starting E2E Mailpit (SMTP $(E2E_MAILPIT_SMTP_PORT), HTTP $(E2E_MAILPIT_HTTP_PORT))..."; \
-		docker run -d --name $(E2E_MAILPIT_CONTAINER) \
-			-p 127.0.0.1:$(E2E_MAILPIT_SMTP_PORT):1025 \
-			-p 127.0.0.1:$(E2E_MAILPIT_HTTP_PORT):8025 \
-			-e MP_SMTP_AUTH_ACCEPT_ANY=1 \
-			-e MP_SMTP_AUTH_ALLOW_INSECURE=1 \
-			$(E2E_MAILPIT_IMAGE); \
-	fi
-	@for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do \
-		if curl -sf http://127.0.0.1:$(E2E_MAILPIT_HTTP_PORT)/api/v1/info >/dev/null; then break; fi; \
-		sleep 1; \
-		if [ $$i -eq 20 ]; then echo "Mailpit did not become ready (run: docker logs $(E2E_MAILPIT_CONTAINER))."; exit 1; fi; \
-	done
-	@echo "E2E Mailpit ready."
+	@bash scripts/testing/test-service.sh mailpit-up
+
+# Verify container-injected Playwright Chromium (org-shared image) before web/management-web E2E.
+# On the host this only validates the test services; Playwright uses the existing host browser.
+e2e_playwright_preflight: e2e_deps
+	@node scripts/check-test-requirements.mjs --playwright
 
 # Ensure test DBs exist. Mailpit is only for browser signup flows.
 e2e_deps: test_deps e2e_mailpit_up
@@ -87,7 +74,7 @@ e2e_test_api:
 	npm run test -w apps/api && npm run test -w apps/management-api
 
 # Web + management-web Playwright only (seeds both DBs). Does not run API Vitest; use with `npm run test:e2e:api` (or the `npm test` root script) to avoid running apps/api tests twice and duplicate Valkey/HTTP side effects.
-e2e_test_playwright: e2e_deps e2e_seed
+e2e_test_playwright: e2e_playwright_preflight e2e_deps e2e_seed
 	@echo "=== Playwright E2E (web + management-web) ==="
 	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
 	bash scripts/local-env/exec-e2e.sh "podverse:playwright-s$${WORKTREE_SLOT}" -- bash -c '\
@@ -102,25 +89,25 @@ e2e_test_playwright: e2e_deps e2e_seed
 		exit $$exit_code'
 
 # Run web Playwright tests (default list reporter)
-e2e_test_web: e2e_deps e2e_seed_web
+e2e_test_web: e2e_playwright_preflight e2e_deps e2e_seed_web
 	@echo "Running web E2E tests..."
 	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
 	bash scripts/local-env/exec-e2e.sh "podverse:web-s$${WORKTREE_SLOT}" -- npm run test:e2e -w @podverse/web -- --reporter=list
 
 # Run management-web Playwright tests (default list reporter)
-e2e_test_management_web: e2e_deps e2e_seed_management_web
+e2e_test_management_web: e2e_playwright_preflight e2e_deps e2e_seed_management_web
 	@echo "Running management-web E2E tests..."
 	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
 	bash scripts/local-env/exec-e2e.sh "podverse:mgmt-web-s$${WORKTREE_SLOT}" -- npm run test:e2e -w @podverse/management-web -- --reporter=list
 
 # Management-web storage list chrome (requires fake bucket env; see playwright.storage-enabled.config.ts)
-e2e_test_management_web_storage_enabled: e2e_deps e2e_seed_management_web
+e2e_test_management_web_storage_enabled: e2e_playwright_preflight e2e_deps e2e_seed_management_web
 	@echo "Running management-web storage-enabled E2E..."
 	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
 	bash scripts/local-env/exec-e2e.sh "podverse:mgmt-storage-s$${WORKTREE_SLOT}" -- npm run test:e2e:storage-enabled -w @podverse/management-web -- --reporter=list
 
 # Full E2E: API Vitest (apps/api + management-api) + both Playwright apps. For local `npm test`, prefer `test:e2e:api` + `e2e_test_playwright` instead; this target remains for a single all-in-one run.
-e2e_test: e2e_deps e2e_seed
+e2e_test: e2e_playwright_preflight e2e_deps e2e_seed
 	@echo "=== Full E2E suite ==="
 	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
 	bash scripts/local-env/exec-e2e.sh "podverse:full-e2e-s$${WORKTREE_SLOT}" -- bash -c '\
@@ -142,7 +129,7 @@ e2e_test: e2e_deps e2e_seed
 # --- Report targets (HTML step reporter with screenshots) ---
 
 # Full E2E with HTML reports
-e2e_test_report: e2e_build_packages e2e_deps e2e_seed
+e2e_test_report: e2e_build_packages e2e_playwright_preflight e2e_deps e2e_seed
 	@echo "=== Full E2E report suite ==="
 	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
 	ROOT_DIR="$$(pwd)"; \
@@ -253,7 +240,7 @@ e2e_test_report: e2e_build_packages e2e_deps e2e_seed
 	exit $$exit_code
 
 # Scoped web report for one spec (SPEC=apps/web/e2e/foo.spec.ts)
-e2e_test_web_report_spec: e2e_build_packages e2e_deps e2e_seed_web
+e2e_test_web_report_spec: e2e_build_packages e2e_playwright_preflight e2e_deps e2e_seed_web
 	@test -n "$(SPEC)" || (echo "Usage: make e2e_test_web_report_spec SPEC=apps/web/e2e/foo.spec.ts"; exit 1)
 	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
 	ROOT_DIR="$$(pwd)"; \
@@ -282,7 +269,7 @@ e2e_test_web_report_spec: e2e_build_packages e2e_deps e2e_seed_web
 	echo "E2E report: $$WEB_REPORT/index.html"
 
 # Opt-in PayPal sandbox purchase. Not a dependency of e2e_test or e2e_test_report.
-e2e_test_web_paypal_sandbox: e2e_build_packages
+e2e_test_web_paypal_sandbox: e2e_build_packages e2e_playwright_preflight
 	@BILLING_E2E_ENV="dev/env-overrides/local/billing-e2e.env"; \
 	if [ -f "$$BILLING_E2E_ENV" ]; then \
 		set -a; . "$$BILLING_E2E_ENV"; set +a; \
@@ -290,7 +277,7 @@ e2e_test_web_paypal_sandbox: e2e_build_packages
 	BILLING_PAYPAL_ENABLED=true E2E_PAYPAL_SANDBOX=1 npm run test:e2e:paypal-sandbox -w @podverse/web -- --reporter=list
 
 # Custom themes E2E (native / remote / combo) with separate HTML reports
-e2e_test_web_custom_themes_report: e2e_build_packages e2e_deps e2e_seed_web
+e2e_test_web_custom_themes_report: e2e_build_packages e2e_playwright_preflight e2e_deps e2e_seed_web
 	@echo "=== Web custom themes E2E reports ==="
 	@ROOT_DIR="$$(pwd)"; \
 	TS="$(E2E_REPORT_TIMESTAMP)"; \
@@ -329,7 +316,7 @@ e2e_test_web_custom_themes_report: e2e_build_packages e2e_deps e2e_seed_web
 	exit $$exit_code
 
 # Scoped management-web report for one spec (SPEC=apps/management-web/e2e/foo.spec.ts)
-e2e_test_management_web_report_spec: e2e_build_packages e2e_deps e2e_seed_management_web
+e2e_test_management_web_report_spec: e2e_build_packages e2e_playwright_preflight e2e_deps e2e_seed_management_web
 	@test -n "$(SPEC)" || (echo "Usage: make e2e_test_management_web_report_spec SPEC=apps/management-web/e2e/foo.spec.ts"; exit 1)
 	@eval "$$(bash scripts/local-env/resolve-slot-env.sh)"; \
 	ROOT_DIR="$$(pwd)"; \
@@ -349,7 +336,7 @@ e2e_test_management_web_report_spec: e2e_build_packages e2e_deps e2e_seed_manage
 	echo "E2E report: $$MGMT_REPORT/index.html"
 
 # Scoped both apps (WEB_SPEC=... MGMT_SPEC=...)
-e2e_test_report_scoped: e2e_build_packages e2e_deps e2e_seed
+e2e_test_report_scoped: e2e_build_packages e2e_playwright_preflight e2e_deps e2e_seed
 	@test -n "$(WEB_SPEC)" || (echo "Usage: make e2e_test_report_scoped WEB_SPEC=... MGMT_SPEC=..."; exit 1)
 	@ROOT_DIR="$$(pwd)"; \
 	TS="$(E2E_REPORT_TIMESTAMP)"; \

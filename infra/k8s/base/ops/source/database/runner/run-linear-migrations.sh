@@ -19,10 +19,14 @@ MIGRATIONS_DIR=""
 PSQL_USER=""
 PSQL_PASSWORD=""
 PSQL_DB=""
+if [[ -z "${DB_HOST:-}" && "${ORG_SANDBOX_CONTAINER:-0}" == "1" ]]; then
+  DB_HOST="podverse_local_db"
+fi
 DB_HOST="${DB_HOST:-localhost}"
 DB_PORT="${DB_PORT:-5432}"
 LINEAR_MIGRATIONS_QUIET="${LINEAR_MIGRATIONS_QUIET:-0}"
 LINEAR_MIGRATIONS_CLIENT_MIN_MESSAGES="${LINEAR_MIGRATIONS_CLIENT_MIN_MESSAGES:-ERROR}"
+LINEAR_MIGRATIONS_PSQL_CONTAINER="${LINEAR_MIGRATIONS_PSQL_CONTAINER:-}"
 ENV_FILE="${LINEAR_MIGRATIONS_ENV_FILE:-}"
 if [[ -z "$ENV_FILE" ]] && command -v git >/dev/null 2>&1; then
   REPO_ROOT_FROM_GIT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null || true)"
@@ -117,15 +121,49 @@ if ((${#migration_files[@]} == 0)); then
   exit 0
 fi
 
+if [[ -n "$LINEAR_MIGRATIONS_PSQL_CONTAINER" ]]; then
+  if ! command -v docker >/dev/null 2>&1; then
+    echo "LINEAR_MIGRATIONS_PSQL_CONTAINER=${LINEAR_MIGRATIONS_PSQL_CONTAINER} requires docker." >&2
+    exit 1
+  fi
+elif ! command -v psql >/dev/null 2>&1; then
+  if command -v docker >/dev/null 2>&1 \
+    && docker inspect -f '{{.State.Running}}' podverse_local_db 2>/dev/null | grep -q '^true$'; then
+    LINEAR_MIGRATIONS_PSQL_CONTAINER="podverse_local_db"
+  else
+    echo "No psql client found and no running podverse_local_db container for Docker fallback." >&2
+    echo "Run inside the org-sandbox container, or start podverse_local_db (make local_infra_up)." >&2
+    exit 1
+  fi
+fi
+
+run_psql() {
+  local password="$1"
+  local quiet="$2"
+  shift 2
+  if [[ -n "$LINEAR_MIGRATIONS_PSQL_CONTAINER" ]]; then
+    local -a docker_args=(exec -i -e "PGPASSWORD=$password")
+    if [[ "$quiet" == "1" ]]; then
+      docker_args+=(-e "PGOPTIONS=-c client_min_messages=$LINEAR_MIGRATIONS_CLIENT_MIN_MESSAGES")
+    fi
+    docker "${docker_args[@]}" "$LINEAR_MIGRATIONS_PSQL_CONTAINER" psql "$@"
+  elif [[ "$quiet" == "1" ]]; then
+    PGPASSWORD="$password" \
+      PGOPTIONS="-c client_min_messages=$LINEAR_MIGRATIONS_CLIENT_MIN_MESSAGES" \
+      psql "$@"
+  else
+    PGPASSWORD="$password" psql "$@"
+  fi
+}
+
 sql_exec() {
   local sql="$1"
   if [[ "$LINEAR_MIGRATIONS_QUIET" == "1" ]]; then
-    PGPASSWORD="$PSQL_PASSWORD" \
-      PGOPTIONS="-c client_min_messages=$LINEAR_MIGRATIONS_CLIENT_MIN_MESSAGES" \
-      psql -q -h "$DB_HOST" -p "$DB_PORT" -U "$PSQL_USER" -d "$PSQL_DB" -v ON_ERROR_STOP=1 -t -A -c "$sql"
+    run_psql "$PSQL_PASSWORD" 1 \
+      -q -h "$DB_HOST" -p "$DB_PORT" -U "$PSQL_USER" -d "$PSQL_DB" -v ON_ERROR_STOP=1 -t -A -c "$sql"
   else
-    PGPASSWORD="$PSQL_PASSWORD" \
-      psql -h "$DB_HOST" -p "$DB_PORT" -U "$PSQL_USER" -d "$PSQL_DB" -v ON_ERROR_STOP=1 -t -A -c "$sql"
+    run_psql "$PSQL_PASSWORD" 0 \
+      -h "$DB_HOST" -p "$DB_PORT" -U "$PSQL_USER" -d "$PSQL_DB" -v ON_ERROR_STOP=1 -t -A -c "$sql"
   fi
 }
 
@@ -146,12 +184,11 @@ sql_exec_file_and_record_in_tx() {
     printf "INSERT INTO linear_migration_history (migration_filename, migration_checksum) VALUES ('%s', '%s');\n" "$escaped_filename" "$escaped_checksum"
     echo "COMMIT;"
   } | if [[ "$LINEAR_MIGRATIONS_QUIET" == "1" ]]; then
-    PGPASSWORD="$PSQL_PASSWORD" \
-      PGOPTIONS="-c client_min_messages=$LINEAR_MIGRATIONS_CLIENT_MIN_MESSAGES" \
-      psql -q -t -A -h "$DB_HOST" -p "$DB_PORT" -U "$PSQL_USER" -d "$PSQL_DB" -v ON_ERROR_STOP=1
+    run_psql "$PSQL_PASSWORD" 1 \
+      -q -t -A -h "$DB_HOST" -p "$DB_PORT" -U "$PSQL_USER" -d "$PSQL_DB" -v ON_ERROR_STOP=1
   else
-    PGPASSWORD="$PSQL_PASSWORD" \
-      psql -h "$DB_HOST" -p "$DB_PORT" -U "$PSQL_USER" -d "$PSQL_DB" -v ON_ERROR_STOP=1
+    run_psql "$PSQL_PASSWORD" 0 \
+      -h "$DB_HOST" -p "$DB_PORT" -U "$PSQL_USER" -d "$PSQL_DB" -v ON_ERROR_STOP=1
   fi
 }
 

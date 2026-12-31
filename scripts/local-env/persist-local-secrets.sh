@@ -7,6 +7,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
+if [[ "${ORG_SANDBOX_CONTAINER:-0}" == "1" ]]; then
+  echo "Sandbox mode: skipping host home local-secrets.env persistence."
+  exit 0
+fi
+
 # shellcheck source=scripts/local-env/local-secrets-lib.sh
 . "$SCRIPT_DIR/local-secrets-lib.sh"
 

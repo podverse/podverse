@@ -8,6 +8,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
+SCRIPT_FILE="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
+# shellcheck source=host-mobile-lock-exec.sh
+source "$SCRIPT_DIR/host-mobile-lock-exec.sh"
+host_mobile_lock_reexec "$SCRIPT_FILE" "$REPO_ROOT" "$@"
+
 export EXPO_PUBLIC_MOBILE_API_BASE_URL_IOS="${EXPO_PUBLIC_MOBILE_API_BASE_URL_IOS:-http://localhost:4230/api/v2}"
 export EXPO_PUBLIC_MOBILE_API_BASE_URL_ANDROID="${EXPO_PUBLIC_MOBILE_API_BASE_URL_ANDROID:-http://10.0.2.2:4230/api/v2}"
 # Lets Login/SignUp use plaintext fields so Maestro can fill passwords (iOS Autofill + secureTextEntry).
