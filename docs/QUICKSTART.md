@@ -151,9 +151,9 @@ Edit home overrides if this machine does not already have them. The usual
 search/seed file is `podcast-index.env` (`PODCAST_INDEX_AUTH_KEY`,
 `PODCAST_INDEX_SECRET_KEY`).
 
-Work trees share those home files: in each new work tree run `make local_env_link`
-then `make local_env_setup`. One-shot new work tree:
-`make start_feature_worktree`. Details:
+Work trees share those home files. In each new work tree, create the branch directly with
+`git worktree add`, initialize the submodule, then run `make sandbox_deps` and
+`make sandbox_exec CMD="make local_env_worktree_setup"`. Details:
 [LOCAL-ENV-OVERRIDES.md](development/env/LOCAL-ENV-OVERRIDES.md).
 
 Then generate app `.env` files (including `apps/mobile/.env` and both web

@@ -168,28 +168,25 @@ as `~/.config/podverse/secrets/...` are not mounted into `org-sandbox` and are n
 the worktree; to test billing in a container, use a container-readable dev-secret/mounted path.
 Host mode keeps the enabled adapter and path unchanged.
 
-## Start a feature in a new work tree (one command)
+## Start a feature in a new work tree
 
-To create a new branch in a new work tree and have env overrides and local env files ready in one
-step, run from your main clone (or any existing work tree):
+From the primary checkout, create the work tree and branch directly:
 
 ```bash
-make start_feature_worktree
+git fetch origin develop
+git worktree add -b feature/add-chapters ../podverse_feature_add_chapters origin/develop
+cd ../podverse_feature_add_chapters
+git submodule update --init --recursive
+make sandbox_deps
+make sandbox_exec CMD="make local_env_worktree_setup"
 ```
 
-This interactive command runs the same script as `npm run start-feature` (feature type, short name,
-optional issue numbers), then:
-
-- Creates a new work tree and branch (e.g. `feature/add-chapters` from `origin/develop`) without
-  switching the primary checkout's branch
-- Runs `make local_env_worktree_setup` in the new work tree (link overrides, apply home-persisted
-  secrets, sync Postgres passwords when the local DB container is running)
-- Runs `direnv allow` in the work tree (if direnv is installed) so the first terminal there loads
-  the Nix flake
-- Does **not** install root workspace `node_modules` on the macOS host. Provision container-owned
-  Linux dependencies with `make sandbox_deps` in the work tree (or `npm run deps:init` inside its
-  `org-sandbox` container) for root workspace deps and shared package builds; start the dev stack
-  with `make sandbox_dev_up` and print URLs with `make sandbox_dev_ports`.
+The work tree gets a `<type>/<slug>` branch without switching the primary checkout's branch.
+`make sandbox_deps` provisions container-owned Linux `node_modules`, and
+`make sandbox_exec CMD="make local_env_worktree_setup"` generates the work tree env with
+materialized overrides and synced Postgres passwords when the local DB container is running.
+Follow the shared **git-worktree-sibling** skill for workspace setup. Start the dev stack with
+`make sandbox_dev_up` and print URLs with `make sandbox_dev_ports`.
 
 For the macOS-native mobile exception only, install standalone `apps/mobile` deps on the host with
 `npm run deps:init` (or `npm run deps:init:native` for prebuild/CocoaPods). Root workspace
@@ -295,8 +292,8 @@ env files (including sidecar `.env`) use **localhost** only and are for `npm run
 ## See also
 
 - [QUICKSTART.md](/docs/QUICKSTART.md) – Full local setup and “Clean start” flow.
-- [CONTRIBUTING.md](CONTRIBUTING.md) – Workflow and `make start_feature_worktree`.
-- `make start_feature_worktree` – Create a new branch in a new work tree with env and history ready.
+- [CONTRIBUTING.md](CONTRIBUTING.md) – Workflow and feature branch setup.
+- `make local_env_worktree_setup` – Prepare slot-aware env and local databases in a new work tree.
 - `make local_env_clean` – Removes generated env files but keeps `dev/env-overrides/local/*.env`
   (and thus your symlinks) intact.
 - [apps/api/ENV.md](/apps/api/ENV.md)
