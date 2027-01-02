@@ -111,7 +111,9 @@ test.describe('Web session ended notice', () => {
           .getByRole('button', { name: 'General', exact: true })
           .dispatchEvent('click');
         await expect(dialog).toBeVisible();
-        await expect(page).toHaveURL(/\/settings\/?$/);
+        // The notice keeps the settings tab URL the session ended on, which may still
+        // carry the account query string while General content is shown.
+        await expect(page).toHaveURL(/\/settings(?:\?.*)?$/);
         await expect(page.locator('#settings_preferred_media_type_selector')).toBeVisible();
         await expect(
           dialog.getByText('You were signed out from another device.', { exact: true })
