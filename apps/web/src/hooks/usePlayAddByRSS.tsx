@@ -7,6 +7,7 @@ import {
   buildLabeledItemEnclosuresFromAddByRSSBundle,
   deriveMembershipState,
   evaluateFeatureAccess,
+  getAddByRSSHashId,
   getQueueForMedium,
   MediumEnum,
   resolvePreferredMediaTypeEnclosureSelectedParams,
@@ -30,7 +31,11 @@ import { crossDevicePlaybackStore } from '../lib/crossDevicePlayback/crossDevice
 import { isPlayerResourceLive } from '../lib/crossDevicePlayback/playbackResource';
 import { resolveRemotePickCommand } from '../lib/crossDevicePlayback/remotePlaybackRouting';
 import { sendPlaybackCommand } from '../lib/crossDevicePlayback/sendPlaybackCommand';
-import { queuePlaybackWrite, queueResourceAlreadyStored } from '../lib/queue/queuePlaybackWrite';
+import {
+  queuePlaybackWrite,
+  queueResourceAlreadyStored,
+  rememberQueueResourceStoredKey,
+} from '../lib/queue/queuePlaybackWrite';
 import { savedAddByRssPlaybackSeconds } from '../lib/queue/savedQueueProgress';
 import { addByRSSPlaybackIdentity, writePlaybackHandoffLocalState } from './playbackHandoffState';
 import { useQueueResourcesLoadActive } from './useQueueResourcesLoadActive';
@@ -64,15 +69,19 @@ export function usePlayAddByRSS() {
   const { queues } = useQueues();
   const queueResourcesLoadActive = useQueueResourcesLoadActive();
   const { loggedInAccount } = useAccount();
-  const { queueResourcesAbridgedIndex } = useQueueResourcesAbridgedIndex();
+  const {
+    queueResourcesAbridgedIndex,
+    serverKnownQueueResourceKeys,
+    setServerKnownQueueResourceKeys,
+  } = useQueueResourcesAbridgedIndex();
   const { preferredMediaType } = useLocalSettings();
   const queueSyncAllowedRef = useRef(false);
   queueSyncAllowedRef.current = evaluateFeatureAccess(
     'queue_history_sync',
     deriveMembershipState(loggedInAccount)
   ).allowed;
-  const queueResourcesAbridgedIndexRef = useRef(queueResourcesAbridgedIndex);
-  queueResourcesAbridgedIndexRef.current = queueResourcesAbridgedIndex;
+  const serverKnownKeysRef = useRef(serverKnownQueueResourceKeys);
+  serverKnownKeysRef.current = serverKnownQueueResourceKeys;
 
   const getDurationSecondsFromBundle = (bundle: unknown): number | null => {
     if (!bundle || typeof bundle !== 'object') {
@@ -282,16 +291,13 @@ export function usePlayAddByRSS() {
         }
 
         const resourceAlreadyStored = getAddByRSSHashIds(indexItem).some((hashId) =>
-          queueResourceAlreadyStored(queueResourcesAbridgedIndexRef.current, {
-            addByRssHash: hashId,
-          })
+          queueResourceAlreadyStored(serverKnownKeysRef.current, { addByRssHash: hashId })
         );
-        if (
-          queuePlaybackWrite({
-            queueSyncAllowed: queueSyncAllowedRef.current,
-            resourceAlreadyStored,
-          }) === 'local_only'
-        ) {
+        const playbackWrite = queuePlaybackWrite({
+          queueSyncAllowed: queueSyncAllowedRef.current,
+          resourceAlreadyStored,
+        });
+        if (playbackWrite === 'local_only') {
           return;
         }
 
@@ -302,6 +308,13 @@ export function usePlayAddByRSS() {
             last_played_at: lastPlayedAtIso,
             playback_event_kind: 'play',
           });
+          if (playbackWrite === 'member_server') {
+            setServerKnownQueueResourceKeys((current) =>
+              rememberQueueResourceStoredKey(current, {
+                addByRssHash: getAddByRSSHashId(indexItem),
+              })
+            );
+          }
         } catch (error) {
           console.error('Failed to record Add by RSS now playing', error);
           return;

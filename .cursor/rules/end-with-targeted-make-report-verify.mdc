@@ -1,15 +1,28 @@
 ---
-description: Run the narrow check. The operator block lists only API integration, web E2E, and mobile Maestro.
+description: Run the narrow check inside org-sandbox. The operator block lists only genuinely operator-only or unsupported checks.
 alwaysApply: false
 ---
 
 # Checks and the operator block
 
-Run lint, type-check, and the narrow unit test for the code you touched. API integration and
-E2E stay with the operator. The last abcplan prompt and every abcrenovate step still run lint,
-type-check, build, and `npm run test:unit`.
+Run lint, type-check, and the narrow unit test for the code you touched. Also run narrow API
+integration and web/management-web Playwright E2E yourself inside `org-sandbox`, using the repo
+make targets, whenever the container test stack supports it; do not defer those checks to the
+operator by default. The image includes Playwright Chromium at `/opt/ms-playwright` with shared
+backing services and slot-isolated test DBs, no host Playwright browser, and no Docker socket.
+Hand off only genuinely operator-only checks (host devices/Maestro, BrowserStack/cloud, secrets,
+or an environment gap) and report the exact missing capability as a setup gap.
 
-End an implementation response with a fenced `bash` block only for checks you did not run: API
-integration, web E2E, and mobile Maestro. Omit lint, type-check, and unit tests you already ran.
-The command catalog is **response-ending-make-verify**. A plan-set prompt that is not the last
-omits the block.
+The last abcplan prompt and every abcrenovate step still run lint, type-check, build, and
+`npm run test:unit`, plus supported narrow API integration and web/management-web E2E for
+touched areas.
+
+End an implementation response with a fenced `bash` block only for checks you did not run:
+genuinely operator-only or unsupported checks such as mobile Maestro. Omit lint, type-check,
+unit tests, and supported API integration or web/management-web E2E you already ran. The command
+catalog is **response-ending-make-verify**. A plan-set prompt that is not the last omits the
+block.
+
+Before reporting complete or handing off, run the completion health check in
+**response-ending-make-verify**: run the guidance check after guidance edits, check PR status
+after any push/update, fix agent-fixable failures, and verify clean/pushed/current handoff.

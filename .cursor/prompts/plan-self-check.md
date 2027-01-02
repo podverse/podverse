@@ -29,12 +29,21 @@ Then, in this order:
    `npm run type-check -w packages/ui`.
 2. Each changed app: `npm run type-check -w apps/<app>`. Mobile: `npm run type-check:mobile`.
 3. Unit tests for each changed workspace with a `test` script: `npm run test -w <workspace>`.
-   Mobile: `npm --prefix apps/mobile run test`. Skip `apps/api` and `apps/management-api`; their
-   suites need Postgres and Valkey and stay operator-run.
-4. A changed i18n catalog: `npm run i18n:validate`.
+   Mobile: `npm --prefix apps/mobile run test`.
+4. Changed `apps/api` / `apps/management-api` behavior: after `make test_deps`, run the narrowest
+   API integration check (`npm run test -w apps/api -- <files>` or
+   `npm run test -w apps/management-api -- <files>`) when the container test stack supports it.
+   Inside org-sandbox this uses the shared backing services without a host Playwright browser or
+   Docker socket. If the stack lacks support, report the exact missing capability as a setup gap.
+5. Changed web/management-web behavior: run the narrowest Make E2E report target
+   (`make e2e_test_web_report_spec SPEC=...` or
+   `make e2e_test_management_web_report_spec SPEC=...`) inside org-sandbox when the container
+   test stack supports it. Report a missing capability as a setup gap instead of claiming the
+   check is operator-only.
+6. A changed i18n catalog: `npm run i18n:validate`.
 
-Do not run full `npm run lint`, `npm run test:unit`, E2E (`make e2e_*`), Maestro,
-`npm run test:e2e:api`, or anything that needs Docker.
+Do not run full `npm run lint`, `npm run test:unit`, the full E2E suite (`make e2e_test_report`),
+Maestro, or anything that needs a host Docker socket.
 
 ## Fixing
 

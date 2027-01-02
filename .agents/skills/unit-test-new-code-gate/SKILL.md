@@ -38,3 +38,4 @@ If skipping tests for changed critical logic, document:
 
 - Run workspace tests for changed areas first.
 - Run broader test command before finalizing if scope touched multiple domains.
+- Before declaring complete or handing off, run the completion health check in **response-ending-make-verify**.

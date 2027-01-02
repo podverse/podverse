@@ -192,9 +192,15 @@ export const startApp = async () => {
       res.status(500).json({ message: err.message });
     });
 
-    const server = app.listen(port, () => {
+    const listenHost =
+      process.env.BIND_HOST?.trim() ||
+      (process.env.ORG_SANDBOX_CONTAINER === '1' ? '0.0.0.0' : undefined);
+    const onListening = () => {
       loggerService.info(`The server is running on port ${port}`);
-    });
+    };
+    const server = listenHost
+      ? app.listen(port, listenHost, onListening)
+      : app.listen(port, onListening);
 
     server.on('error', (err: Error & { code?: string }) => {
       if (err.code === 'EADDRINUSE') {

@@ -57,22 +57,16 @@ local_env_setup: infra/config/local/db.env infra/config/local/mq.env infra/confi
 	bash scripts/local-env/setup.sh
 	@echo "Local env setup complete."
 
-# Sync Postgres role passwords when the shared local container is already running (no migrations).
+# Sync Postgres role passwords when the shared local database is already reachable (no migrations).
+# Works from host Docker and inside an org-sandbox container (psql to podverse_local_db).
 local_db_sync_passwords: infra/config/local/db.env
-	@if ! docker ps --format '{{.Names}}' 2>/dev/null | grep -qx podverse_local_db; then \
-		echo "Postgres container podverse_local_db is not running; skipping password sync."; \
-		echo "Start infra (make local_infra_up) then run: make local_db_sync_passwords"; \
-		exit 0; \
-	fi
-	@echo "Syncing Postgres role passwords from infra/config/local/db.env..."
-	@bash scripts/database/run-postgres-bootstrap-in-container.sh podverse_local_db infra/config/local/db.env all
-	@echo "DB role passwords synced."
+	@bash scripts/database/local-db-init.sh sync-passwords
 
 local_env_sync_db_passwords: local_db_sync_passwords
 
 # Recommended for new git work trees: link home overrides, generate repo env from persisted secrets, sync DB if running.
 local_env_worktree_setup: local_env_link local_env_setup local_env_sync_db_passwords
-	@echo "Work tree env ready (home secrets applied; DB passwords synced when Postgres was running)."
+	@echo "Work tree env ready (host secrets applied; sandbox mode skips host links/persistence; DB passwords synced when reachable)."
 
 # Copy this checkout's infra secrets into ~/.config (use from the checkout that owns Postgres).
 local_env_export_secrets_to_home:

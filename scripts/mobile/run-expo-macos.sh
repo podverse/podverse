@@ -8,6 +8,13 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+SCRIPT_FILE="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
+# shellcheck source=host-mobile-lock-exec.sh
+source "$SCRIPT_DIR/host-mobile-lock-exec.sh"
+host_mobile_lock_reexec "$SCRIPT_FILE" "$REPO_ROOT" "$@"
+
 PLATFORM="${1:-}"
 if [[ "$PLATFORM" != "ios" && "$PLATFORM" != "android" ]]; then
   echo "Error: first argument must be 'ios' or 'android'." >&2
@@ -16,8 +23,6 @@ if [[ "$PLATFORM" != "ios" && "$PLATFORM" != "android" ]]; then
 fi
 shift
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 # shellcheck source=native-toolchain-env.sh
 source "$SCRIPT_DIR/native-toolchain-env.sh"
 

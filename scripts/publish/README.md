@@ -23,6 +23,8 @@ commands**; the operator runs these locally.
 - [PUBLISH.md](/docs/operations/deploy/PUBLISH.md) — tag patterns and workflow overview
 - [PRODUCTION-RELEASE.md](/docs/operations/deploy/PRODUCTION-RELEASE.md) — RTM operator runbook
 - [ALPHA-DEPLOYMENT.md](/docs/operations/deploy/ALPHA-DEPLOYMENT.md) — Docker Compose alpha host
+- [Alpha deploy (operator-only, org-shared)](../../org-shared/docs/ALPHA-DEPLOY.md) — Podverse
+  and MetaBoost cluster alpha deploy via `org-shared/scripts/alpha-deploy/run-alpha-deploy.sh`
 
 ## Release notes
 
@@ -52,11 +54,24 @@ them yet. See [release-notes/web/README.md](/release-notes/web/README.md).
 
 ### Release scratchpad
 
-Agents append an entry to `release-notes/scratchpad/<type>-<slug>.md` (one file
-per branch) with each change that ships. Before a staging sync, an agent runs
-**abcreleasenotes**: it moves those entries into the GitHub, store, and web
-notes (or drops them) and deletes the entry files in the same commit.
+Agents append structured fragments to `release-notes/scratchpad/<branch>.md` (one
+file per branch; `/` in the branch name becomes `-`) with each change that ships.
+Start a fragment with YAML frontmatter (`order`, `audiences`, `category`) and one
+or more `##` entries; entry `Order:`, `Audiences:`, and `Category:` lines override
+file defaults, `### GitHub` / `### Web` / `### Mobile` sections target an audience,
+and `Audiences: none` is internal-only. See
+[release-notes/scratchpad/README.md](/release-notes/scratchpad/README.md) for the
+format and limits (GitHub 6 bullets, web 6, mobile 4 and 500 characters). The
+operator-only alpha deploy `ship` stitches valid structured fragments into the
+version notes automatically and deletes consumed fragments.
 `release-notes/scratchpad/README.md` stays.
+
+Manual fallback: the operator uses `prepare-notes` plus `ship --notes-worktree`,
+or an agent runs **abcreleasenotes** to move fragments into the GitHub, store, and
+web notes and delete the consumed entry files in the same commit. Legacy/free-form
+fragments (no structured frontmatter) and a non-empty leftover
+`release-notes/scratchpad.md` fail automatic stitching with an actionable message;
+convert them to structured fragments.
 
 `sync-develop-to-staging.sh` and store builds run
 [`require-empty-release-scratchpad.sh`](require-empty-release-scratchpad.sh).
@@ -75,9 +90,11 @@ Run from repo root on **`develop`**:
 ./scripts/publish/sync-staging-to-main.sh
 ```
 
-Before each staging sync, run abcreleasenotes and commit its result on
-`develop`. That keeps `release-notes/X.Y.Z.md` current and the scratchpad
-empty. Finish the notes before the main promotion.
+Before each staging sync, the operator-only alpha deploy `ship` stitches valid
+structured fragments automatically; for the manual fallback an agent runs
+abcreleasenotes and the operator commits its result on `develop`. That keeps
+`release-notes/X.Y.Z.md` current and the scratchpad empty. Finish the notes
+before the main promotion.
 
 Requires `gh auth login` — sync scripts use `gh` internally to wait for publish workflows before
 exiting.

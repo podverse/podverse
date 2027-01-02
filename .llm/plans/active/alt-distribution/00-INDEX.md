@@ -24,7 +24,7 @@ there can put the Play or App Store account at risk.
 | [direct-apk](direct-apk/00-BRIEF.md) | GitHub Release APKs on staging now, and on main when production exists. |
 | [other-android-stores](other-android-stores/00-BRIEF.md) | IzzyOnDroid, Accrescent, Obtainium, and the stores we skip. |
 | [ios-distribution](ios-distribution/00-BRIEF.md) | Why iOS stays on TestFlight and the App Store. |
-| [deploy-checklist](deploy-checklist/00-BRIEF.md) | How `abcdeploysteps` learns these lanes. |
+| [deploy-checklist](deploy-checklist/00-BRIEF.md) | How the operator-only release process learns these lanes. |
 
 ## Decisions these briefs take
 
@@ -73,9 +73,12 @@ Overrides section below. Until then, do not reopen them.
 14. **No iOS build outside TestFlight and the App Store.** Unofficial sideloading violates the
     Apple developer agreement. EU web distribution and EU alternative marketplaces are legal
     only inside Apple's notarization and change the business terms. We do not start that.
-15. **`abcdeploysteps podverse alpha` grows a free-software APK lane** when mobile changed.
-    `abcdeploysteps podverse fdroid` is a later checklist for a stable F-Droid submission. It
-    is not a cluster deploy. Until the workflow exists, that word explains that it is not ready.
+15. **The operator-only alpha deploy runbook grows a free-software APK lane** when mobile
+    changed (`org-shared/docs/ALPHA-DEPLOY.md`,
+    `org-shared/scripts/alpha-deploy/run-alpha-deploy.sh`). A separate operator F-Droid
+    checklist is deferred for a stable F-Droid submission. It is not a cluster deploy. Until
+    the workflow exists, that checklist explains that it is not ready. Agents never run
+    deploys.
 
 ## Later detailed plan sets
 
@@ -91,7 +94,7 @@ run. Order:
 | `foss-android-build` | Free-software prebuild, Gradle scan, notification replacement, drift file, cursor rule | nothing |
 | `foss-apk-release` | Non-blocking APK job on the staging prerelease, stable asset name, main job present and switched off | `foss-android-build` produces an APK |
 | `foss-listing` | Fastlane metadata, anti-feature audit notes, AI sentence, signing runbook | a clean APK exists |
-| `abcdeploysteps-foss` | Skill text for the alpha lane and the future `fdroid` checklist | the workflow name from `foss-apk-release` |
+| `operator-release-checklist` | Operator runbook text for the alpha lane and the future F-Droid checklist | the workflow name from `foss-apk-release` |
 | `izzyondroid-size` | Measure the arm64 APK and write the include-or-stop result | a release-sized APK |
 
 No implementation set for Accrescent, OEM stores, or iOS alternative distribution.
@@ -112,7 +115,8 @@ No implementation set for Accrescent, OEM stores, or iOS alternative distributio
 - Main already creates a GitHub release: job `create-release` in
   `.github/workflows/publish-main.yml`
 - Store binaries stay on demand: `.cursor/rules/mobile-store-builds-on-demand.mdc`
-- Deploy checklist command: `.cursor/skills/abcdeploysteps/SKILL.md` (alpha only today)
+- Operator-only alpha deploy reference: `org-shared/docs/ALPHA-DEPLOY.md` and
+  `org-shared/scripts/alpha-deploy/run-alpha-deploy.sh` (agents never run it)
 
 ## Overrides
 
@@ -138,7 +142,7 @@ A later planning pass treats a note in this section as newer than the decision l
    exists.
 4. **Later sets.** The sets in the table below are held as deferred planning folders under
    `.llm/plans/active/`: `foss-apk-release-deferred` (with #295), `foss-listing-deferred`,
-   `abcdeploysteps-foss-deferred`, and `izzyondroid-deferred`. Four more are new:
+   `operator-foss-release-checklist-deferred`, and `izzyondroid-deferred`. Four more are new:
    `fdroid-signing-key-deferred`, `fdroid-in-place-update-test-deferred` (required before a
    production deploy), `accrescent-deferred`, and `other-android-stores-deferred`. Acceptance by
    IzzyOnDroid, Accrescent, Amazon, or any other store is not assumed.

@@ -2,5 +2,13 @@
   "legacyWatch": true,
   "delay": "1000ms",
   "exec": "npm run dev",
-  "ext": "js,json,ts"
+  "ext": "js,json,ts",
+  "ignore": [
+    "**/i18n/compiled",
+    "**/i18n/compiled/**",
+    "**/.next",
+    "**/.next/**",
+    "**/node_modules",
+    "**/node_modules/**"
+  ]
 }

@@ -1,11 +1,19 @@
-import type { ReactNode } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { createContext, useContext, useState } from 'react';
 
 import type { QueueResourcesAbridgedIndex } from '@podverse/helpers';
 
+import type { QueueResourceStoredKeys } from '../lib/queue/queuePlaybackWrite';
+import {
+  emptyQueueResourceStoredKeys,
+  queueResourceStoredKeysFromIndex,
+} from '../lib/queue/queuePlaybackWrite';
+
 type QueueResourcesAbridgedContextType = {
   queueResourcesAbridgedIndex: QueueResourcesAbridgedIndex;
   setQueueResourcesAbridgedIndex: (val: QueueResourcesAbridgedIndex) => void;
+  serverKnownQueueResourceKeys: QueueResourceStoredKeys;
+  setServerKnownQueueResourceKeys: Dispatch<SetStateAction<QueueResourceStoredKeys>>;
 };
 
 export const QueueResourcesAbridgedIndexContext = createContext<QueueResourcesAbridgedContextType>({
@@ -16,6 +24,8 @@ export const QueueResourcesAbridgedIndexContext = createContext<QueueResourcesAb
     add_by_rss_resource_datas: {},
   },
   setQueueResourcesAbridgedIndex: () => {},
+  serverKnownQueueResourceKeys: emptyQueueResourceStoredKeys(),
+  setServerKnownQueueResourceKeys: () => {},
 });
 
 type QueueResourcesAbridgedIndexProviderProps = {
@@ -36,12 +46,20 @@ export const QueueResourcesAbridgedIndexProvider = ({
 
   const [queueResourcesAbridgedIndex, setQueueResourcesAbridgedIndex] =
     useState<QueueResourcesAbridgedIndex>(ssrQueueResourcesAbridgedIndex || defaultIndex);
+  const [serverKnownQueueResourceKeys, setServerKnownQueueResourceKeys] =
+    useState<QueueResourceStoredKeys>(() =>
+      ssrQueueResourcesAbridgedIndex
+        ? queueResourceStoredKeysFromIndex(ssrQueueResourcesAbridgedIndex)
+        : emptyQueueResourceStoredKeys()
+    );
 
   return (
     <QueueResourcesAbridgedIndexContext.Provider
       value={{
         queueResourcesAbridgedIndex,
         setQueueResourcesAbridgedIndex,
+        serverKnownQueueResourceKeys,
+        setServerKnownQueueResourceKeys,
       }}
     >
       {children}

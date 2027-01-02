@@ -1,11 +1,11 @@
 # Keep the org-shared submodule pointer on podverse/org-shared main through a
-# pointer-only PR merged by the podverse-automation GitHub App.
+# pointer-only PR merged by the podverse-submodule-sync GitHub App.
 
 name: Sync org-shared submodule
 
 on:
-  schedule:
-    - cron: "17 * * * *"
+  repository_dispatch:
+    types: [org-shared-updated]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -32,5 +32,5 @@ jobs:
       base_branch: develop
       dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
     secrets:
-      app_id: ${{ secrets.APP_ID }}
-      app_private_key: ${{ secrets.APP_PRIVATE_KEY }}
+      app_id: ${{ secrets.PODVERSE_SUBMODULE_SYNC_APP_ID }}
+      app_private_key: ${{ secrets.PODVERSE_SUBMODULE_SYNC_APP_PRIVATE_KEY }}

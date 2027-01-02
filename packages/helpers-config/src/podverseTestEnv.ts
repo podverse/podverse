@@ -17,6 +17,30 @@ const envOr = (keys: readonly string[], fallback: string): string => {
   return fallback;
 };
 
+const isSandboxContainer = (): boolean => envOr(['ORG_SANDBOX_CONTAINER'], '') === '1';
+
+const testDbHost = (): string =>
+  envOr(['TEST_DB_HOST'], isSandboxContainer() ? 'podverse_local_db' : '127.0.0.1');
+
+const testKeyvaldbHost = (): string =>
+  envOr(['TEST_KEYVALDB_HOST'], isSandboxContainer() ? 'podverse_local_keyvaldb' : '127.0.0.1');
+
+const testMqHost = (): string =>
+  envOr(['TEST_MQ_HOST'], isSandboxContainer() ? 'podverse_local_mq' : 'localhost');
+
+const testMqPort = (): string => {
+  const port = envOr(['TEST_MQ_PORT'], isSandboxContainer() ? '5672' : '5684');
+  return isSandboxContainer() && port === '5684' ? '5672' : port;
+};
+
+const testMailerHost = (): string => {
+  const explicit = envOr(['TEST_MAILER_HOST'], '');
+  if (explicit !== '') {
+    return explicit;
+  }
+  return isSandboxContainer() ? envOr(['MAILER_HOST'], 'podverse_e2e_mailpit') : 'localhost';
+};
+
 /** Default seconds for most `*_EXPIRATION` keys in test env (1 day). Mobile access stays at 900. */
 export const PODVERSE_TEST_MIN_EXPIRATION = 86400;
 
@@ -60,7 +84,7 @@ const apiTestEnvBase = (): Record<string, string> => ({
   API_VERSION: '/v2',
   API_RELEASE: 'test-release',
   COOKIE_DOMAIN: 'localhost',
-  DB_HOST: envOr(['TEST_DB_HOST'], '127.0.0.1'),
+  DB_HOST: testDbHost(),
   DB_PORT: envOr(['TEST_DB_PORT'], '5432'),
   DB_APP_NAME: envOr(['TEST_DB_NAME'], 'podverse_app_test'),
   DB_APP_READ_USER: 'podverse_app_read',
@@ -70,15 +94,15 @@ const apiTestEnvBase = (): Record<string, string> => ({
   WEB_PROTOCOL: 'http',
   WEB_DOMAIN: 'localhost',
   MESSAGE_QUEUE_PROTOCOL: 'tcp',
-  MESSAGE_QUEUE_HOST: 'localhost',
+  MESSAGE_QUEUE_HOST: testMqHost(),
   MESSAGE_QUEUE_USERNAME: envOr(['TEST_MQ_USERNAME'], 'test'),
   MESSAGE_QUEUE_PASSWORD: envOr(['TEST_MQ_PASSWORD'], 'test'),
-  MESSAGE_QUEUE_PORT: envOr(['TEST_MQ_PORT'], '5684'),
-  KEYVALDB_HOST: '127.0.0.1',
+  MESSAGE_QUEUE_PORT: testMqPort(),
+  KEYVALDB_HOST: testKeyvaldbHost(),
   KEYVALDB_PORT: envOr(['TEST_KEYVALDB_PORT'], '6379'),
   KEYVALDB_DB: envOr(['TEST_KEYVALDB_DB'], '1'),
   KEYVALDB_CACHE_EXPIRATION: exp,
-  MAILER_HOST: 'localhost',
+  MAILER_HOST: testMailerHost(),
   MAILER_PORT: envOr(['MAILER_PORT'], '1025'),
   MAILER_USERNAME: 'test',
   MAILER_PASSWORD: 'test',
@@ -197,7 +221,8 @@ const getApiProfileOverrides = (): Record<PodverseApiTestEnvProfile, Record<stri
     apiMobileE2e: {
       SERVER_ENV: 'local',
       API_PORT: e2eMobileApiPort,
-      API_ALLOWED_CORS_ORIGINS: 'http://localhost:8081,http://localhost:19006,http://127.0.0.1:8081',
+      API_ALLOWED_CORS_ORIGINS:
+        'http://localhost:8081,http://localhost:19006,http://127.0.0.1:8081',
       KEYVALDB_PASSWORD: keyvaldbPassword,
       ACCOUNT_SIGNUP_MODE: 'admin_only_email',
       API_PUBLIC_BASE_URL: `http://localhost:${e2eMobileApiPort}`,
@@ -243,7 +268,7 @@ const managementApiTestEnvBase = (): Record<string, string> => ({
   AUTH_ALLOW_TOKEN_IN_RESPONSE_BODY: 'false',
   MANAGEMENT_AUTH_SECOND_FACTOR_MODE: 'optional',
   MANAGEMENT_AUTH_SECOND_FACTOR_KEY: '0123456789abcdef'.repeat(4),
-  MAILER_HOST: 'localhost',
+  MAILER_HOST: testMailerHost(),
   MAILER_PORT: envOr(['MAILER_PORT'], '1025'),
   MAILER_USERNAME: 'test',
   MAILER_PASSWORD: 'test',
@@ -252,7 +277,7 @@ const managementApiTestEnvBase = (): Record<string, string> => ({
   API_VERSION: '/v2',
   API_RELEASE: 'test-release',
   COOKIE_DOMAIN: 'localhost',
-  DB_HOST: envOr(['TEST_DB_HOST'], '127.0.0.1'),
+  DB_HOST: testDbHost(),
   DB_PORT: envOr(['TEST_DB_PORT'], '5432'),
   DB_APP_NAME: envOr(['TEST_DB_NAME'], 'podverse_app_test'),
   DB_APP_READ_USER: 'podverse_app_read',
@@ -264,7 +289,7 @@ const managementApiTestEnvBase = (): Record<string, string> => ({
   DB_MANAGEMENT_READ_PASSWORD: envOr(['TEST_DB_MANAGEMENT_READ_PASSWORD'], 'test'),
   DB_MANAGEMENT_READ_WRITE_USER: 'podverse_management_read_write',
   DB_MANAGEMENT_READ_WRITE_PASSWORD: envOr(['TEST_DB_MANAGEMENT_READ_WRITE_PASSWORD'], 'test'),
-  KEYVALDB_HOST: '127.0.0.1',
+  KEYVALDB_HOST: testKeyvaldbHost(),
   KEYVALDB_PORT: envOr(['TEST_KEYVALDB_PORT'], '6379'),
   KEYVALDB_DB: envOr(['TEST_KEYVALDB_DB'], '1'),
   KEYVALDB_PASSWORD: envOr(['TEST_KEYVALDB_PASSWORD'], 'test'),

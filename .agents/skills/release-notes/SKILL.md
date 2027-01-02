@@ -5,13 +5,14 @@ description: Read when giving a release, store, or publish step. Append a scratc
 
 # Release notes
 
-A shipped change gets a fragment in this branch's file under `release-notes/scratchpad/`,
-committed with the change. The file name is the branch name with `/` replaced by `-`, plus
-`.md`. Later commits on the same branch append. Do not edit another branch's file, and do
-not edit `release-notes/scratchpad/README.md`.
+A shipped change gets a structured fragment in this branch's file under
+`release-notes/scratchpad/`, committed with the change. The file name is the branch name with
+`/` replaced by `-`, plus `.md`. Later commits on the same branch append. Do not edit another
+branch's file, and do not edit `release-notes/scratchpad/README.md`.
 
 **abcreleasenotes** turns fragments into the GitHub, store, and web notes and deletes the
-fragment files. Write more detail here than a release note would. Do not pick the audience.
+fragment files. The deterministic alpha-deploy stitcher does the same automatically during
+operator-only `ship` (see `org-shared/docs/ALPHA-DEPLOY.md`).
 
 ## What gets a fragment
 
@@ -28,16 +29,53 @@ branches are skipped. Run `scripts/publish/require-release-scratchpad-fragment.s
 
 ## Entry
 
-Append one entry per change:
+Start with YAML frontmatter; one fragment may hold multiple `##` entries:
 
 ```markdown
-## Short title
+---
+order: 20
+audiences: github, web
+category: added
+---
 
-- Surfaces: api, web
-- Change: what changed, in enough detail to write the note later
-- Who notices: who would see it after it ships
-- Operator steps: none, or the step someone running the software must take
+## Playlist tags
+
+Order: 30
+Audiences: github, web, mobile
+Category: fixed
+
+### GitHub
+- Playlist owners can save tags on create and edit.
+
+### Web
+- Add and remove playlist tags.
+
+### Mobile
+- Add and remove playlist tags on the phone.
+
+## Internal-only cleanup
+
+Audiences: none
+- Refactor with no shipped behavior.
 ```
+
+- Frontmatter keys are optional: `order` integer (default `100`; lower sorts first),
+  `audiences` comma-separated `github`, `web`, `mobile`, or `none` (Podverse supports all), and
+  `category` one of `added`, `changed`, `fixed`, `security`, `operator`, `removed` (default
+  `changed`). Entry lines `Order:`, `Audiences:`, and `Category:` override file defaults.
+- Plain `- ` bullets target the entry's default audiences. `### GitHub`, `### Web`, and
+  `### Mobile` sections target exactly that audience; an entry using only sections ignores the
+  default audiences. `Audiences: none` is internal-only and writes no note. Plain bullets
+  mixed with sections still require a non-`none` default `audiences`.
+- Categories sort in the listed order within the same `order`. Ties break by category,
+  fragment path, and document order.
+- The stitcher preserves existing bullets, deduplicates exact bullets, and enforces limits by
+  failing clearly: GitHub at most 6 bullets, web at most 6, mobile at most 4 and 500 characters,
+  and every version note file non-empty. It deletes consumed fragments only on success.
+- Legacy/free-form fragments (no frontmatter) and a non-empty `release-notes/scratchpad.md` fail
+  automatic stitching; convert them or use the manual `abcreleasenotes` / `prepare-notes` +
+  `--notes-worktree` fallback. See [reference.md](reference.md) and
+  `release-notes/scratchpad/README.md`.
 
 Leave out secrets, account ids, and anything **public-repo-no-secrets** forbids.
 

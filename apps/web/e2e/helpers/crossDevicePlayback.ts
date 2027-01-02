@@ -1,15 +1,11 @@
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
-
 import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
 
 import { WEB_E2E_PLAYBACK_PRESENCE_LEAVE_GRACE_MS } from '@podverse/helpers-config';
 
 import { withAppDb } from './accountSessions';
 import { loginSeedUser } from './addByRSSCredentials';
-import { getTestValkeyConfig } from './testDbEnv';
+import { deleteValkeyKeysByPattern, getTestValkeyConfig } from './testDbEnv';
 
-const execFileAsync = promisify(execFile);
 const E2E_USER_EMAIL = 'e2e-user@example.com';
 
 /**
@@ -30,45 +26,9 @@ export async function clearSharedE2ePlaybackPresence(): Promise<void> {
     return id;
   });
 
-  const { container, password, db } = getTestValkeyConfig();
+  const config = getTestValkeyConfig();
   const pattern = `podverse:playback:${accountId}:*`;
-  const { stdout } = await execFileAsync(
-    'docker',
-    [
-      'exec',
-      container,
-      'valkey-cli',
-      '-a',
-      password,
-      '--no-auth-warning',
-      '-n',
-      db,
-      '--scan',
-      '--pattern',
-      pattern,
-    ],
-    { maxBuffer: 10 * 1024 * 1024 }
-  );
-  const keys = stdout
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line.startsWith(`podverse:playback:${accountId}:`));
-  const batchSize = 100;
-  for (let index = 0; index < keys.length; index += batchSize) {
-    const batch = keys.slice(index, index + batchSize);
-    await execFileAsync('docker', [
-      'exec',
-      container,
-      'valkey-cli',
-      '-a',
-      password,
-      '--no-auth-warning',
-      '-n',
-      db,
-      'DEL',
-      ...batch,
-    ]);
-  }
+  await deleteValkeyKeysByPattern(config, pattern);
 }
 
 export const CROSS_DEVICE_DESKTOP_VIEWPORT = { width: 1280, height: 900 };

@@ -11,3 +11,4 @@ include makefiles/local/Makefile.local.mobile.mk
 include makefiles/local/Makefile.local.build.mk
 include makefiles/local/Makefile.local.extensions.mk
 include makefiles/local/Makefile.local.apps.mk
+include makefiles/local/Makefile.local.sandbox.mk

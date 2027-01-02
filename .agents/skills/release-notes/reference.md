@@ -21,12 +21,45 @@ GitHub file into a store unless they are intentionally the same.
 The web app does not display it yet, and no script requires it. Write it when a version has
 web-facing changes.
 
-**abcdeployrun podverse alpha** runs `./scripts/publish/sync-develop-to-staging.sh` and the
-alpha GitOps pin. It does not draft notes, promote `main`, or run store steps. If the notes
-file or the scratchpad would make the sync refuse, it stops.
+Alpha deploys are **operator-only** on the host through
+`org-shared/scripts/alpha-deploy/run-alpha-deploy.sh` (see `org-shared/docs/ALPHA-DEPLOY.md`).
+Agents never run the wrapper or engine. `ship` automatically stitches valid structured
+fragments for Podverse and MetaBoost; `prepare-notes` still creates a worktree for manual
+legacy/free-form notes or hand edits, and `ship --notes-worktree` uses that manual path. `ship`
+does not promote `main` or run store steps. Agents may author structured fragments or write
+notes in a prepared notes worktree and hand the next operator step back. If fragments are
+legacy/invalid or the notes would fail limits, the engine stops with an actionable message.
 
-**abcpodversemetaboostalphadeploy** writes the notes the sync needs, commits them on
-`develop`, fast-forward pushes `develop`, and runs that sync for Podverse and MetaBoost.
+## Structured fragments
+
+The deterministic stitcher reads fragments from `release-notes/scratchpad/<branch>.md` (see
+`org-shared/docs/ALPHA-DEPLOY.md#release-notes-fragment-format` and
+`release-notes/scratchpad/README.md` for the example). An operator can preview with
+`./scripts/alpha-deploy/run-alpha-deploy.sh stitch-notes --product podverse --dry-run` from the
+org-shared checkout.
+
+- Each fragment starts with YAML frontmatter. Keys are optional: `order` integer (default
+  `100`; lower sorts first), `audiences` comma-separated `github`, `web`, `mobile`, or `none`
+  (Podverse supports all), and `category` one of `added`, `changed`, `fixed`, `security`,
+  `operator`, `removed` (default `changed`).
+- One fragment may hold multiple `##` entries. A fragment without `##` is one implicit entry.
+  Entry metadata lines `Order:`, `Audiences:`, and `Category:` override file defaults.
+- Plain `- ` bullets target the entry's default audiences. `### GitHub`, `### Web`, and
+  `### Mobile` sections target exactly the named audience with audience-specific text; an entry
+  that uses only sections ignores the default audiences. `Audiences: none` is internal-only:
+  consumed with no note. Plain bullets mixed with sections still require a non-`none` default
+  `audiences`.
+- The stitcher preserves existing bullets in `release-notes/X.Y.Z.md` (and the web/mobile
+  version files), appends new bullets in `(order, category, fragment path, document order)`,
+  and deduplicates exact bullets.
+- Limits are enforced by failure, not truncation: Podverse GitHub at most 6 bullets, web at
+  most 6, mobile at most 4 bullets and 500 characters, and every product version note file must
+  exist and be non-empty. On failure nothing is written or deleted. On success the notes are
+  written and consumed fragments are deleted, leaving `release-notes/scratchpad/README.md`.
+- Legacy/free-form fragments (no structured frontmatter) and a non-empty leftover
+  `release-notes/scratchpad.md` fail automatic stitching with an actionable message. Convert
+  them to structured fragments, or use the manual `abcreleasenotes` / `prepare-notes` +
+  `--notes-worktree` fallback.
 
 When the destination file exists, quote it. Otherwise run **abcreleasenotes**. With a blank
 scratchpad it drafts from the commits since the last formal tag:

@@ -23,10 +23,17 @@ if [[ "$STEP" != "1" && "$STEP" != "2" && "$STEP" != "all" ]]; then
   exit 1
 fi
 
+OVERRIDE_DB_APP_NAME="${DB_APP_NAME:-}"
+OVERRIDE_DB_MANAGEMENT_NAME="${DB_MANAGEMENT_NAME:-}"
+
 set -a
 # shellcheck disable=SC1090
 . "$ENV_FILE"
 set +a
+
+# Linked worktrees use slot-scoped database names while sharing the base roles/secrets.
+DB_APP_NAME="${OVERRIDE_DB_APP_NAME:-$DB_APP_NAME}"
+DB_MANAGEMENT_NAME="${OVERRIDE_DB_MANAGEMENT_NAME:-$DB_MANAGEMENT_NAME}"
 
 INIT1="/docker-entrypoint-initdb.d/0001_create_app_db_users.sh"
 INIT2="/docker-entrypoint-initdb.d/0002_create_management_db_users.sh"

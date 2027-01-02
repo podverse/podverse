@@ -28,7 +28,9 @@ import pg from 'pg';
 
 import { seedDescriptionForStorage } from '../web/seed-description.mjs';
 
-const DB_HOST = process.env.TEST_DB_HOST ?? process.env.DB_HOST ?? 'localhost';
+const SANDBOX = process.env.ORG_SANDBOX_CONTAINER === '1';
+const DB_HOST =
+  process.env.TEST_DB_HOST ?? process.env.DB_HOST ?? (SANDBOX ? 'podverse_local_db' : 'localhost');
 const DB_PORT = Number(process.env.TEST_DB_PORT ?? process.env.DB_PORT ?? '5432');
 const DB_USER = process.env.SEED_DB_USER ?? 'podverse_management_read_write';
 const DB_PASSWORD =
