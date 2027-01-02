@@ -2,13 +2,14 @@
 
 Normal Podverse development runs inside the worktree's `org-sandbox` Linux container:
 Node 26, container-owned Linux `node_modules`, slot-isolated loopback ports, and the full
-watch stack. This is the Phase 1 consumer flow; the Mac-host npm documentation cleanup remains
-a later Phase 2 exit gate until the Plan 06 feature-parity matrix passes in both Podverse and
-MetaBoost.
+watch stack. The Mac-host root npm workflow is retired: root workspace installs, builds, lint,
+type-check, tests, and Node dev processes run in the container, while the macOS host keeps only
+the native mobile exception (standalone `apps/mobile` deps plus Xcode/iOS Simulator/Android/
+Maestro/BrowserStack).
 
 The runtime commands (`org-sandbox deps` and `org-sandbox dev`) come from the shared
-`org-shared` launcher. A Podverse checkout pinned before that runtime is merged cannot run
-these targets yet; update the `org-shared` submodule after the shared dev-flow PR lands.
+`org-shared` launcher. A Podverse checkout pinned before that runtime was merged cannot run
+these targets; update the `org-shared` submodule.
 
 ## First setup
 
@@ -180,12 +181,11 @@ They use a single-flight global host lock (`concurrency = 1`, `$0`, no BrowserSt
   install/launch, and local Maestro (`mobile:e2e:test`).
 - EAS/BrowserStack CI scripts and container mobile commands do not invoke the lock.
 
-## Feature-parity status
+## Verification status
 
 Container-side API integration, Playwright web/management-web targets, container-safe
-test-service handling, and the updated agent-run test guidance are implemented. Live
-Docker/container verification is still operator-gated: record the current matrix rows
-(toolchain/isolation, container node_modules, dev/watch/HMR, host browser, slot isolation,
-`org-dev-env`, in-container tests, mobile three-lane, host mobile lock) in the implementation
-PR and update this doc only after the matrix passes in both repos. Phase 2 host-npm cleanup
-must wait for that evidence.
+test-service handling, and the updated agent-run test guidance are implemented. Live Docker
+fresh-worktree provisioning/dev-flow and macOS-native mobile smoke remain operator-gated: record
+the current matrix rows (toolchain/isolation, container node_modules, dev/watch/HMR, host
+browser, slot isolation, `org-dev-env`, in-container tests, mobile three-lane, host mobile lock)
+after they pass. The retired Mac-host root npm workflow is replaced by this container flow.

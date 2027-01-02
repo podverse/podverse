@@ -306,21 +306,33 @@ Always run from the **monorepo root** (see
 the root npm workspace — do **not** use `-w @podverse/mobile` / `-w apps/mobile`. Use root scripts or
 `npm --prefix apps/mobile`.
 
-```bash
-# One-shot: clean + root install + build:packages + mobile install
-./scripts/nix/with-env npm run deps:init
-# Optional iOS native trees + CocoaPods:
-./scripts/nix/with-env npm run deps:init:native
+Root workspace deps and shared packages install inside Linux `org-sandbox` (org-shared
+`org-agent-sandbox`). On the macOS host, `npm run deps:init` only installs
+standalone `apps/mobile` deps; it never installs root workspace `node_modules`.
 
-# Or step-by-step:
-./scripts/nix/with-env npm ci                 # server workspaces only (no Expo)
-./scripts/nix/with-env npm run build:packages # prerequisite before Metro (shared dist/)
-./scripts/nix/with-env npm run mobile:install # apps/mobile package-lock.json
+```bash
+# From the worktree root on the host: container-owned Linux node_modules (lockfile-strict)
+make sandbox_deps
+# Inside Linux org-sandbox (root workspaces + packages + standalone mobile JS):
+make sandbox_exec CMD="npm run deps:init"
+# Root workspaces + packages only:
+make sandbox_exec CMD="npm run deps:init -- --skip-mobile"
+# If root deps already exist and you only need shared package dist/:
+make sandbox_exec CMD="npm run build:packages"
+make sandbox_dev_up SANDBOX_PROFILE=all   # container dev stack; make sandbox_dev_ports for URLs
+
+# On the macOS host (native mobile exception only):
+./scripts/nix/with-env npm run deps:init:native # standalone apps/mobile + prebuild/pods
+# Or finer-grained:
+./scripts/nix/with-env npm run mobile:install  # apps/mobile package-lock.json
+./scripts/nix/with-env npm run mobile:prebuild
 ./scripts/nix/with-env npm run mobile:dev
 ```
 
-Root `rm -rf node_modules && npm i` (or root `npm ci`) does **not** install mobile — `apps/mobile`
-is outside the npm workspaces. Use `deps:init` or `mobile:install` for that tree.
+Do not delete or reinstall root workspace `node_modules` on the macOS host; root workspaces live
+in container-owned Linux volumes. `apps/mobile` is outside the npm workspaces, so root workspace
+installs never install mobile. Use `deps:init` or `mobile:install` on macOS for standalone mobile;
+build packages in `org-sandbox` before starting Metro.
 
 ### Local env consistency (`local_env_prepare` / `local_env_link` / `local_env_setup`)
 
@@ -430,9 +442,9 @@ JDK if Studio is installed. Prefer a **phone** AVD (e.g. `Pixel_6_Pro_API_33`), 
 npm run mobile:android -- --device Pixel_6_Pro_API_33
 ```
 
-**Android emulator performance (macOS / Apple Silicon):** Create the AVD as **API 33 + Google APIs
+**Android emulator performance (macOS / Apple Silicon):** Create the AVD as \*\*API 33 + Google APIs
 
-- `arm64-v8a`** (not x86_64). `scripts/mobile/ensure-devices.sh` then applies a shared profile on
+- `arm64-v8a`\*\* (not x86_64). `scripts/mobile/ensure-devices.sh` then applies a shared profile on
   every ensure/boot (and via `tune-android`):
 
 | Setting                       | Value                                         |
@@ -459,7 +471,10 @@ bash scripts/mobile/ensure-devices.sh tune-android
 After first clone or dependency change, from **monorepo root** (not `apps/` or `apps/mobile/ios`):
 
 ```bash
-npm run deps:init:native   # clean + installs + build:packages + prebuild/pods
+# Inside Linux org-sandbox (root workspaces + packages + standalone mobile JS):
+npm run deps:init
+# On the macOS host for native mobile only (standalone apps/mobile + prebuild/pods):
+npm run deps:init:native
 npm run mobile:dev
 ```
 
@@ -475,8 +490,9 @@ macOS-native helper. Prefer it over chaining bare `prebuild:clean` + `mobile:pod
 Equivalent step-by-step:
 
 ```bash
-npm ci
-npm run build:packages
+# Inside Linux org-sandbox:
+npm run deps:init -- --skip-mobile
+# On the macOS host:
 npm run mobile:install
 npm run mobile:prebuild
 npm run mobile:dev
@@ -1010,14 +1026,13 @@ npm run mobile:ios -- --device "iPhone 17 Pro"
 
 ### Linux lockfile refresh
 
-From repo root (requires Docker):
-
-```bash
-bash ./scripts/development/update-lockfile-linux.sh
-npm install
-```
-
-Do not run the script from `apps/mobile/ios` — paths are relative to the monorepo root.
+Root workspace dependency and lockfile changes run inside Linux `org-sandbox` (`make sandbox_deps`
+for container-owned deps, or `npm install` inside the container), and `package-lock.json` is
+committed from that Linux install. The macOS host only manages standalone `apps/mobile` deps
+(`npm run mobile:install`), which do not change the root lockfile.
+`./scripts/development/update-lockfile-linux.sh` is retained internally for release/sync/bump
+scripts, not normal dependency changes; do not install root workspace `node_modules` on macOS. Do
+not run release lockfile helpers from `apps/mobile/ios` — paths are relative to the monorepo root.
 
 ## Metro monorepo configuration
 

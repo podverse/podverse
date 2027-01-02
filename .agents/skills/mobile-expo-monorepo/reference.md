@@ -3,6 +3,12 @@
 `apps/mobile` is **outside** the root npm workspace. Server `develop` / `staging` / `main` CI and Docker
 `npm ci` never install Expo or React Native. Mobile has its own lockfile and release track.
 
+Normal root workspace development runs inside the Linux `org-sandbox` container (org-shared
+`org-agent-sandbox`): root deps, package builds, lint, type-check, and tests.
+The macOS host only keeps the native mobile exception: Xcode / iOS Simulator / Android / Maestro /
+BrowserStack and the standalone `apps/mobile` install. Do not install root workspace `node_modules`
+on macOS.
+
 ## Layout (authoritative)
 
 | Piece                | Location                                                    | Purpose                                                                                         |
@@ -25,30 +31,37 @@ Prefer durable layout fixes. Do **not** recommend root-hoisting Expo, `ln -sf` i
 When telling the operator what to run for mobile deps / native setup, **prefer one root script**
 over multi-step recipes. Bundle steps that usually go together:
 
-| Goal                                         | Prefer                                                      | Avoid listing by default                                              |
-| -------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------- |
-| Clean + root + packages + mobile JS install  | `npm run deps:init`                                         | `clean:node_modules` → `npm ci` → `build:packages` → `mobile:install` |
-| Same + expo prebuild + CocoaPods             | `npm run deps:init:native`                                  | The above plus separate `mobile:prebuild` / `mobile:pod-install`      |
-| Failed prebuild / wiped ios+android recovery | `npm run mobile:reset`                                      | Bare `prebuild:clean` then `mobile:pod-install`                       |
-| Metro only (deps already installed)          | `npm run mobile:dev`                                        | `npm --prefix apps/mobile run start`                                  |
-| Native run (after prebuild exists)           | `npm run mobile:ios` / `mobile:android`                     | Long `expo run:*` / `cd apps/mobile` chains                           |
-| Signed-out manual dev client                 | `npm run mobile:ios:uninstall` / `mobile:android:uninstall` | Deleting the home-screen icon (simulator Keychain survives)           |
-| Re-run pods only                             | `npm run mobile:pod-install`                                | Raw `pod install` under Nix/direnv                                    |
-| Re-generate native trees + pods              | `npm run mobile:prebuild`                                   | `expo prebuild` + separate pod step                                   |
-| Force clean native regen (deps already OK)   | `npm run mobile:prebuild -- --clean`                        | `npm --prefix apps/mobile run prebuild:clean` alone                   |
+| Goal                                                          | Prefer                                                      | Avoid listing by default                                                |
+| ------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Root workspaces + packages + mobile JS (Linux `org-sandbox`)  | `npm run deps:init`                                         | `clean:node_modules` → `npm ci` → `build:packages` → `mobile:install`   |
+| Root workspaces + packages only (Linux `org-sandbox`)         | `npm run deps:init -- --skip-mobile`                        | Clean/install commands run separately                                   |
+| Standalone mobile JS + expo prebuild + CocoaPods (macOS host) | `npm run deps:init:native`                                  | The root install plus separate `mobile:prebuild` / `mobile:pod-install` |
+| Failed prebuild / wiped ios+android recovery (macOS host)     | `npm run mobile:reset`                                      | Bare `prebuild:clean` then `mobile:pod-install`                         |
+| Metro only (deps already installed)                           | `npm run mobile:dev`                                        | `npm --prefix apps/mobile run start`                                    |
+| Native run (after prebuild exists)                            | `npm run mobile:ios` / `mobile:android`                     | Long `expo run:*` / `cd apps/mobile` chains                             |
+| Signed-out manual dev client                                  | `npm run mobile:ios:uninstall` / `mobile:android:uninstall` | Deleting the home-screen icon (simulator Keychain survives)             |
+| Re-run pods only                                              | `npm run mobile:pod-install`                                | Raw `pod install` under Nix/direnv                                      |
+| Re-generate native trees + pods                               | `npm run mobile:prebuild`                                   | `expo prebuild` + separate pod step                                     |
+| Force clean native regen (deps already OK)                    | `npm run mobile:prebuild -- --clean`                        | `npm --prefix apps/mobile run prebuild:clean` alone                     |
 
-Give the step-by-step breakdown only when debugging a specific failing stage. Wrap JS installs with
-`./scripts/nix/with-env` when the agent/sandbox needs the flake; do **not** wrap `mobile:ios` /
-`mobile:android` / `mobile:prebuild` / `mobile:pod-install` (they strip Nix themselves).
+Give the step-by-step breakdown only when debugging a specific failing stage. On macOS, wrap
+standalone mobile JS installs with `./scripts/nix/with-env` when the agent needs the flake; do
+**not** wrap `mobile:ios` / `mobile:android` / `mobile:prebuild` / `mobile:pod-install` (they strip
+Nix themselves). Inside `org-sandbox`, Node/npm comes from the container.
 
 ## Local workflow
 
 From **monorepo root**:
 
 ```bash
-# Preferred one-shot (root + mobile JS; keeps lockfiles):
-./scripts/nix/with-env npm run deps:init
-# Or with iOS native trees + CocoaPods:
+# From the worktree root on the host: container-owned Linux node_modules (lockfile-strict)
+make sandbox_deps
+# Inside Linux org-sandbox for the full clean install (root workspaces + packages + mobile JS):
+make sandbox_exec CMD="npm run deps:init"
+make sandbox_dev_up SANDBOX_PROFILE=all   # container dev stack; make sandbox_dev_ports for URLs
+
+# On the macOS host for the native mobile exception (standalone apps/mobile JS + prebuild/pods;
+# shared packages/*/dist is built in org-sandbox):
 ./scripts/nix/with-env npm run deps:init:native
 
 # Day-to-day after deps exist:
@@ -56,8 +69,11 @@ From **monorepo root**:
 npm run mobile:ios -- --device "iPhone 17 Pro"
 ```
 
-Root `rm -rf node_modules && npm i` is **not** enough for mobile. Use `deps:init` (or
-`mobile:install` after a root install). Script: [`scripts/dev/deps-init.sh`](/scripts/dev/deps-init.sh).
+On macOS `deps:init` manages only standalone `apps/mobile` deps; it does not install root workspace
+`node_modules` or rebuild shared packages. Run root installs and `build:packages` inside
+`org-sandbox`. A root workspace install never installs mobile (`apps/mobile` is outside the npm
+workspaces); use `deps:init` or `mobile:install` for that tree. Script:
+[`scripts/dev/deps-init.sh`](/scripts/dev/deps-init.sh).
 
 Edit a shared package → rebuild packages (or `build:watch`) → Metro reloads from `packages/*/dist`.
 
@@ -144,7 +160,9 @@ Prefer composites first; use the finer-grained scripts only when isolating a fai
 
 ```bash
 # One-shots
-./scripts/nix/with-env npm run deps:init
+# Inside Linux org-sandbox (root workspaces + packages + standalone mobile JS):
+npm run deps:init
+# On the macOS host (native mobile exception only; standalone apps/mobile):
 ./scripts/nix/with-env npm run deps:init:native
 npm run mobile:reset
 
@@ -155,7 +173,7 @@ npm run mobile:android -- --device Pixel_6_Pro_API_33
 
 # Finer-grained (debug / partial reruns)
 npm run mobile:install
-npm run build:packages
+npm run build:packages # inside Linux org-sandbox
 npm run mobile:prebuild
 npm run mobile:prebuild -- --clean
 npm run mobile:pod-install

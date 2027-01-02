@@ -40,6 +40,10 @@ non-empty.
 
 ## Investigation Process
 
+Run root workspace `npm` commands below inside the Linux `org-sandbox` container (org-shared
+`org-agent-sandbox`); do not install root workspace `node_modules` on the macOS host. The
+standalone `apps/mobile` install is the only macOS-host exception.
+
 ### Step 1: Understand the Vulnerability
 
 ```bash
@@ -93,15 +97,18 @@ podverse@5.4.12
 **Root cause types:**
 
 1. **Direct dependency outdated**
+
    - Package in your `package.json` is not at latest
    - **Fix:** `npm upgrade <package>`
 
 2. **Transitive dependency in resolvable chain**
+
    - Intermediate package has a recent version that upgrades the vulnerable dep
    - **Fix:** Upgrade the intermediate package, then re-audit
    - **Example:** firebase-admin@14.x might pull @google-cloud/storage@8.x which uses teeny-request@11.x
 
 3. **Transitive dependency in constrained chain** (most common)
+
    - Latest version of intermediate packages still pin the vulnerable dep
    - **Fix:** Evaluate if npm overrides can force a newer version
    - **Check:**
@@ -114,7 +121,7 @@ podverse@5.4.12
        }
      }
      ```
-   - **Then:** `npm install` and re-audit
+   - **Then:** `npm install` inside Linux `org-sandbox` and re-audit
 
 4. **Nested optional dependency bug** (hardest case)
    - npm's resolver installs optional dependencies into their own node_modules folder
@@ -184,9 +191,11 @@ old entries after a pin is removed so the next sweep does not repeat a failed re
 `npm install`.
 
 **Fix:** Declare the patched versions as **root `dependencies`**, reference them with `$postcss` /
-`$sharp` in `overrides` (including under `"next": { ... }`), then **regenerate the lockfile**
-(`rm package-lock.json` + `npm install`, or `./scripts/development/update-lockfile-linux.sh`).
-Incremental installs often leave nested paths stale.
+`$sharp` in `overrides` (including under `"next": { ... }`), then **regenerate the lockfile** inside
+the Linux `org-sandbox` container (`make sandbox_exec CMD="rm -f package-lock.json && npm install"`).
+`./scripts/development/update-lockfile-linux.sh` is retained only for release/sync/bump scripts
+that call it internally, not normal dependency changes. Incremental installs often leave nested
+paths stale.
 
 ### Pattern: npm audit fix --force Causes Regressions
 

@@ -15,11 +15,40 @@ This is **not** the test verification ladder and **not** the Maestro E2E stack
 All commands are from the **monorepo root**. Use the named tabs in
 `org-shared/.vscode/terminals.json`.
 
-Containerized `org-sandbox` dev flow (slot-isolated ports, `make sandbox_deps`,
-`make sandbox_dev_up SANDBOX_PROFILE=all`, container-safe `local_db_init`, and the host mobile
-lock): [CONTAINER-DEV-FLOW.md](development/CONTAINER-DEV-FLOW.md). The host commands below
-remain the reference host-lane flow until the Plan 06 Phase 1 feature-parity matrix passes and
-Phase 2 cleanup lands.
+## Where commands run
+
+Normal development runs inside the Linux `org-sandbox` container (org-shared
+`org-agent-sandbox`): root workspace dependency installs, package builds,
+lint, type-check, tests, and Node dev processes. Do not install root workspace `node_modules`
+on the macOS host. Docker infrastructure commands (`make local_*`) run on the host with Docker
+access. The macOS host is only for the native mobile exception (Xcode / iOS Simulator / Android
+/ Maestro / BrowserStack and the standalone `apps/mobile` install).
+
+## Containerized dev flow (`org-sandbox`)
+
+Shared launcher details, ports, profiles, and the host mobile lane lock:
+[CONTAINER-DEV-FLOW.md](development/CONTAINER-DEV-FLOW.md).
+
+From a worktree root with the `org-shared` submodule initialized:
+
+```bash
+make sandbox_deps
+make sandbox_exec CMD="make local_env_worktree_setup"
+make sandbox_exec CMD="make local_db_init"
+make sandbox_dev_up SANDBOX_PROFILE=all SANDBOX_DETACH=1
+make sandbox_dev_ports       # host-browser http://localhost:<slot-port> URLs
+make sandbox_dev_logs
+make sandbox_dev_status
+make sandbox_dev_down
+```
+
+`make sandbox_deps` provisions container-owned Linux `node_modules` from the committed lockfiles
+(never host root `node_modules`). `make sandbox_dev_up` defaults to `SANDBOX_PROFILE=all`
+(`npm run dev:all:watch`); profiles are `all|main|management|workers|web|mcp` and have shortcuts
+`make sandbox_dev_main`, `sandbox_dev_management`, `sandbox_dev_workers`, `sandbox_dev_web`, and
+`sandbox_dev_mcp`. Host edits flow through the `/workspace` bind mount; if Docker does not
+deliver file events, use the polling fallback with `WATCHPACK_POLLING=true
+CHOKIDAR_USEPOLLING=1 TSC_WATCHFILE=usePolling make sandbox_dev_up`.
 
 ## Terminals
 
@@ -56,7 +85,10 @@ running `dev:workers:parsers`.
 
 - **Docker Desktop** — [Install Docker](https://docs.docker.com/get-docker/).
   Verify with `docker info`.
-- **Node.js 24 LTS** — repo flake via direnv / `./scripts/nix/with-env`, or
+- **Linux `org-sandbox` container** — normal Node/workspace dev flow
+  (org-shared `org-agent-sandbox`).
+- **Node.js 24 LTS** — inside `org-sandbox`, or the repo flake via direnv /
+  `./scripts/nix/with-env` for native mobile tooling, or
   [nvm](https://github.com/nvm-sh/nvm) (see root `.nvmrc`).
   [CURSOR-NIX-WITH-ENV.md](development/tooling/CURSOR-NIX-WITH-ENV.md)
 - **Git**
@@ -76,9 +108,10 @@ git submodule update --init --recursive
 ```
 
 That last command checks out shared Cursor guidance. The symlinks under `.cursor/` are
-already in the clone. `org-shared/llm/MARKER` should be readable. `npm install` installs git
-hooks and enables `submodule.recurse`, which keep `org-shared` updated on later pulls and new
-worktrees. Details: [DOCS-DEVELOPMENT-LLM.md](development/llm/DOCS-DEVELOPMENT-LLM.md).
+already in the clone. `org-shared/llm/MARKER` should be readable. The first container dependency
+install (`make sandbox_deps`) runs the repo `prepare` script, which installs git hooks and
+enables `submodule.recurse` so they keep `org-shared` updated on later pulls and new worktrees.
+Details: [DOCS-DEVELOPMENT-LLM.md](development/llm/DOCS-DEVELOPMENT-LLM.md).
 
 Then start at [step 2](#2-env-overrides-and-generation) (nothing to tear down).
 `nvm use` is optional if direnv already loads the flake.
@@ -118,9 +151,9 @@ Edit home overrides if this machine does not already have them. The usual
 search/seed file is `podcast-index.env` (`PODCAST_INDEX_AUTH_KEY`,
 `PODCAST_INDEX_SECRET_KEY`).
 
-Work trees share those home files: in each new work tree run `make local_env_link`
-then `make local_env_setup`. One-shot new work tree:
-`make start_feature_worktree`. Details:
+Work trees share those home files. In each new work tree, create the branch directly with
+`git worktree add`, initialize the submodule, then run `make sandbox_deps` and
+`make sandbox_exec CMD="make local_env_worktree_setup"`. Details:
 [LOCAL-ENV-OVERRIDES.md](development/env/LOCAL-ENV-OVERRIDES.md).
 
 Then generate app `.env` files (including `apps/mobile/.env` and both web
@@ -190,24 +223,49 @@ stack is up.
 
 ## 4. Install JS deps and native trees
 
-**Root** (or **Mobile** for the mobile-only lines). First clone / wiped
-`node_modules` / missing `ios/` + `android/`:
+### Linux `org-sandbox` (root workspaces and shared packages)
+
+From the worktree root on the host, provision container-owned Linux `node_modules` with the
+lockfile-strict sandbox flow (never installs host root `node_modules`):
 
 ```bash
-npm run deps:init:native
+make sandbox_deps
 ```
 
-That **includes** root `npm install` (do not run `npm install` first). It then
-builds packages, installs standalone `apps/mobile`, and runs Expo prebuild +
-CocoaPods. Root `npm install` alone never installs mobile (outside workspaces).
+For a full clean container reinstall (cleans workspace and standalone mobile `node_modules`,
+runs `npm ci`, builds shared packages, and installs standalone `apps/mobile` JS), run inside the
+container:
 
-If root + mobile JS are already installed and you only need packages:
+```bash
+make sandbox_exec CMD="npm run deps:init"
+```
+
+Do not run root workspace `npm install`/`npm ci` on the macOS host.
+
+If root workspace deps are already installed and you only need packages:
 
 ```bash
 npm run build:packages
 ```
 
-If native trees already exist and you only need a JS reinstall:
+Root workspace `node_modules` created inside `org-sandbox` is Linux-canonical; do not restore a
+root `node_modules` tree on macOS.
+
+### macOS host (native mobile exception only)
+
+Xcode / iOS Simulator / Android emulator / Maestro / BrowserStack and the standalone
+`apps/mobile` install stay on macOS. From **Root** on macOS:
+
+```bash
+npm run deps:init:native
+```
+
+On macOS `deps:init:native` installs standalone `apps/mobile` deps, runs Expo prebuild, and runs
+CocoaPods. It does not install root workspace deps or rebuild shared packages; run
+`npm run deps:init` inside `org-sandbox` so `packages/*/dist` exists for Metro. Root `npm install`
+never installs mobile (outside workspaces).
+
+If native trees already exist and you only need a standalone mobile JS reinstall on macOS:
 
 ```bash
 npm run deps:init
@@ -232,17 +290,19 @@ Valkey, or the directory-filter container. After the workers build, run
 `npm run directory_filter_reconcile -w apps/workers` once. Indexes start empty,
 so a browse term matches nothing until that reconcile.
 
-**Dev** (leave running):
+**Dev** (leave running; run in the worktree's Linux `org-sandbox` container):
 
 ```bash
-npm run dev:all:watch
+make sandbox_dev_up SANDBOX_PROFILE=all
+# Host-browser URLs for this slot: make sandbox_dev_ports
 ```
 
 This starts package watch, workers **compile** watch, API (`:3000`), web sidecar,
 test-assets (`:2111`), web (`:3002`), management API (`:3100`), management-web
-sidecar, management-web (`:3102`), and MCP (`:3010`). `npm run dev:main:all`
-starts MCP as well. `make local_test_mcp` runs the same server in a container on
-`127.0.0.1:3040` and does not take port 3010. Stop it with `make local_mcp_down`.
+sidecar, management-web (`:3102`), and MCP (`:3010`). `make sandbox_dev_main` runs
+`npm run dev:main:all` (starts MCP as well). Within the container `make local_test_mcp` runs the
+MCP server on `127.0.0.1:3040` and does not take port 3010; stop it with
+`make local_mcp_down`.
 
 Wait until the API answers. Run the curl in **Root** or **Mobile**, not in
 **Dev**:
@@ -775,6 +835,9 @@ make local_env_prepare
 make local_env_link
 make local_setup
 make local_management_superuser_create
+# In Linux org-sandbox:
+npm run deps:init
+# On macOS for native mobile only:
 npm run deps:init:native
 ```
 

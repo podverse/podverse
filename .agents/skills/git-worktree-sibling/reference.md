@@ -39,8 +39,14 @@ Then, in the **Root** tab of the new window:
 
 ```bash
 make local_env_worktree_setup
-npm run deps:init
+make sandbox_deps
 ```
+
+`make sandbox_deps` provisions container-owned Linux `node_modules` inside the worktree's
+`org-sandbox` container (org-shared `org-agent-sandbox`). Start the dev stack with
+`make sandbox_dev_up` and print host-browser URLs with `make sandbox_dev_ports`. Do not install
+root workspace `node_modules` on the macOS host. On macOS, `npm run deps:init` only manages
+standalone `apps/mobile` deps for the native mobile exception.
 
 `direnv allow` runs from the creating window because a pasted block runs as one command line in
 fish: allowing inside the new window's first paste would not load the Nix shell for the lines
@@ -107,9 +113,14 @@ Leave out the `mkdir` and `mv` lines when the set is already committed on the ba
 
 ```bash
 make local_env_worktree_setup
-npm run deps:init
+make sandbox_deps
 ./scripts/abcplan/run.sh plan <slug> --harness cursor
 ```
+
+Run the worktree's Node commands inside the Linux `org-sandbox` container (`make sandbox_exec
+CMD="..."`, `make sandbox_dev_up`, etc.); do not install root workspace `node_modules` on the
+macOS host. On macOS, `npm run deps:init` only manages standalone `apps/mobile` deps for the
+native mobile exception.
 
 Use `run <slug>` instead of `plan <slug>` when the set is already planned. Use
 `--harness opencode` on an OpenCode run. A plain plan set uses
@@ -153,8 +164,8 @@ operator. Start new work in a fresh sibling worktree from `origin/develop`.
 
 - **Edit code and docs** only in a sibling worktree (`podverse_*`), never in `podverse` even
   when it is on `develop`.
-- **Commands** still run from that worktree’s root (same as monorepo root): `./scripts/nix/with-env npm run lint`, `make e2e_test_web_report_spec`, etc.
-- **First-time env in a worktree:** `make local_env_worktree_setup` (links home overrides, applies persisted DB/MQ/Valkey secrets, syncs Postgres passwords when the container is running).
+- **Commands** run in that worktree’s Linux `org-sandbox` container from the worktree root (`make sandbox_exec CMD="npm run lint"`, `make sandbox_exec CMD="make e2e_test_web_report_spec"`, `make sandbox_dev_up`, etc.).
+- **First-time env in a worktree:** `make local_env_worktree_setup` on the host (links home overrides, applies persisted DB/MQ/Valkey secrets, syncs Postgres passwords when the container is running), then `make sandbox_deps` for container-owned Linux root workspace deps. Never install root workspace `node_modules` on macOS; macOS only handles standalone `apps/mobile` deps for the native mobile exception.
 - **Open in the harness** as its own window (`cursor --new-window <dir>` in Cursor; open `<dir>` in
   OpenCode), one window per worktree.
 

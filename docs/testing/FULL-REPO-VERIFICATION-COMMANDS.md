@@ -7,17 +7,26 @@ The mobile slice (steps 5–6) matches
 [HOW-TO-RUN.md](/apps/mobile/e2e/HOW-TO-RUN.md) sections 2–6. Use that file when you
 already finished the earlier tiers and only need the mobile runbook.
 
+Steps 0–4 run inside the Linux `org-sandbox` container (org-shared `org-agent-sandbox`), so root
+workspace dependencies stay Linux-canonical. Steps 5–6 run on the macOS host for
+Xcode / iOS Simulator / Android / Maestro (the native mobile exception). Do not install root
+workspace `node_modules` on the macOS host; on macOS `deps:init` only manages standalone
+`apps/mobile` deps.
+
 ## 0. Optional cold dependency install
 
 Use this before the reset below when validating dependency or lockfile changes, or when diagnosing
-module-resolution problems. It removes and reinstalls root and standalone mobile dependencies using
-their lockfiles, including dependencies for the web E2E seeder workspace. It also builds shared
-packages; the reset below is still required for clean app output and caches.
+module-resolution problems. Inside Linux `org-sandbox` it removes and reinstalls root and standalone
+mobile dependencies using their lockfiles, including dependencies for the web E2E seeder workspace,
+and builds shared packages; the reset below is still required for clean app output and caches. On
+macOS the same command only reinstalls standalone `apps/mobile` deps for the native mobile
+exception.
 
-**Root**
+**Root (Linux org-sandbox, from the worktree root on the host)**
 
 ```bash
-npm run deps:init:ci
+make sandbox_exec CMD="npm run deps:init:ci"
+# or lockfile-strict container provision without cleaning: make sandbox_deps
 ```
 
 ## 1. Reset and prepare generated state
@@ -26,7 +35,7 @@ Stop any running dev, build, or E2E processes first. This removes generated buil
 build info, Next.js output, and local build caches without touching `node_modules` or test databases.
 Shared packages are rebuilt afterward because their workspace exports resolve to `dist/`.
 
-**Root**
+**Root (Linux org-sandbox)**
 
 ```bash
 npm run clean:all
@@ -36,7 +45,7 @@ npm run build:packages
 
 ## 2. Unit tests
 
-**Root**
+**Root (Linux org-sandbox)**
 
 ```bash
 npm run test:unit
@@ -51,7 +60,7 @@ npm run type-check:mobile
 
 ## 3. Static checks and builds
 
-**Root**
+**Root (Linux org-sandbox)**
 
 ```bash
 npm run lint
@@ -63,7 +72,7 @@ npm run build
 
 ## 4. Web, management-web, and API E2E
 
-**Root**
+**Root (Linux org-sandbox)**
 
 ```bash
 make test_deps
@@ -77,11 +86,13 @@ screenshots for a faster run.
 
 ## 5. Mobile native dependency sync
 
-Regenerate the native trees and CocoaPods after the dependency install and before installing an E2E
-binary. `mobile:e2e:ios` and `mobile:e2e:android` assume the generated native projects already match
-the installed Expo and React Native packages.
+Regenerate the native trees and CocoaPods on the macOS host after the dependency install and before
+installing an E2E binary. `mobile:reset` reinstalls the standalone `apps/mobile` deps on macOS as
+needed; it does not need root workspace `node_modules` on the host. `mobile:e2e:ios` and
+`mobile:e2e:android` assume the generated native projects already match the installed Expo and
+React Native packages.
 
-**Mobile**
+**Mobile (macOS host)**
 
 ```bash
 npm run mobile:reset
@@ -91,7 +102,7 @@ npm run mobile:reset
 
 Only after steps 1–5. Prepare the test dependencies once:
 
-**Mobile**
+**Mobile (macOS host)**
 
 ```bash
 make mobile_e2e_deps

@@ -80,12 +80,6 @@ fi
 NODE_IMAGE="${SYNC_STAGING_NODE_IMAGE:-node:26}"
 DOCKER_PLATFORM="${LOCKFILE_DOCKER_PLATFORM:-linux/amd64}"
 
-if [[ "$(uname -s)" == "Darwin" && "$(uname -m)" == "arm64" && "$DOCKER_PLATFORM" == "linux/amd64" ]]; then
-  echo -e "${YELLOW}Note: emulated linux/amd64 on Apple Silicon can be slow or fail during optional native installs.${NC}"
-  echo -e "${YELLOW}      If needed: LOCKFILE_DOCKER_PLATFORM=linux/arm64 (see docs/development/tooling/LOCKFILE-LINUX.md).${NC}"
-  echo ""
-fi
-
 trap temp_worktree_cleanup EXIT
 trap 'exit 130' INT TERM
 temp_worktree_prune_stale

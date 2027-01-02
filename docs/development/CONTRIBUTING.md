@@ -28,18 +28,18 @@ Start every change in a sibling worktree on a `<type>/<slug>` branch from `origi
 The primary checkout is read-only for agents; do not switch its branch or edit files there.
 
 ```bash
-npm run start-feature
+git fetch origin develop
+git worktree add -b feature/add-podcast-chapters ../podverse_feature_add_podcast_chapters origin/develop
+cd ../podverse_feature_add_podcast_chapters
+git submodule update --init --recursive
+make sandbox_deps
+make sandbox_exec CMD="make local_env_worktree_setup"
 ```
 
-This interactive script:
-
-- Prompts for feature type (feature, fix, chore, docs, hotfix, release, llm)
-- Creates a sibling worktree and a branch named `<type>/<slug>` (for example
-  `feature/add-podcast-chapters`). See [Branch naming](llm/DOCS-DEVELOPMENT-LLM.md#branch-naming).
-- Links to GitHub issues (optional)
-
-`make start_feature_worktree` runs the same worktree script. Prompts, env, Nix, and install:
-[Local Env Overrides](env/LOCAL-ENV-OVERRIDES.md#start-a-feature-in-a-new-work-tree-one-command).
+The branch name is `<type>/<slug>` (for example `feature/add-podcast-chapters`). See
+[Branch naming](llm/DOCS-DEVELOPMENT-LLM.md#branch-naming). Follow the shared
+**git-worktree-sibling** skill for workspace setup; env and override details are in
+[Local Env Overrides](env/LOCAL-ENV-OVERRIDES.md#start-a-feature-in-a-new-work-tree).
 
 ### During Development
 
@@ -49,7 +49,9 @@ This interactive script:
 
 ### Dependencies and lockfile
 
-If you **add or change dependencies** (or bump version), the lockfile must be generated under Linux x64 so CI gets the correct optional native deps. Run `./scripts/development/update-lockfile-linux.sh` (requires Docker) and commit the updated `package-lock.json`. The bump-version script runs this step automatically. See [Lockfile (Linux)](tooling/LOCKFILE-LINUX.md) for details.
+Normal development runs inside the Linux `org-sandbox` container (org-shared `org-agent-sandbox`). Run root workspace installs, builds, lint, type-check, and tests there; do not install root workspace `node_modules` on the macOS host. macOS hosts only the native mobile exception (Xcode / iOS Simulator / Android / Maestro / BrowserStack and the standalone `apps/mobile` install).
+
+If you **add or change dependencies** (or bump version), do it inside `org-sandbox` so `package-lock.json` stays Linux-canonical for CI, then commit the updated lockfile. The bump/sync/release scripts still call `./scripts/development/update-lockfile-linux.sh` internally. See [Lockfile (Linux)](tooling/LOCKFILE-LINUX.md) for details.
 
 ### Completing a Feature
 

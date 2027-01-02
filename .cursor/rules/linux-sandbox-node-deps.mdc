@@ -1,0 +1,30 @@
+---
+description: Install npm dependencies and update the lockfile inside the Linux org-sandbox container, not on a macOS host
+globs:
+  - "package.json"
+  - "package-lock.json"
+  - "apps/mobile/package.json"
+  - "apps/mobile/package-lock.json"
+  - "scripts/dev/**"
+alwaysApply: false
+---
+
+# Node dependencies live in the Linux org-sandbox container
+
+Normal human and agent development runs in the Linux `org-sandbox` container. Provision
+container-owned Linux `node_modules` with `make sandbox_deps` (or `org-sandbox deps --repo
+podverse --worktree .`), and run root workspace npm/npx, tests, and lockfile refreshes inside
+that container for the worktree. CI is Linux, so Linux installs keep `package-lock.json`
+Linux-canonical.
+
+- Do not run root workspace `npm install`, `npm ci`, `npm rebuild`, or host `node_modules`
+  restores on the macOS host.
+- Do not add a host `node_modules` restore step after container, publish, or lockfile commands.
+- Use `make sandbox_deps SANDBOX_DEPS_ARGS="--refresh"` to re-provision container Linux deps.
+- The macOS host exception is standalone `apps/mobile` (`npm run mobile:install` /
+  `npm run deps:init:native` for the native mobile build); never use it for root workspace
+  `node_modules`.
+- [`scripts/development/update-lockfile-linux.sh`](/scripts/development/update-lockfile-linux.sh)
+  is retained only for release/sync/bump automation (`scripts/publish/bump-version.sh`); it is
+  not the normal dependency-change workflow.
+- See [Lockfile (Linux)](/docs/development/tooling/LOCKFILE-LINUX.md).

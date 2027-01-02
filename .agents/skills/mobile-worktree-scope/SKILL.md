@@ -14,7 +14,7 @@ Follow **git-worktree-sibling** for directory naming and setup:
 
 - Primary checkout stays on whatever branch the operator has open and is read-only for agents
 - Feature worktrees: `podverse_<branch_slug>` as siblings under `repos/pv/`
-- Run `make local_env_worktree_setup` and `npm install` in new worktrees
+- Run `make local_env_worktree_setup` in new worktrees; provision container-owned root workspace deps with `make sandbox_deps` inside the worktree's Linux `org-sandbox` container (`make sandbox_dev_up` starts the dev stack; macOS host only handles standalone `apps/mobile` deps for native mobile)
 
 Scope each session to **one Track or PG group** plus the shared packages that Track needs.
 
