@@ -71,8 +71,9 @@ type ReadyState = {
  * returns no feeds and does not read storage or send a request. Callers pass module-level arrays
  * so the effect key stays stable.
  *
- * The first result is the local store. The follow-stub sync runs after that, and a second result
- * is published only when the ready set changed.
+ * The follow-stub sync runs before the first result is published, so a subscribed list paints
+ * once with the account's follows included. Later feed changes publish only when the ready set
+ * changed.
  */
 export function useReadyAddByRSSFeeds(
   resourceTypes: readonly AddByRSSResourceType[]
@@ -183,19 +184,6 @@ export function useReadyAddByRSSFeeds(
         return;
       }
       try {
-        publish(await readReadyFeeds(credentialUrls));
-      } catch (error) {
-        console.error(error);
-        publish(EMPTY_FEEDS);
-      }
-      if (cancelled) {
-        return;
-      }
-      initialFinished = true;
-      if (sawChangeDuringLoad) {
-        scheduleRefresh();
-      }
-      try {
         await syncAddByRSSFollowStubs(accountId);
       } catch (error) {
         console.error(error);
@@ -207,9 +195,14 @@ export function useReadyAddByRSSFeeds(
         publish(await readReadyFeeds(credentialUrls));
       } catch (error) {
         console.error(error);
+        publish(EMPTY_FEEDS);
       }
       if (cancelled) {
         return;
+      }
+      initialFinished = true;
+      if (sawChangeDuringLoad) {
+        scheduleRefresh();
       }
       if (addByRSSEnabled && serverRefreshAllowed) {
         void enqueueAddByRSSFirstParses({ accountId });
