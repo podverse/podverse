@@ -1,10 +1,6 @@
 name: Nightly E2E
 
 on:
-  schedule:
-    # 09:00 and 10:00 UTC; the guard runs only at 04:00 America/Chicago (DST-safe).
-    - cron: "0 9 * * *"
-    - cron: "0 10 * * *"
   workflow_dispatch:
     inputs:
       ref:
@@ -20,6 +16,22 @@ on:
         options:
           - full
           - setup
+      source:
+        description: "Dispatch source: manual (default, full override) or scheduler (external Air host scheduler)"
+        required: false
+        default: manual
+        type: choice
+        options:
+          - manual
+          - scheduler
+      mobile:
+        description: "Scheduler mobile gate result; manual runs always run mobile jobs"
+        required: false
+        default: run
+        type: choice
+        options:
+          - run
+          - skip
 
 concurrency:
   group: nightly-e2e-${{ github.ref }}${{ github.event.inputs.mode == 'setup' && '-setup' || '' }}
@@ -30,41 +42,31 @@ permissions:
   actions: read
 
 jobs:
-  guard:
+  prepare:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      actions: read
     outputs:
       ref: ${{ steps.decide.outputs.ref }}
       sha: ${{ steps.decide.outputs.sha }}
       started_at: ${{ steps.decide.outputs.started_at }}
-      run_suite: ${{ steps.decide.outputs.run_suite }}
       run_mobile: ${{ steps.decide.outputs.run_mobile }}
-      skip_reason: ${{ steps.decide.outputs.skip_reason }}
       mobile_skip_reason: ${{ steps.decide.outputs.mobile_skip_reason }}
-      last_tested_sha: ${{ steps.decide.outputs.last_tested_sha }}
-      last_mobile_sha: ${{ steps.decide.outputs.last_mobile_sha }}
       mobile_runner_enabled: ${{ steps.decide.outputs.mobile_runner_enabled }}
       mobile_runner: ${{ steps.decide.outputs.mobile_runner }}
     steps:
       - name: Resolve target ref
         id: target
         env:
-          EVENT_NAME: ${{ github.event_name }}
           INPUT_REF: ${{ inputs.ref }}
           INPUT_MODE: ${{ inputs.mode }}
           WORKFLOW_REF: ${{ github.ref }}
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            if [ "$INPUT_MODE" = "setup" ]; then
-              target_ref="$WORKFLOW_REF"
-            else
-              target_ref="${INPUT_REF:-$WORKFLOW_REF}"
-            fi
-          else
+          if [ "$INPUT_MODE" = "setup" ]; then
             target_ref="$WORKFLOW_REF"
+          else
+            target_ref="${INPUT_REF:-$WORKFLOW_REF}"
           fi
           echo "ref=$target_ref" >> "$GITHUB_OUTPUT"
 
@@ -74,16 +76,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: "26"
-
-      - name: Evaluate schedule and change gate
+      - name: Prepare nightly run metadata
         id: decide
         env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT_NAME: ${{ github.event_name }}
           INPUT_MODE: ${{ inputs.mode }}
+          INPUT_SOURCE: ${{ inputs.source }}
+          INPUT_MOBILE: ${{ inputs.mobile }}
           TARGET_REF: ${{ steps.target.outputs.ref }}
           MOBILE_RUNNER_ENABLED: ${{ vars.PODVERSE_MOBILE_E2E_ENABLED }}
           MOBILE_CLOUD_ENABLED: ${{ vars.PODVERSE_MOBILE_E2E_CLOUD_ENABLED }}
@@ -91,21 +89,15 @@ jobs:
           set -euo pipefail
           started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           sha="$(git rev-parse HEAD)"
-          branch="$(printf '%s' "$TARGET_REF" | sed 's#^refs/heads/##')"
-          gate_json="$(node scripts/ci/nightly-change-gate.mjs \
-            --event-name "$EVENT_NAME" \
-            --sha "$sha" \
-            --ref "$TARGET_REF" \
-            --branch "$branch" \
-            --repo "$GITHUB_REPOSITORY" \
-            --workflow nightly-e2e.yml \
-            --json)"
-          run_suite="$(printf '%s' "$gate_json" | jq -r '.runSuite')"
-          run_mobile="$(printf '%s' "$gate_json" | jq -r '.runMobile')"
-          skip_reason="$(printf '%s' "$gate_json" | jq -r '.skipReason // ""')"
-          mobile_skip_reason="$(printf '%s' "$gate_json" | jq -r '.mobileSkipReason // ""')"
-          last_tested_sha="$(printf '%s' "$gate_json" | jq -r '.lastTestedSha // ""')"
-          last_mobile_sha="$(printf '%s' "$gate_json" | jq -r '.lastMobileSha // ""')"
+          run_mobile="false"
+          mobile_skip_reason=""
+          if [ "$INPUT_MODE" != "setup" ]; then
+            if [ "$INPUT_SOURCE" = "scheduler" ] && [ "$INPUT_MOBILE" = "skip" ]; then
+              mobile_skip_reason="mobile-not-relevant"
+            else
+              run_mobile="true"
+            fi
+          fi
           mobile_runner="disabled"
           if [ "$run_mobile" = "true" ]; then
             if [ "$MOBILE_CLOUD_ENABLED" = "true" ]; then
@@ -125,12 +117,8 @@ jobs:
             echo "ref=$TARGET_REF"
             echo "sha=$sha"
             echo "started_at=$started_at"
-            echo "run_suite=$run_suite"
             echo "run_mobile=$run_mobile"
-            echo "skip_reason=$skip_reason"
             echo "mobile_skip_reason=$mobile_skip_reason"
-            echo "last_tested_sha=$last_tested_sha"
-            echo "last_mobile_sha=$last_mobile_sha"
             echo "mobile_runner_enabled=$mobile_enabled"
             echo "mobile_runner=$mobile_runner"
           } >> "$GITHUB_OUTPUT"
@@ -141,20 +129,12 @@ jobs:
               echo "- Mode: \`setup\` (OpenBao OIDC and provider API readiness only; no full suite)"
               echo "- Current SHA: \`${sha}\`"
             } >> "$GITHUB_STEP_SUMMARY"
-          elif [ "$run_suite" != "true" ]; then
-            {
-              echo "## Nightly E2E skipped"
-              echo ""
-              echo "- Reason: \`${skip_reason:-unknown}\`"
-              echo "- Current SHA: \`${sha}\`"
-              echo "- Last tested SHA: \`${last_tested_sha:-none}\`"
-            } >> "$GITHUB_STEP_SUMMARY"
           else
             {
-              echo "## Nightly E2E scheduled"
+              echo "## Nightly E2E dispatched"
               echo ""
+              echo "- Source: \`${INPUT_SOURCE:-manual}\`"
               echo "- Current SHA: \`${sha}\`"
-              echo "- Last tested SHA: \`${last_tested_sha:-none}\`"
               if [ "$run_mobile" = "true" ]; then
                 echo "- Mobile: enabled (${mobile_runner})"
               else
@@ -165,8 +145,8 @@ jobs:
 
   setup:
     name: setup-check
-    needs: guard
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup'
+    needs: prepare
+    if: inputs.mode == 'setup'
     runs-on: ubuntu-latest
     environment: nightly-e2e
     permissions:
@@ -179,7 +159,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ needs.guard.outputs.sha }}
+          ref: ${{ needs.prepare.outputs.sha }}
           submodules: recursive
           persist-credentials: false
 
@@ -205,8 +185,8 @@ jobs:
           node scripts/ci/ci-setup-check.mjs
 
   cloud-gate:
-    needs: guard
-    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner == 'cloud' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup')
+    needs: prepare
+    if: needs.prepare.outputs.run_mobile == 'true' && needs.prepare.outputs.mobile_runner == 'cloud' && inputs.mode != 'setup'
     runs-on: ubuntu-latest
     concurrency:
       group: podverse-ci-device-cloud
@@ -220,7 +200,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ needs.guard.outputs.sha }}
+          ref: ${{ needs.prepare.outputs.sha }}
           persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -258,8 +238,8 @@ jobs:
           fi
 
   unit-tests:
-    needs: guard
-    if: needs.guard.outputs.run_suite == 'true' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup')
+    needs: prepare
+    if: inputs.mode != 'setup'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -267,7 +247,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ needs.guard.outputs.sha }}
+          ref: ${{ needs.prepare.outputs.sha }}
           submodules: recursive
           persist-credentials: false
 
@@ -340,8 +320,8 @@ jobs:
           if-no-files-found: warn
 
   api-integration:
-    needs: guard
-    if: needs.guard.outputs.run_suite == 'true' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup')
+    needs: prepare
+    if: inputs.mode != 'setup'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -349,7 +329,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ needs.guard.outputs.sha }}
+          ref: ${{ needs.prepare.outputs.sha }}
           submodules: recursive
           persist-credentials: false
 
@@ -406,8 +386,8 @@ jobs:
 
   web-e2e:
     name: web-e2e-shard-${{ matrix.shard }}
-    needs: guard
-    if: needs.guard.outputs.run_suite == 'true' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup')
+    needs: prepare
+    if: inputs.mode != 'setup'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -419,7 +399,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ needs.guard.outputs.sha }}
+          ref: ${{ needs.prepare.outputs.sha }}
           submodules: recursive
           persist-credentials: false
 
@@ -488,8 +468,8 @@ jobs:
           if-no-files-found: warn
 
   web-variants-and-mgmt-e2e:
-    needs: guard
-    if: needs.guard.outputs.run_suite == 'true' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup')
+    needs: prepare
+    if: inputs.mode != 'setup'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -497,7 +477,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ needs.guard.outputs.sha }}
+          ref: ${{ needs.prepare.outputs.sha }}
           submodules: recursive
           persist-credentials: false
 
@@ -566,8 +546,8 @@ jobs:
 
   mobile:
     name: mobile-${{ matrix.platform }}
-    needs: guard
-    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner == 'self-hosted' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup')
+    needs: prepare
+    if: needs.prepare.outputs.run_mobile == 'true' && needs.prepare.outputs.mobile_runner == 'self-hosted' && inputs.mode != 'setup'
     runs-on: [self-hosted, macOS, podverse-mobile-e2e]
     strategy:
       fail-fast: false
@@ -580,7 +560,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ needs.guard.outputs.sha }}
+          ref: ${{ needs.prepare.outputs.sha }}
           submodules: recursive
           persist-credentials: false
 
@@ -652,8 +632,8 @@ jobs:
 
   mobile-cloud:
     name: mobile-cloud-${{ matrix.platform }}-shard-${{ matrix.shard }}
-    needs: [guard, cloud-gate]
-    if: needs.guard.outputs.run_suite == 'true' && needs.guard.outputs.run_mobile == 'true' && needs.guard.outputs.mobile_runner == 'cloud' && needs.cloud-gate.outputs.proceed == 'true' && (needs.guard.outputs.ref == 'develop' || needs.guard.outputs.ref == 'refs/heads/develop') && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup')
+    needs: [prepare, cloud-gate]
+    if: needs.prepare.outputs.run_mobile == 'true' && needs.prepare.outputs.mobile_runner == 'cloud' && needs.cloud-gate.outputs.proceed == 'true' && (needs.prepare.outputs.ref == 'develop' || needs.prepare.outputs.ref == 'refs/heads/develop') && inputs.mode != 'setup'
     runs-on: ubuntu-latest
     environment: nightly-e2e
     strategy:
@@ -682,7 +662,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ needs.guard.outputs.sha }}
+          ref: ${{ needs.prepare.outputs.sha }}
           submodules: recursive
           persist-credentials: false
 
@@ -839,7 +819,7 @@ jobs:
   report:
     needs:
       [
-        guard,
+        prepare,
         unit-tests,
         api-integration,
         web-e2e,
@@ -848,7 +828,7 @@ jobs:
         cloud-gate,
         mobile-cloud,
       ]
-    if: always() && needs.guard.outputs.run_suite == 'true' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'setup')
+    if: always() && needs.prepare.result == 'success' && inputs.mode != 'setup'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -856,7 +836,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ needs.guard.outputs.sha }}
+          ref: ${{ needs.prepare.outputs.sha }}
           submodules: recursive
           persist-credentials: false
 
@@ -906,13 +886,13 @@ jobs:
           WEB_VARIANTS_MGMT_RESULT: ${{ needs.web-variants-and-mgmt-e2e.result }}
           SELF_HOSTED_MOBILE_RESULT: ${{ needs.mobile.result }}
           CLOUD_MOBILE_RESULT: ${{ needs.mobile-cloud.result }}
-          RUN_MOBILE: ${{ needs.guard.outputs.run_mobile }}
-          MOBILE_RUNNER: ${{ needs.guard.outputs.mobile_runner }}
-          MOBILE_RUNNER_ENABLED: ${{ needs.guard.outputs.mobile_runner_enabled }}
+          RUN_MOBILE: ${{ needs.prepare.outputs.run_mobile }}
+          MOBILE_RUNNER: ${{ needs.prepare.outputs.mobile_runner }}
+          MOBILE_RUNNER_ENABLED: ${{ needs.prepare.outputs.mobile_runner_enabled }}
           CLOUD_BUSY: ${{ needs.cloud-gate.outputs.busy }}
-          NIGHTLY_REF: ${{ needs.guard.outputs.ref }}
-          NIGHTLY_SHA: ${{ needs.guard.outputs.sha }}
-          NIGHTLY_STARTED_AT: ${{ needs.guard.outputs.started_at }}
+          NIGHTLY_REF: ${{ needs.prepare.outputs.ref }}
+          NIGHTLY_SHA: ${{ needs.prepare.outputs.sha }}
+          NIGHTLY_STARTED_AT: ${{ needs.prepare.outputs.started_at }}
           NIGHTLY_DOWNLOAD_DIR: .artifacts/nightly-download
           NIGHTLY_REPORT_DIR: .artifacts/nightly-report
           MOBILE_SHARDS: "2"

@@ -5,9 +5,9 @@ Nightly E2E runs the complete Podverse automated suite on `develop` at **04:00
 deploy and never adds a required PR status; the deploy-blocking smoke gate is separate and
 documented in [SMOKE-GATE.md](/docs/testing/SMOKE-GATE.md).
 
-- Workflow: `.github/workflows/nightly-e2e.yml`
-- Change gate: `scripts/ci/nightly-change-gate.mjs` (fixture tests:
-  `scripts/ci/nightly-change-gate.test.mjs`)
+- Workflow: `.github/workflows/nightly-e2e.yml` (`workflow_dispatch` only)
+- Scheduler and change gate: `org-shared/scripts/testing/nightly-e2e-scheduler.mjs` on the Air
+  host; see [NIGHTLY-E2E-SCHEDULER.md](/org-shared/docs/testing/NIGHTLY-E2E-SCHEDULER.md)
 - Device-cloud adapter: `scripts/ci/device-cloud.mjs`,
   `scripts/ci/providers/browserstack.mjs`, and `scripts/ci/device-cloud-manifest.json`
   (tests: `scripts/ci/device-cloud.test.mjs`, `scripts/ci/providers/browserstack.test.mjs`)
@@ -16,14 +16,17 @@ documented in [SMOKE-GATE.md](/docs/testing/SMOKE-GATE.md).
 
 ## Schedule, skip, and manual dispatch
 
-GitHub Actions cron is UTC while `America/Chicago` observes daylight saving time. The workflow
-has two crons (`0 9 * * *` and `0 10 * * *` UTC); `guard` continues only when
-`TZ=America/Chicago date +%H` is `04`.
+The workflow is `workflow_dispatch`-only. The external Air host scheduler
+(`org-shared/scripts/testing/nightly-e2e-scheduler.mjs`) evaluates 04:00 `America/Chicago`,
+applies the change gate, and dispatches `develop` with `source=scheduler` only when relevant
+changes exist. Skipped evaluations create no Actions run. Manual dispatch defaults to
+`source=manual` and always runs the full suite.
 
-`workflow_dispatch` accepts `ref` (default `develop`) and `mode` (`full` default or `setup`).
-`full` runs the full suite and mobile jobs; it bypasses the change gate and does not require
-`PODVERSE_MOBILE_E2E_ENABLED` to skip. `setup` is a fast initial-setup check only: it targets
-the workflow ref/default branch, skips the web/API suite jobs, `mobile`, `mobile-cloud`,
+`workflow_dispatch` accepts `ref` (default `develop`), `mode` (`full` default or `setup`),
+`source` (`manual` default or `scheduler`), and `mobile` (`run` default or `skip`; honored only
+for scheduler dispatches when no mobile-relevant paths changed). Manual `full` runs the full
+suite and mobile jobs and does not require `PODVERSE_MOBILE_E2E_ENABLED` to skip. `setup` is a
+fast initial-setup check only: it targets the workflow ref/default branch, skips the web/API suite jobs, `mobile`, `mobile-cloud`,
 `cloud-gate`, and `report`, and runs a `setup-check` job that loads BrowserStack and Expo
 credentials through OpenBao OIDC and validates their read-only provider API auth without
 starting a stack or device run. Setup runs use a separate concurrency group from full runs and
@@ -42,14 +45,14 @@ is an operational/triage signal, while a red smoke check blocks deploy.
 
 ## Change gate
 
-The change gate runs only for scheduled events.
+The change gate runs in the external Air host scheduler before dispatch, not in GitHub Actions.
 
 1. **Last tested commit.** Find the newest completed `nightly-e2e.yml` run on the same branch
    whose split web/API suite jobs (`unit-tests`, `api-integration`, `web-e2e`,
    `web-variants-and-mgmt-e2e`) or `report` job actually ran, from success or failure runs. Ignore
-   `cancelled` runs, out-of-window runs, and change-gate-skipped runs (their suite jobs are
-   skipped). If there is no prior tested commit, or the commit is missing/rewritten so `git
-diff` fails, run the full suite (fail closed).
+   `cancelled` runs, guard-only runs, out-of-window runs, and change-gate-skipped runs (their
+   suite jobs are skipped). If there is no prior tested commit, or the comparison fails, run the
+   full suite (fail closed).
 2. **Unchanged.** If `HEAD` equals the last tested commit, skip with reason `no-changes`.
 3. **Docs-only.** Diff the last tested commit to `HEAD`. If every changed path matches
    `docs/**`, `**/*.md`, `.llm/**`, `.agents/**`, `.cursor/**`, `release-notes/**`, or
@@ -63,19 +66,21 @@ diff` fails, run the full suite (fail closed).
    `apps/mcp/**`) skip mobile jobs without starting the self-hosted runner or calling a device
    provider. Unknown or shared paths fail closed and run mobile.
 
-A skipped run writes only a concise job summary with the reason, current SHA, and last tested
-SHA. It uploads no test summary artifact and does not mark prior failures recovered.
+A skipped evaluation dispatches no workflow run, writes a concise scheduler log line with the
+reason and baselines, uploads no test summary artifact, and does not mark prior failures
+recovered.
 
-Gate reasons in workflow outputs: `no-changes`, `docs-only`, `outside-window`,
-`mobile-not-relevant`, `mobile-no-changes`, and `mobile-runner-disabled`.
+Gate reasons in scheduler logs: `no-changes`, `docs-only`, `outside-window`,
+`mobile-not-relevant`, and `mobile-no-changes`; the workflow's `prepare` job can still record
+`mobile-runner-disabled` when no mobile runner is enabled.
 
 ## Jobs and reports
 
-1. **`guard`** — checks the 04:00 Central window, applies the change gate, and exposes `ref`,
-   `sha`, `run_suite`, `run_mobile`, `skip_reason`, and baseline SHAs. Downstream jobs do not
-   start when `run_suite` is false. Mobile jobs also require the repo variable
-   `PODVERSE_MOBILE_E2E_ENABLED == 'true'`; otherwise the guard writes a clear skipped notice
-   and web/API still runs.
+1. **`prepare`** — resolves the target ref/SHA and exposes `ref`, `sha`, `started_at`,
+   `run_mobile`, `mobile_runner`, and `mobile_runner_enabled` for downstream jobs. It never
+   schedules or change-gates; the external scheduler already dispatched only when needed.
+   Mobile jobs also require the repo variable `PODVERSE_MOBILE_E2E_ENABLED == 'true'`; otherwise
+   `prepare` records a clear skipped reason and web/API still runs.
 2. **`setup-check`** (manual `mode=setup` only) — runs in the `nightly-e2e` environment with
    `id-token: write`, checks out the workflow-ref commit, and runs `scripts/ci/ci-setup-check.mjs`.
    When `OPENBAO_ADDR` is set and `OPENBAO_TAILSCALE_ENABLED == 'true'`, it first joins the
@@ -163,7 +168,6 @@ Run from the Podverse root. These mirror the nightly jobs without any workflow-o
 
 ```bash
 node --test \
-  scripts/ci/nightly-change-gate.test.mjs \
   scripts/ci/device-cloud.test.mjs \
   scripts/ci/providers/browserstack.test.mjs \
   scripts/ci/ci-setup-check.test.mjs
@@ -213,7 +217,7 @@ to the shared report contract without a network call.
 
 - Set repository variable `PODVERSE_MOBILE_E2E_CLOUD_ENABLED=true` to select the cloud mobile
   matrix. `PODVERSE_MOBILE_E2E_ENABLED=true` remains the self-hosted fallback; cloud takes
-  precedence when both are set. With neither set, the guard skips mobile as
+  precedence when both are set. With neither set, `prepare` skips mobile as
   `mobile-runner-disabled` and web/API still runs.
 - Provider credentials load through the shared OpenBao wrapper
   (`org-shared/scripts/testing/openbao-provider-wrapper.mjs`) from
