@@ -4,8 +4,8 @@
 name: Sync org-shared submodule
 
 on:
-  schedule:
-    - cron: "17 * * * *"
+  repository_dispatch:
+    types: [org-shared-updated]
   workflow_dispatch:
     inputs:
       dry_run:
