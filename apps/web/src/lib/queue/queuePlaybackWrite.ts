@@ -29,28 +29,105 @@ export type QueueResourceStoredLookup = {
   addByRssHash?: string | null;
 };
 
-const bucketHas = (bucket: object, key: number | string): boolean =>
-  Object.prototype.hasOwnProperty.call(bucket, key);
-
 /**
- * True when the account abridged index already contains the row this post would update.
- * A history row is a key in that index. The completed flag does not matter.
+ * Rows the server already has. This is separate from the abridged index that local snapshots
+ * also update, so a local-only playback stays local on its next event.
  */
-export function queueResourceAlreadyStored(
-  index: QueueResourcesAbridgedIndex,
+export type QueueResourceStoredKeys = {
+  clips: ReadonlySet<number>;
+  item_soundbites: ReadonlySet<number>;
+  items: ReadonlySet<number>;
+  add_by_rss_resource_datas: ReadonlySet<string>;
+};
+
+export const emptyQueueResourceStoredKeys = (): QueueResourceStoredKeys => ({
+  clips: new Set<number>(),
+  item_soundbites: new Set<number>(),
+  items: new Set<number>(),
+  add_by_rss_resource_datas: new Set<string>(),
+});
+
+const numericKeys = (bucket: object): Set<number> =>
+  new Set(
+    Object.keys(bucket)
+      .map((key) => Number(key))
+      .filter((key) => Number.isFinite(key))
+  );
+
+export const queueResourceStoredKeysFromIndex = (
+  index: QueueResourcesAbridgedIndex
+): QueueResourceStoredKeys => ({
+  clips: numericKeys(index.clips),
+  item_soundbites: numericKeys(index.item_soundbites),
+  items: numericKeys(index.items),
+  add_by_rss_resource_datas: new Set(Object.keys(index.add_by_rss_resource_datas)),
+});
+
+const selectedLookup = (
   lookup: QueueResourceStoredLookup
-): boolean {
+):
+  | { bucket: 'clips' | 'item_soundbites' | 'items'; id: number }
+  | { bucket: 'add_by_rss_resource_datas'; hash: string }
+  | null => {
   if (typeof lookup.clipId === 'number') {
-    return bucketHas(index.clips, lookup.clipId);
+    return { bucket: 'clips', id: lookup.clipId };
   }
   if (typeof lookup.soundbiteId === 'number') {
-    return bucketHas(index.item_soundbites, lookup.soundbiteId);
+    return { bucket: 'item_soundbites', id: lookup.soundbiteId };
   }
   if (typeof lookup.itemId === 'number') {
-    return bucketHas(index.items, lookup.itemId);
+    return { bucket: 'items', id: lookup.itemId };
   }
   if (typeof lookup.addByRssHash === 'string' && lookup.addByRssHash.length > 0) {
-    return bucketHas(index.add_by_rss_resource_datas, lookup.addByRssHash);
+    return { bucket: 'add_by_rss_resource_datas', hash: lookup.addByRssHash };
   }
-  return false;
+  return null;
+};
+
+/**
+ * True when the server-known keys contain the row this post would update.
+ * A history row is a key in that set. The completed flag does not matter.
+ */
+export function queueResourceAlreadyStored(
+  keys: QueueResourceStoredKeys,
+  lookup: QueueResourceStoredLookup
+): boolean {
+  const selected = selectedLookup(lookup);
+  if (selected === null) {
+    return false;
+  }
+  if (selected.bucket === 'add_by_rss_resource_datas') {
+    return keys.add_by_rss_resource_datas.has(selected.hash);
+  }
+  return keys[selected.bucket].has(selected.id);
+}
+
+/** Remembers the row the server just accepted, so a later lapsed play still updates it. */
+export function rememberQueueResourceStoredKey(
+  keys: QueueResourceStoredKeys,
+  lookup: QueueResourceStoredLookup
+): QueueResourceStoredKeys {
+  const selected = selectedLookup(lookup);
+  if (selected === null) {
+    return keys;
+  }
+  if (selected.bucket === 'add_by_rss_resource_datas') {
+    if (keys.add_by_rss_resource_datas.has(selected.hash)) {
+      return keys;
+    }
+    return {
+      ...keys,
+      add_by_rss_resource_datas: new Set(keys.add_by_rss_resource_datas).add(selected.hash),
+    };
+  }
+  if (keys[selected.bucket].has(selected.id)) {
+    return keys;
+  }
+  if (selected.bucket === 'clips') {
+    return { ...keys, clips: new Set(keys.clips).add(selected.id) };
+  }
+  if (selected.bucket === 'item_soundbites') {
+    return { ...keys, item_soundbites: new Set(keys.item_soundbites).add(selected.id) };
+  }
+  return { ...keys, items: new Set(keys.items).add(selected.id) };
 }

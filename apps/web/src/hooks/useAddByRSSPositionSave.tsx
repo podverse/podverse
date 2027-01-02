@@ -18,7 +18,11 @@ import { useQueues } from '../contexts/Queue';
 import { useQueueResourcesAbridgedIndex } from '../contexts/QueueResourcesAbridgedIndex';
 import { getApiRequestService } from '../factories/apiRequestService';
 import { crossDevicePlaybackStore } from '../lib/crossDevicePlayback/crossDevicePlaybackStore';
-import { queuePlaybackWrite, queueResourceAlreadyStored } from '../lib/queue/queuePlaybackWrite';
+import {
+  queuePlaybackWrite,
+  queueResourceAlreadyStored,
+  rememberQueueResourceStoredKey,
+} from '../lib/queue/queuePlaybackWrite';
 import { useMarkQueueResourcePlayed } from './useMarkQueueResourcePlayed';
 
 const mediaFileDurationField = (
@@ -37,15 +41,16 @@ export function useAddByRSSPositionSave() {
   const { mpAddByRSS, mpDuration } = useMediaPlayer();
   const { queues } = useQueues();
   const { loggedInAccount } = useAccount();
-  const { queueResourcesAbridgedIndex } = useQueueResourcesAbridgedIndex();
+  const { serverKnownQueueResourceKeys, setServerKnownQueueResourceKeys } =
+    useQueueResourcesAbridgedIndex();
   const markQueueResourcePlayed = useMarkQueueResourcePlayed();
   const queueSyncAllowedRef = useRef(false);
   queueSyncAllowedRef.current = evaluateFeatureAccess(
     'queue_history_sync',
     deriveMembershipState(loggedInAccount)
   ).allowed;
-  const abridgedIndexRef = useRef(queueResourcesAbridgedIndex);
-  abridgedIndexRef.current = queueResourcesAbridgedIndex;
+  const serverKnownKeysRef = useRef(serverKnownQueueResourceKeys);
+  serverKnownKeysRef.current = serverKnownQueueResourceKeys;
 
   const savePosition = useCallback(
     (
@@ -67,14 +72,13 @@ export function useAddByRSSPositionSave() {
       const queue = getQueueForMedium(queues, mediumId);
       if (!queue?.id_text) return;
       const resourceAlreadyStored = getAddByRSSHashIdsForResourceData(mpAddByRSS.resourceData).some(
-        (hashId) => queueResourceAlreadyStored(abridgedIndexRef.current, { addByRssHash: hashId })
+        (hashId) => queueResourceAlreadyStored(serverKnownKeysRef.current, { addByRssHash: hashId })
       );
-      if (
-        queuePlaybackWrite({
-          queueSyncAllowed: queueSyncAllowedRef.current,
-          resourceAlreadyStored,
-        }) === 'local_only'
-      ) {
+      const playbackWrite = queuePlaybackWrite({
+        queueSyncAllowed: queueSyncAllowedRef.current,
+        resourceAlreadyStored,
+      });
+      if (playbackWrite === 'local_only') {
         return;
       }
       const lastPlayedAtIso = new Date().toISOString();
@@ -85,6 +89,15 @@ export function useAddByRSSPositionSave() {
           playback_position: String(positionSeconds),
           last_played_at: lastPlayedAtIso,
           playback_event_kind: eventKind,
+        })
+        .then(() => {
+          if (playbackWrite === 'member_server') {
+            setServerKnownQueueResourceKeys((current) =>
+              rememberQueueResourceStoredKey(current, {
+                addByRssHash: getAddByRSSHashId(mpAddByRSS.resourceData),
+              })
+            );
+          }
         })
         .catch(() => {
           // Best-effort
